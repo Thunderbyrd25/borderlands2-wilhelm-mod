@@ -1,0 +1,267 @@
+"""
+GD_Wilhelm_SF.upk: Wilhelm's playable package, loaded by path from DLC/Wilhelm/Compat/Content at startup and kept
+resident (the Zane mod's route: tools/zane_package.py there).
+
+    python tools/wilhelm_package.py [--install]
+
+Input: work/gate/GD_WilhelmGate_SF.upk (tools/wilhelm_gate.py: Gaige's streaming package with his pawn, body
+class, meshes, materials, animations, anim trees and default head copied in; gate 1 passed 2026-10-03). On top:
+
+1. His own on-demand marker. The gate pointed the pawn's LinkedOnDemandPackage at Gaige's marker; here TPS's
+   GD_Enforcer_Streaming.Marker.EnforcerMarker is copied in and used. The mod registers "GD_Enforcer_Streaming" in
+   WillowPlayerPawnDataManager.LoadedOnDemandPackageNames, which lets the native async pawn loader take his class's
+   PawnArchetypePath (GD_Enforcer_Streaming.Pawn_Enforcer) without looking for a file by name (the Jack mod's
+   characterslot.py, same mechanism for its own path).
+2. His default head and skin as real customizations, the way Gaige's package carries hers: her streaming package
+   already holds her definitions as forced exports (GD_DefaultCustoms_Tulip.Mechro.Head/Skin_Default); the data
+   objects come from her CD_Mechro_Head/Skin_Default_SF. Renamed to his (CD_Wilhelm_Head/Skin_Default.Default,
+   GD_DefaultCustoms_Wilhelm.Wilhelm.Head/Skin_Default) and re-tagged: HeadMesh = his head, BodyMaterial /
+   HeadMaterial = his instances, usage CustomizationUsage_ExtraPlayerE (the character mod ID registry: Jack C, Zane D,
+   Wilhelm E), profile entry 300 (always unlocked, as TPS has them), no DLC set (a DLC set is a licence gate),
+   TPS's names ("Wilhelm", "Wilhelm's Battle Gear").
+3. Nothing inherited keeps its path. This package loads at startup, before any character's, so every copy in it
+   would win its path for the whole session: an AkEvent copy loses its bank (silent sounds for everyone), a copy of a
+   texture streamed from a DLC cache draws black (the Jack mod's lessons). Every top-level namespace becomes
+   WilhelmCopy_<name>, except his own and the shared engine ones his materials use (Common_Materials, the flesh
+   physical material; the Zane package's rule). His content keeps working: references are by index and follow.
+"""
+import argparse
+import json
+import os
+import shutil
+import struct
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+UPK = os.path.join(HERE, "upktools")
+sys.path.insert(0, HERE)
+sys.path.insert(0, UPK)
+import wilhelm_inventory as wi                      # noqa: E402
+import upk_copy_exports                             # noqa: E402
+from upk_dump_props import Pkg                      # noqa: E402
+
+WORK = os.path.join(REPO, "work", "package")
+GATE = os.path.join(REPO, "work", "gate", "GD_WilhelmGate_SF.upk")
+TPS_STREAMING = os.path.join(REPO, "work", "tps", "GD_Enforcer_Streaming_SF.upk")
+OUT_NAME = "GD_Wilhelm_SF.upk"
+BL2 = wi.BL2_DEFAULT
+TULIP = os.path.join(BL2, "DLC", "Tulip", "Compat", "Content")
+
+USAGE = "CustomizationUsage_ExtraPlayerE"
+PAWN = "GD_Enforcer_Streaming.Pawn_Enforcer"
+MARKER = "GD_Enforcer_Streaming.Marker.EnforcerMarker"
+HEAD_MASK = "Char_Co_Enforcer.Textures.WilhelmHead_MASK"
+# his base textures, which the skin packages import from here (tools/wilhelm_customs.py)
+BASE_TEXTURES = ("WilhelmBody_DIFF", "WilhelmBody_NORM", "WilhelmBody_MASK", "WilhelmHead_DIFF", "WilhelmHead_NORM",
+                 "WilhelmHead_MASK")
+# his own namespaces (from TPS), and the shared ones his materials need at their real paths
+OWN_NAMESPACES = {"GD_Enforcer_Streaming", "Char_Co_Enforcer", "Anim_Co_Enforcer", "Anim_Co_1st_Person",
+                  "Anim_Co_VengeanceCannon", "Anim_EnforcerSoldier", "CD_Heads_Enforcer_MainGame",
+                  "cd_skins_enforcer_maingame"}
+KEEP = {"Common_Materials", "GD_PhysicalMaterial_Flesh"}
+RENAMED = {"CD_Mechro_Head_Default": "CD_Wilhelm_Head_Default", "CD_Mechro_Skin_Default": "CD_Wilhelm_Skin_Default",
+           "GD_DefaultCustoms_Tulip": "GD_DefaultCustoms_Wilhelm",
+           # the package export a cooked file carries under its own name (TPS's files have theirs): left at Gaige's,
+           # it would put a package of her file's name in memory before her file loads
+           "GD_Tulip_Mechro_Streaming_SF": "GD_Wilhelm_SF"}
+COPY_PREFIX = "WilhelmCopy_"
+DEFS = "GD_DefaultCustoms_Wilhelm.Wilhelm"
+DEFAULTS = (  # kind, Gaige's package, her data path, our data path, definition leaf, display name, the data's tags
+    ("head", "CD_Mechro_Head_Default_SF", "CD_Mechro_Head_Default.Default", "CD_Wilhelm_Head_Default.Default",
+     "Head_Default", "Wilhelm", {"HeadMesh": "CD_Heads_Enforcer_MainGame.Skel_Enf000|SkeletalMesh"}),
+    ("skin", "CD_Mechro_Skin_Default_SF", "CD_Mechro_Skin_Default.Default", "CD_Wilhelm_Skin_Default.Default",
+     "Skin_Default", "Wilhelm's Battle Gear",
+     {"BodyMaterial": "Char_Co_Enforcer.Material.Mati_Enforcer_Body|MaterialInstanceConstant",
+      "HeadMaterial": "Char_Co_Enforcer.Material.Mati_Enforcer_Head|MaterialInstanceConstant"}),
+)
+
+
+def log(msg):
+    print(msg, flush=True)
+    with open(os.path.join(WORK, "build.log"), "a", encoding="utf-8") as fh:
+        fh.write(msg + "\n")
+
+
+class Chain:
+    """Tool runs alternating between two work files (the Jack mod's build_customs.Build)."""
+
+    def __init__(self, start):
+        self.a, self.b = os.path.join(WORK, "a.upk"), os.path.join(WORK, "b.upk")
+        self.cur = start
+        self.tool("upk_relayout")
+
+    def out(self):
+        return self.b if self.cur == self.a else self.a
+
+    def tool(self, name, *args, src_first=False):
+        """Run a forked package tool on the current file. Most take (in, out, ...); the copy-style ones take
+        (ours, source, out, ...): pass src_first=True with the source as the first arg."""
+        out = self.out()
+        argv = [self.cur, args[0], out, *args[1:]] if src_first else [self.cur, out, *args]
+        r = subprocess.run([sys.executable, os.path.join(UPK, name + ".py"), *map(str, argv)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        with open(os.path.join(WORK, "build.log"), "a", encoding="utf-8") as fh:
+            fh.write(f"$ {name} {' '.join(map(str, args))}\n{r.stdout}{r.stderr}\n")
+        if r.returncode != 0:
+            raise SystemExit(f"{name} failed:\n{(r.stdout + r.stderr)[-3000:]}")
+        self.cur = out
+        return r.stdout
+
+    def copy(self, source, paths):
+        """Exports (and their outer chain) from another package; the copier needs the tables at EOF and leaves
+        its data after them, so a relayout follows."""
+        c = upk_copy_exports.Copier(self.cur, source)
+        data = c.copy(paths, children=False)
+        out = self.out()
+        with open(out, "wb") as fh:
+            fh.write(data)
+        self.cur = out
+        with open(os.path.join(WORK, "build.log"), "a", encoding="utf-8") as fh:
+            fh.write(f"$ copy {os.path.basename(source)} {paths}\n" + "".join(f"  note {n}\n" for n in c.notes))
+        self.tool("upk_relayout")
+        return c
+
+
+def build() -> str:
+    os.makedirs(WORK, exist_ok=True)
+    if os.path.exists(os.path.join(WORK, "build.log")):
+        os.remove(os.path.join(WORK, "build.log"))
+    if not os.path.exists(GATE):
+        raise SystemExit(f"{GATE} missing: python tools/wilhelm_gate.py")
+    c = Chain(GATE)
+
+    log("1. his on-demand marker")
+    c.copy(TPS_STREAMING, ["GD_Enforcer_Streaming.Marker", MARKER])
+    c.tool("upk_set_tag", PAWN, "LinkedOnDemandPackage", MARKER + "|WillowOnDemandPackageMarker")
+
+    log("1b. his head mask (the skins' head instances use it; his default head has none), inlined from TPS")
+    tps_skin = wi.inflate(os.path.join(wi.TPS_DEFAULT, "WillowGame", "CookedPCConsole", "CD_Enforcer_Skin_BanditA_SF.upk"),
+                          os.path.join(REPO, "work", "tps", "cd", "CD_Enforcer_Skin_BanditA_SF.upk"))
+    c.copy(tps_skin, [HEAD_MASK])
+    c.tool("upk_reinline_from_tps", tps_skin, os.path.join(wi.TPS_DEFAULT, "WillowGame", "CookedPCConsole"),
+           f"{HEAD_MASK}={HEAD_MASK}")
+    c.tool("upk_relayout")
+
+    log("2. the default head and skin data objects from Gaige's CD packages")
+    for kind, pkg, data, ours, leaf, display, tags in DEFAULTS:
+        src = wi.inflate(os.path.join(TULIP, pkg + ".upk"), os.path.join(REPO, "work", "bl2", pkg + ".upk"))
+        c.copy(src, [data])
+
+    log("3. every inherited namespace moved under WilhelmCopy_")
+    pkg = Pkg(c.cur)
+    tops = sorted({pkg.full_path(j + 1) for j in range(len(pkg.exports))
+                   if pkg.exports[j][2] == 0 and pkg.class_of(j + 1).split(".")[-1] == "Package"})
+    renames = {}
+    for top in tops:
+        if top in OWN_NAMESPACES or top in KEEP:
+            continue
+        renames[top] = RENAMED.get(top, COPY_PREFIX + top)
+    c.tool("upk_add_names", *sorted(set(renames.values()) | {"Wilhelm", USAGE}))
+    c.tool("upk_add_import", f"WillowGame.{USAGE}|Core|Class")
+    c.tool("upk_relayout")
+    specs = [f"{old}|Package|-|{new}" for old, new in renames.items()]
+    specs.append("GD_DefaultCustoms_Tulip.Mechro|Package|-|Wilhelm")
+    c.tool("upk_rename_export", *specs)
+    log(f"  {len(renames)} namespaces renamed: " + ", ".join(f"{a}->{b}" for a, b in renames.items() if not b.startswith(COPY_PREFIX))
+        + f"; {sum(b.startswith(COPY_PREFIX) for b in renames.values())} under {COPY_PREFIX}")
+
+    log("4. his values on the customization objects")
+    for kind, pkg_, data, ours, leaf, display, tags in DEFAULTS:
+        d = f"{DEFS}.{leaf}"
+        for prop, value in tags.items():
+            c.tool("upk_set_tag", ours, prop, value)
+        c.tool("upk_set_tag", ours, "MyDefinition", d + "|CustomizationDefinition")
+        c.tool("upk_set_tag", d, "UsageFlags[0]", f"WillowGame.{USAGE}")
+        c.tool("upk_set_tag", d, "ProfileEntryID", "300")
+        c.tool("upk_set_tag", d, "DlcCustomizationSetDef", "None")
+        for prop, text in (("CustomizationName", display), ("PackageName", ours.split(".")[0]),
+                           ("CustomizationDataName", ours.split(".")[1])):
+            c.tool("upk_set_str", d, prop, text)
+            c.tool("upk_relayout")
+
+    log("4b. BL2's enum values for TPS-only ones (tools/enum_audit.py: his body atlas group drew him flat green)")
+    import enum_audit
+    todo = enum_audit.fixes(c.cur)
+    if todo:
+        c.tool("upk_relayout")
+        c.tool("upk_add_names", *sorted({new for _o, _p, new in todo}))
+        c.tool("upk_relayout")
+        for obj, prop, new in todo:
+            c.tool("upk_set_tag", obj, prop, new)
+        log("  " + ", ".join(f"{o.split('.')[-1]}.{p} -> {n}" for o, p, n in todo))
+
+    log("5. dead bytes out, tables at the end")
+    c.tool("upk_compact")
+    c.tool("upk_relayout")
+    out = os.path.join(WORK, OUT_NAME)
+    shutil.copyfile(c.cur, out)
+    return out
+
+
+def check(out: str) -> None:
+    pkg = Pkg(out)
+    paths = [pkg.full_path(j + 1) for j in range(len(pkg.exports))]
+    tops = {p.split(".")[0] for p in paths}
+    allowed = OWN_NAMESPACES | KEEP | set(RENAMED.values())
+    stray = sorted(t for t in tops if t not in allowed and not t.startswith((COPY_PREFIX, "ObjectReferencer")))
+    if stray:
+        raise SystemExit(f"top-level names not of Wilhelm's own: {stray[:10]}")
+    gaige = sorted(t for t in tops if any(k in t for k in ("Tulip", "Mechro")) and not t.startswith(COPY_PREFIX))
+    if gaige:
+        raise SystemExit(f"Gaige's namespaces still at her paths: {gaige}")
+    for _, _, _, ours, leaf, display, tags in DEFAULTS:
+        for want in (ours, f"{DEFS}.{leaf}"):
+            if want not in paths:
+                raise SystemExit(f"{want}: missing")
+            log(f"  {want}: " + json.dumps({k: v for k, v in wi.export_props(pkg, pkg.find(want)).items()
+                                             if not isinstance(v, (bytes, bytearray))}, default=str))
+    for leaf in BASE_TEXTURES:
+        tex = wi.export_props(pkg, pkg.find("Char_Co_Enforcer.Textures." + leaf, "Texture2D"))
+        if tex.get("TextureFileCacheName"):
+            raise SystemExit(f"{leaf} still streams from {tex.get('TextureFileCacheName')}")
+    import enum_audit
+    left = enum_audit.audit(out)
+    if left:
+        raise SystemExit(f"{len(left)} TPS-only enum value(s) BL2 cannot load: {left[:5]}")
+    marker = wi.export_props(pkg, pkg.find(PAWN)).get("LinkedOnDemandPackage")
+    if marker != MARKER:
+        raise SystemExit(f"{PAWN}.LinkedOnDemandPackage = {marker}")
+    bad = []
+    for j in range(len(pkg.exports)):
+        p = paths[j]
+        if not p.startswith(tuple(OWN_NAMESPACES) + tuple(RENAMED.values())):
+            continue
+        cls, sup, outer, name, size, off = pkg.exports[j]
+        if pkg.class_of(j + 1) == "Class":
+            continue
+        hdr = 8 if wi.is_component(pkg.class_of(j + 1)) else 4
+        try:
+            end = wi._props_end(pkg, off + hdr, off + size)
+            wi.read_props(pkg, off + hdr, end)
+        except Exception as e:  # noqa: BLE001
+            bad.append(f"{p}: {e!r}")
+    if bad:
+        raise SystemExit(f"{len(bad)} exports do not parse: {bad[:5]}")
+    for tool in ("upk_check_names", "upk_check_imports"):
+        r = subprocess.run([sys.executable, os.path.join(UPK, tool + ".py"), out], capture_output=True, text=True)
+        log("  " + r.stdout.strip().replace("\n", "\n  "))
+    log(f"  {sum(t.startswith(COPY_PREFIX) for t in tops)} namespaces under {COPY_PREFIX}; own {sorted(tops & (OWN_NAMESPACES | set(RENAMED.values())))}; "
+        f"kept {sorted(tops & KEEP)}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--install", action="store_true")
+    args = ap.parse_args()
+    out = build()
+    check(out)
+    log(f"wrote {out} ({os.path.getsize(out) / 1e6:.1f} MB)")
+    if args.install:
+        import install
+        install.install()
+
+
+if __name__ == "__main__":
+    main()

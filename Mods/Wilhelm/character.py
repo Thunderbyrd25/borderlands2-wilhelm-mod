@@ -1,0 +1,387 @@
+"""
+Wilhelm on BL2's character select, as a DLC character built on Gaige (the Jack mod's characterslot route; the Zane
+mod's character.py, ported from Zer0 back to Gaige).
+
+The roster chain (the Jack mod's reverse-engineering of WillowGame):
+    WillowGlobals.PlayerNameIdentifiers[]  <- the roster GetUISortedValidPlayerNameIdentifiers reads
+        PlayerNameIdentifierDefinition .CharacterClassId -> PlayerClassIdentifierDefinition (also in
+            WillowGlobals.PlayerClassIdentifiers[]) .DlcCharacterDef -> DownloadableCharacterDefinition
+    WillowDownloadableContentManager .ContentPackages[] / .AllContent[] / .Characters[]
+        DownloadableCharacterDefinition.PackageDef -> DownloadablePackageDefinition (PackageId)
+
+His objects are built at runtime in GD_Wilhelm_Package from Gaige's: CharClass_Wilhelm from
+GD_Tulip_Mechromancer.Character.CharClass_Mechromancer (her skill tree and action skill for now), the name and class
+ids from hers, the default save from GD_TulipPackageDef.Profiles.Profile_Mechromancer. His class's
+PawnArchetypePath is his own pawn (GD_Enforcer_Streaming.Pawn_Enforcer in GD_Wilhelm_SF, package.py); gate 1 showed
+both the spawn (WillowGameInfo.SpawnDefaultPawnFor) and WillowPlayerController.ApplyCharacterClassDefaults (which
+copies that archetype's BodyClass onto the pawn) must see it, and the stand-ins load it through the native
+LoadPlayerPawnDataAsync, which takes it once "GD_Enforcer_Streaming" is in LoadedOnDemandPackageNames (package.py).
+
+Package id 28 (the character mod ID registry: Jack 26, Zane 27): a save records it and the game hangs loading a save
+whose package id no PackageDef has, so it never changes. Registration runs at import (the menu checks the last save
+before any hook fires) and again before every roster read, level start and character-select switch (WillowGlobals is
+rebuilt on level transitions). Hooks answer the licensing checks for his own objects only (matched by name), hand
+out his default save, pass his save's licence check and clear the two "unloaded DLC" gates on loading his save.
+"""
+import os
+import traceback
+
+import unrealsdk
+from mods_base import hook
+from unrealsdk import construct_object
+from unrealsdk.hooks import Block, Type
+from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
+
+TAG = "[Wilhelm]"
+PACKAGE_DEF_ID = 28
+PACKAGE = "GD_Wilhelm_Package"
+PACKAGE_DEF = "PackageDef_Wilhelm"
+CHARACTER_DEF = "CharacterDef_Wilhelm"
+CLASS_ID = "PlayerClassId_Wilhelm"
+NAME_ID = "PlayerNameId_Wilhelm"
+CLASS_DEF = "CharClass_Wilhelm"
+SAVE_GAME = "Profile_Wilhelm"
+CHARACTER_NAME = "Wilhelm"
+PAWN_ARCHETYPE = "GD_Enforcer_Streaming.Pawn_Enforcer"
+GAIGE_CLASS = "GD_Tulip_Mechromancer.Character.CharClass_Mechromancer"
+GAIGE_PROFILE = "GD_TulipPackageDef.Profiles.Profile_Mechromancer"
+GAIGE_PACKAGES = {GAIGE_CLASS: "GD_Tulip_Mechromancer", GAIGE_PROFILE: "GD_TulipPackageDef"}
+OURS = {PACKAGE_DEF, CHARACTER_DEF}
+GAME_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# his roster art (tools/wilhelm_ui.py: Gaige's icon movies on TPS's own Wilhelm images); the action-skill HUD icon stays
+# Gaige's while he plays Deathtrap
+UI_FILE = os.path.join(GAME_ROOT, "DLC", "Wilhelm", "Compat", "Content", "GD_Wilhelm_UI.upk")
+ART = {"CharacterIconSwfMovie": "UI_Wilhelm.WilhelmIcon", "CoopCharacterIconSwfMovie": "UI_Wilhelm.WilhelmCoopIcon",
+       "StatusMenuGFxPortrait": "UI_Wilhelm.WilhelmPortrait"}
+RF_ROOTSET = 0x4000
+_state = {"registered": False, "logged": set()}
+
+
+def _log(msg: str) -> None:
+    unrealsdk.logging.info(f"{TAG} {msg}")
+
+
+def _log_once(key, msg: str) -> None:
+    if key not in _state["logged"]:
+        _state["logged"].add(key)
+        _log(msg)
+
+
+def _find(cls: str, path: str):
+    try:
+        return unrealsdk.find_object(cls, path)
+    except ValueError:
+        return None
+
+
+def _globals():
+    """The live WillowGlobals: find_all also returns the class default, whose roster is a single bogus entry."""
+    found = list(unrealsdk.find_all("WillowGlobals"))
+    real = [g for g in found if len(g.PlayerNameIdentifiers) >= 4]
+    return real[0] if real else (found[0] if found else None)
+
+
+def _dlc_manager():
+    found = list(unrealsdk.find_all("WillowDownloadableContentManager"))
+    real = [m for m in found if len(m.Characters) >= 1]
+    return real[0] if real else (found[0] if found else None)
+
+
+def _object(cls: str, leaf: str, template=None):
+    """GD_Wilhelm_Package.<leaf>, constructed (from the template when given) if it is not there yet, and rooted: an
+    object nothing references is collected at the next map change."""
+    obj = _find(cls, f"{PACKAGE}.{leaf}")
+    if obj is None:
+        pkg = _find("Package", PACKAGE) or construct_object("Package", None, PACKAGE)
+        obj = (construct_object(cls, pkg, leaf, template_obj=template) if template is not None
+               else construct_object(cls, pkg, leaf))
+    try:
+        if not int(obj.ObjectFlags) & RF_ROOTSET:
+            obj.ObjectFlags = int(obj.ObjectFlags) | RF_ROOTSET
+    except Exception:  # noqa: BLE001
+        pass
+    return obj
+
+
+def _gaige(cls: str, path: str):
+    """One of Gaige's template objects; her DLC packages load by name (Tulip is a startup-installed DLC)."""
+    obj = _find(cls, path)
+    if obj is None:
+        try:
+            unrealsdk.load_package(GAIGE_PACKAGES[path])
+        except Exception:  # noqa: BLE001
+            pass
+        obj = _find(cls, path)
+    return obj
+
+
+def _apply_art(name_id, why: str) -> None:
+    """His icons and portrait on his name id, from GD_Wilhelm_UI in DLC/Wilhelm (by path); Gaige's stay where the
+    package is missing. Never at import: packages loaded during mod init race the engine's startup linking (the Jack
+    mod's "mislinked" crashes), so the art waits for the first roster read or level start (the Zane mod's _apply_art)."""
+    if why == "import" or name_id is None:
+        return
+    cur = name_id.CharacterIconSwfMovie
+    if cur is not None and cur._path_name() == ART["CharacterIconSwfMovie"]:
+        return
+    if _find("SwfMovie", ART["CharacterIconSwfMovie"]) is None:
+        if not os.path.exists(UI_FILE):
+            _log_once("no-art", f"{UI_FILE} missing: Gaige's icons stand in (tools/wilhelm_ui.py --install)")
+            return
+        try:
+            unrealsdk.load_package(UI_FILE)
+        except Exception as e:  # noqa: BLE001
+            _log_once("art-load", f"loading GD_Wilhelm_UI failed: {e}")
+            return
+    done = []
+    for prop, path in ART.items():
+        movie = _find("SwfMovie", path)
+        if movie is not None:
+            setattr(name_id, prop, movie)
+            done.append(prop)
+    _log_once("art", f"Wilhelm's roster art: {', '.join(done) or 'none found'}")
+
+
+def class_def():
+    return _find("PlayerClassDefinition", f"{PACKAGE}.{CLASS_DEF}")
+
+
+def our_class(cd) -> bool:
+    return cd is not None and cd.Name == CLASS_DEF and cd.Outer is not None and cd.Outer.Name == PACKAGE
+
+
+def is_wilhelm(controller_or_pawn) -> bool:
+    """The controller's or pawn's player is Wilhelm (their replicated name id says so)."""
+    if controller_or_pawn is None:
+        return False
+    for get in (lambda: controller_or_pawn.PlayerReplicationInfo, lambda: controller_or_pawn.Pawn.PlayerReplicationInfo):
+        try:
+            pri = get()
+            name_id = pri.CharacterNameIdDef if pri is not None else None
+        except Exception:  # noqa: BLE001
+            continue
+        if name_id is not None and name_id.CharacterName == CHARACTER_NAME:
+            return True
+    return False
+
+
+def register(why: str = "") -> None:
+    """Wilhelm on the roster. Idempotent: returns at once when his name id is already in the live roster."""
+    g, dlc = _globals(), _dlc_manager()
+    if g is None or dlc is None:
+        _log_once("no-globals", "WillowGlobals / the DLC manager not found: Wilhelm is not on the roster yet")
+        return
+    existing = next((n for n in g.PlayerNameIdentifiers if n is not None and n.Name == NAME_ID), None)
+    if existing is not None:
+        _keep_class(class_def())
+        _apply_art(existing, why)
+        return
+    gaige_class = _gaige("PlayerClassDefinition", GAIGE_CLASS)
+    gaige_profile = _gaige("PlayerSaveGame", GAIGE_PROFILE)
+    gaige_name = gaige_class.CharacterNameId if gaige_class is not None else None
+    gaige_class_id = gaige_name.CharacterClassId if gaige_name is not None else None
+    if None in (gaige_class, gaige_profile, gaige_name, gaige_class_id):
+        _log_once("no-gaige", f"Gaige's class objects not resident ({GAIGE_CLASS}, {GAIGE_PROFILE}): Wilhelm not "
+                              "registered (he needs the Mechromancer pack)")
+        return
+
+    package_def = _object("DownloadablePackageDefinition", PACKAGE_DEF)
+    package_def.PackageId = PACKAGE_DEF_ID
+    package_def.PackageMask = 1
+    package_def.PackageDisplayName = "Wilhelm"
+    package_def.DLCName = "Wilhelm"
+    package_def.SeasonPassId = 0
+
+    character_def = _object("DownloadableCharacterDefinition", CHARACTER_DEF)
+    character_def.PackageDef = package_def
+    character_def.ContentId = 1
+    character_def.LicenseMask = 1
+    character_def.ContentDisplayName = "Wilhelm"
+
+    class_id = _object("PlayerClassIdentifierDefinition", CLASS_ID, gaige_class_id)
+    class_id.ClassName = "Enforcer"
+    class_id.LocalizedClassName = "ENFORCER"
+    class_id.LocalizedClassNameNonCaps = "Enforcer"
+    class_id.StatPlayerFirstSkillPoint = "STAT_PLAYER_FIRST_SKILL_POINT_CLASS_ENFORCER"
+    class_id.DlcCharacterDef = character_def
+
+    # Gaige's name id as the template: her portrait, icons and action-skill HUD wiring come along (placeholders)
+    name_id = _object("PlayerNameIdentifierDefinition", NAME_ID, gaige_name)
+    name_id.CharacterName = CHARACTER_NAME
+    name_id.LocalizedCharacterName = CHARACTER_NAME
+    name_id.LocalizedCharacterDescription = ("Wilhelm, the Enforcer: a mercenary who keeps upgrading himself with "
+                                             "cybernetics, flanked by his drones Wolf and Saint. (In development: "
+                                             "plays with Gaige's skills for now.)")
+    name_id.LocalizedPreferredWeaponDescription = "Whatever hits hardest."
+    name_id.XlastCharacterIdOffset = 8
+    name_id.UISortOrder = 8
+    name_id.CharacterClassId = class_id
+    name_id.DlcCharDef = character_def
+    _apply_art(name_id, why)
+
+    cd = _object("PlayerClassDefinition", CLASS_DEF, gaige_class)
+    cd.CharacterNameId = name_id
+    _keep_class(cd)
+
+    profile = _object("PlayerSaveGame", SAVE_GAME, gaige_profile)
+    profile.PlayerClassDefinition = cd
+    profile.bIsDlcPlayerClass = True
+    profile.DLCPlayerClassPackageId = PACKAGE_DEF_ID
+    try:
+        ui = profile.UIPreferences
+        ui.CharacterName = CHARACTER_NAME
+        profile.UIPreferences = ui
+    except Exception:  # noqa: BLE001
+        pass
+    name_id.DefaultSaveGame = profile
+
+    g.PlayerClassIdentifiers.append(class_id)
+    g.PlayerNameIdentifiers.append(name_id)
+    dlc.ContentPackages.append(package_def)
+    dlc.AllContent.append(character_def)
+    dlc.Characters.append(character_def)
+    _log(f"registered Wilhelm (package id {PACKAGE_DEF_ID}, {CLASS_DEF} from CharClass_Mechromancer)"
+         + (f" [{why}]" if why else ""))
+
+
+def _keep_class(cd) -> None:
+    """His class on his own pawn archetype (re-asserted: construct_object over an existing object reinitialises it,
+    the Jack mod's lesson)."""
+    if cd is not None and cd.PawnArchetypePath != PAWN_ARCHETYPE:
+        old = cd.PawnArchetypePath
+        cd.PawnArchetypePath = PAWN_ARCHETYPE
+        _log(f"{CLASS_DEF}.PawnArchetypePath -> {PAWN_ARCHETYPE} (was {old})")
+
+
+def safe_register(why: str) -> None:
+    try:
+        register(why)
+    except Exception:  # noqa: BLE001
+        _log("registration failed: " + traceback.format_exc())
+
+
+# --- licensing: yes for his own objects, untouched for everyone else's ----------------------------------------------
+def _ours(obj) -> bool:
+    return obj is not None and obj.Name in OURS
+
+
+@hook("WillowGame.DownloadableCharacterDefinition:CanPlayAs", Type.PRE)
+def _can_play_as(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    return (Block, True) if _ours(obj) else None
+
+
+@hook("WillowGame.DownloadableContentDefinition:IsLicensed", Type.PRE)
+def _is_licensed(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    return (Block, True) if _ours(obj) else None
+
+
+@hook("WillowGame.DownloadableContentDefinition:IsInstalled", Type.PRE)
+def _is_installed(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    return (Block, True) if _ours(obj) else None
+
+
+@hook("WillowGame.DownloadableContentDefinition:CanConsume", Type.PRE)
+def _can_consume(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    return (Block, True) if _ours(obj) else None
+
+
+@hook("WillowGame.WillowDownloadableContentManager:IsPackageFullyLicensed", Type.PRE)
+def _package_licensed(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    return (Block, True) if _ours(args.DownloadablePackageDef) else None
+
+
+@hook("WillowGame.WillowDownloadableContentManager:IsPackageFullyInstalled", Type.PRE)
+def _package_installed(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    return (Block, True) if _ours(args.DownloadablePackageDef) else None
+
+
+@hook("WillowGame.WillowDownloadableContentManager:IsContentLicensed", Type.PRE)
+def _content_licensed(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    return (Block, True) if _ours(args.DownloadableContentDef) else None
+
+
+@hook("WillowGame.WillowDownloadableContentManager:IsContentInstalled", Type.PRE)
+def _content_installed(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    return (Block, True) if _ours(args.DownloadableContentDef) else None
+
+
+@hook("WillowGame.CharacterSelectionReduxGFxMovie:GetHasPurchaseInfoForDlc", Type.PRE)
+def _has_purchase_info(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    return (Block, True) if _ours(args.DlcDef) else None
+
+
+# --- saves ----------------------------------------------------------------------------------------------------------
+@hook("WillowGame.WillowGlobals:GetDefaultPlayerSaveGame", Type.PRE)
+def _default_save(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    """A new Wilhelm: the native lookup does not resolve a runtime name id's DefaultSaveGame."""
+    if str(args.CharacterName) == CHARACTER_NAME:
+        save = _find("PlayerSaveGame", f"{PACKAGE}.{SAVE_GAME}")
+        if save is not None:
+            return Block, save
+    return None
+
+
+@hook("WillowGame.WillowPlayerController:PlayerIsLicensedToSaveGame", Type.PRE)
+def _licensed_to_save(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    """Else ClientApplySaveGame falls back to the default class."""
+    save = args.SaveGame
+    if save is not None and save.PlayerClassDefinition is not None and save.PlayerClassDefinition.Name == CLASS_DEF:
+        return Block, True
+    return None
+
+
+@hook("WillowGame.WillowGFxMenuHelperSaveGame:LoadSelectedCharacter", Type.PRE)
+def _clear_unloaded_flag(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    """The first "unloaded DLC" gate: the save list marks a DLC character whose package is not on disk."""
+    safe_register("load selected character")
+    try:
+        idx, saves = obj.CurrentSelection, obj.SaveGames
+        if 0 <= idx < len(saves):
+            entry = saves[idx]
+            if entry.bIsUnloadedDlcCharacter and CLASS_DEF in str(entry.PlayerClassDefName):
+                entry.bIsUnloadedDlcCharacter = False
+                saves[idx] = entry
+    except Exception:  # noqa: BLE001
+        _log("clearing the unloaded-DLC flag failed: " + traceback.format_exc().splitlines()[-1])
+
+
+@hook("WillowGame.WillowPlayerController:FinishSaveGameLoad", Type.PRE)
+def _fix_load_result(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    """The second gate: the load arrives as LGR_UnloadedDLCFailure (4). A by-value param: Block and re-invoke with it
+    fixed (a changed arg alone does not reach the running call); the menu's stand-in refresh was decided on the bad
+    result, so force it too (the Jack mod's measured fix). His package is loaded here (the one safe place to load
+    before his session, the Jack mod's rule) and his head and skin go into the save's slots (customs.on_save_load)."""
+    try:
+        save = args.SaveGame
+        if save is not None and our_class(save.PlayerClassDefinition):
+            from . import customs
+            customs.on_save_load(save)
+        if save is not None and our_class(save.PlayerClassDefinition) and int(args.LoadResult) == 4:
+            args.LoadResult = 1
+            args.bShouldRefreshStandIn = True
+            _log("Wilhelm save: unloaded-DLC result cleared")
+            return Block, func(args)
+    except Exception:  # noqa: BLE001
+        _log("fixing the load result failed: " + traceback.format_exc().splitlines()[-1])
+    return None
+
+
+# --- re-registration: WillowGlobals is rebuilt on level transitions ---------------------------------------------------
+@hook("WillowGame.WillowGlobals:GetUISortedValidPlayerNameIdentifiers", Type.PRE)
+def _before_roster_read(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    safe_register("roster read")
+
+
+@hook("Engine.WorldInfo:NotifyMatchStarted", Type.PRE)
+def _on_level_start(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    safe_register("level start")
+
+
+@hook("WillowGame.CharacterSelectionReduxGFxMovie:UpdatePlayerSaveGameFromSelectedCharacter", Type.PRE)
+def _before_select_switch(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    safe_register("character select")
+
+
+HOOKS = [_can_play_as, _is_licensed, _is_installed, _can_consume, _package_licensed, _package_installed,
+         _content_licensed, _content_installed, _has_purchase_info, _default_save, _licensed_to_save,
+         _clear_unloaded_flag, _fix_load_result, _before_roster_read, _on_level_start, _before_select_switch]

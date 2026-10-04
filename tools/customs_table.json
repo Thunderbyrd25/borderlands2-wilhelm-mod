@@ -1,0 +1,2233 @@
+{
+ "Head_Enf001": {
+  "index": 1100,
+  "leaf": "Head_Enf001",
+  "kind": "head",
+  "x": "Enf001",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf001",
+  "package": "CD_Wilhelm_Head_Enf001",
+  "name": "Beany Badass",
+  "jack": "Head_Jack001",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf001",
+  "data": "Enf001"
+ },
+ "Head_Enf002": {
+  "index": 1101,
+  "leaf": "Head_Enf002",
+  "kind": "head",
+  "x": "Enf002",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf002",
+  "package": "CD_Wilhelm_Head_Enf002",
+  "name": "Space Pirate",
+  "jack": "Head_Jack002",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Head7",
+   "key": 372
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf002",
+  "data": "Enf002"
+ },
+ "Head_Enf003": {
+  "index": 1102,
+  "leaf": "Head_Enf003",
+  "kind": "head",
+  "x": "Enf003",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf003",
+  "package": "CD_Wilhelm_Head_Enf003",
+  "name": "Hacker",
+  "jack": "Head_Jack003",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Head6",
+   "key": 371
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf003",
+  "data": "Enf003"
+ },
+ "Head_Enf004": {
+  "index": 1103,
+  "leaf": "Head_Enf004",
+  "kind": "head",
+  "x": "Enf004",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf004",
+  "package": "CD_Wilhelm_Head_Enf004",
+  "name": "Star Hawk",
+  "jack": "Head_Jack004",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf004",
+  "data": "Enf004"
+ },
+ "Head_Enf005": {
+  "index": 1104,
+  "leaf": "Head_Enf005",
+  "kind": "head",
+  "x": "Enf005",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf005",
+  "package": "CD_Wilhelm_Head_Enf005",
+  "name": "Shock Trooper",
+  "jack": "Head_Jack005",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Head1",
+   "key": 373
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf005",
+  "data": "Enf005"
+ },
+ "Head_Enf006": {
+  "index": 1105,
+  "leaf": "Head_Enf006",
+  "kind": "head",
+  "x": "Enf006",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf006",
+  "package": "CD_Wilhelm_Head_Enf006",
+  "name": "Admirable Admiral",
+  "jack": "Head_Jack006",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Head9",
+   "key": 374
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf006",
+  "data": "Enf006"
+ },
+ "Head_Enf007": {
+  "index": 1106,
+  "leaf": "Head_Enf007",
+  "kind": "head",
+  "x": "Enf007",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf007",
+  "package": "CD_Wilhelm_Head_Enf007",
+  "name": "Cyber Scientist",
+  "jack": "Head_Jack007",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Head8",
+   "key": 377
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf007",
+  "data": "Enf007"
+ },
+ "Head_Enf008": {
+  "index": 1107,
+  "leaf": "Head_Enf008",
+  "kind": "head",
+  "x": "Enf008",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf008",
+  "package": "CD_Wilhelm_Head_Enf008",
+  "name": "Void Rocker",
+  "jack": "Head_Jack008",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Head2",
+   "key": 375
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf008",
+  "data": "Enf008"
+ },
+ "Head_Enf009": {
+  "index": 1108,
+  "leaf": "Head_Enf009",
+  "kind": "head",
+  "x": "Enf009",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf009",
+  "package": "CD_Wilhelm_Head_Enf009",
+  "name": "Lunar Knight",
+  "jack": "Head_Jack009",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Handsome",
+   "key": 380
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf009",
+  "data": "Enf009"
+ },
+ "Head_Enf011": {
+  "index": 1109,
+  "leaf": "Head_Enf011",
+  "kind": "head",
+  "x": "Enf011",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf011",
+  "package": "CD_Wilhelm_Head_Enf011",
+  "name": "Champion of Eleseer",
+  "jack": "Head_Jack011",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Head3",
+   "key": 376
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf011",
+  "data": "Enf011"
+ },
+ "Head_Enf012": {
+  "index": 1110,
+  "leaf": "Head_Enf012",
+  "kind": "head",
+  "x": "Enf012",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Head_Enf012",
+  "package": "CD_Wilhelm_Head_Enf012",
+  "name": "Herald of the Eridian Night",
+  "jack": "Head_Jack012",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Head5",
+   "key": 370
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf012",
+  "data": "Enf012"
+ },
+ "Head_EnfPet": {
+  "index": 1111,
+  "leaf": "Head_EnfPet",
+  "kind": "head",
+  "x": "EnfPet",
+  "source": "Petunia",
+  "tps_package": "CD_Enforcer_Head_EnfPet",
+  "package": "CD_Wilhelm_Head_EnfPet",
+  "name": "Guardian Tusks",
+  "jack": "Head_JackPet",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Lobelia.Rewards.LobeliaHead",
+   "key": 1400
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_EnfPet",
+  "data": "EnfPet"
+ },
+ "Head_Ma_Enf01": {
+  "index": 1112,
+  "leaf": "Head_Ma_Enf01",
+  "kind": "head",
+  "x": "Ma_Enf01",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Head_Ma_Enf01",
+  "package": "CD_Wilhelm_Head_Ma_Enf01",
+  "name": "Cable Ties",
+  "jack": "Head_Ma_Jack01",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Orchid.Rewards.OrchidHeads",
+   "key": 600
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf01",
+  "data": "Ma_Enf01"
+ },
+ "Head_Ma_Enf02": {
+  "index": 1113,
+  "leaf": "Head_Ma_Enf02",
+  "kind": "head",
+  "x": "Ma_Enf02",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Head_Ma_Enf02",
+  "package": "CD_Wilhelm_Head_Ma_Enf02",
+  "name": "Special Enforces",
+  "jack": "Head_Ma_Jack02",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterHead",
+   "key": 1200
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf02",
+  "data": "Ma_Enf02"
+ },
+ "Head_Ma_Enf03": {
+  "index": 1114,
+  "leaf": "Head_Ma_Enf03",
+  "kind": "head",
+  "x": "Ma_Enf03",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Head_Ma_Enf03",
+  "package": "CD_Wilhelm_Head_Ma_Enf03",
+  "name": "Grille of the Trickster",
+  "jack": "Head_Ma_Jack03",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Iris.Rewards.IrisHeads",
+   "key": 700
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf03",
+  "data": "Ma_Enf03"
+ },
+ "Head_Ma_Enf04": {
+  "index": 1115,
+  "leaf": "Head_Ma_Enf04",
+  "kind": "head",
+  "x": "Ma_Enf04",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Head_Ma_Enf04",
+  "package": "CD_Wilhelm_Head_Ma_Enf04",
+  "name": "Bossanova's Bluster",
+  "jack": "Head_Ma_Jack04",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Sage.Rewards.SageHead",
+   "key": 800
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf04",
+  "data": "Ma_Enf04"
+ },
+ "Head_Ma_Enf07": {
+  "index": 1116,
+  "leaf": "Head_Ma_Enf07",
+  "kind": "head",
+  "x": "Ma_Enf07",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Head_Ma_Enf07",
+  "package": "CD_Wilhelm_Head_Ma_Enf07",
+  "name": "The Pardonator",
+  "jack": "Head_Ma_Jack07",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumTGHeads",
+   "key": 1701
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf07",
+  "data": "Ma_Enf07"
+ },
+ "Head_Ma_Enf08": {
+  "index": 1117,
+  "leaf": "Head_Ma_Enf08",
+  "kind": "head",
+  "x": "Ma_Enf08",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Head_Ma_Enf08",
+  "package": "CD_Wilhelm_Head_Ma_Enf08",
+  "name": "Snowborg",
+  "jack": "Head_Ma_Jack08",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumXmasHeads",
+   "key": 1703
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf08",
+  "data": "Ma_Enf08"
+ },
+ "Skin_BHarvest": {
+  "index": 1118,
+  "leaf": "Skin_BHarvest",
+  "kind": "skin",
+  "x": "BHarvest",
+  "source": "Crocus",
+  "tps_package": "CD_Enforcer_Skin_BHarvest",
+  "package": "CD_Wilhelm_Skin_BHarvest",
+  "name": "Trick or Enhance",
+  "jack": "Skin_BHarvest",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Flax.Rewards.FlaxSkins",
+   "key": 1600
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BHarvest",
+  "data": "BHarvest"
+ },
+ "Skin_BL1": {
+  "index": 1119,
+  "leaf": "Skin_BL1",
+  "kind": "skin",
+  "x": "BL1",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BL1",
+  "package": "CD_Wilhelm_Skin_BL1",
+  "name": "Vault Hunter Prime",
+  "jack": "Skin_BL1",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Borderlands1Skin",
+   "key": 367
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BL1",
+  "data": "BL1"
+ },
+ "Skin_BanditA": {
+  "index": 1120,
+  "leaf": "Skin_BanditA",
+  "kind": "skin",
+  "x": "BanditA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BanditA",
+  "package": "CD_Wilhelm_Skin_BanditA",
+  "name": "Scav Rustbukkit",
+  "jack": "Skin_BanditA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "BanditCommon",
+   "key": 300
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BanditA",
+  "data": "Bandita"
+ },
+ "Skin_BanditB": {
+  "index": 1121,
+  "leaf": "Skin_BanditB",
+  "kind": "skin",
+  "x": "BanditB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BanditB",
+  "package": "CD_Wilhelm_Skin_BanditB",
+  "name": "Scav Oxidyze",
+  "jack": "Skin_BanditB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "BanditUncommon",
+   "key": 301
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BanditB",
+  "data": "BanditB"
+ },
+ "Skin_BanditC": {
+  "index": 1122,
+  "leaf": "Skin_BanditC",
+  "kind": "skin",
+  "x": "BanditC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BanditC",
+  "package": "CD_Wilhelm_Skin_BanditC",
+  "name": "Scav Skorch",
+  "jack": "Skin_BanditC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "BanditEpic",
+   "key": 302
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BanditC",
+  "data": "BanditC"
+ },
+ "Skin_BlackA": {
+  "index": 1123,
+  "leaf": "Skin_BlackA",
+  "kind": "skin",
+  "x": "BlackA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BlackA",
+  "package": "CD_Wilhelm_Skin_BlackA",
+  "name": "Functionality",
+  "jack": "Skin_BlackA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Black",
+   "key": 303
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlackA",
+  "data": "BlackA"
+ },
+ "Skin_BlueA": {
+  "index": 1124,
+  "leaf": "Skin_BlueA",
+  "kind": "skin",
+  "x": "BlueA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BlueA",
+  "package": "CD_Wilhelm_Skin_BlueA",
+  "name": "Columbia Falls",
+  "jack": "Skin_BlueA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "BluePattern",
+   "key": 304
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueA",
+  "data": "BlueA"
+ },
+ "Skin_BlueB": {
+  "index": 1125,
+  "leaf": "Skin_BlueB",
+  "kind": "skin",
+  "x": "BlueB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BlueB",
+  "package": "CD_Wilhelm_Skin_BlueB",
+  "name": "Earth Sky",
+  "jack": "Skin_BlueB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "BlueBoldAccent",
+   "key": 305
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueB",
+  "data": "BlueB"
+ },
+ "Skin_BlueC": {
+  "index": 1126,
+  "leaf": "Skin_BlueC",
+  "kind": "skin",
+  "x": "BlueC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BlueC",
+  "package": "CD_Wilhelm_Skin_BlueC",
+  "name": "Special Forces",
+  "jack": "Skin_BlueC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "BlueNinja",
+   "key": 306
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueC",
+  "data": "BlueC"
+ },
+ "Skin_BlueD": {
+  "index": 1127,
+  "leaf": "Skin_BlueD",
+  "kind": "skin",
+  "x": "BlueD",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BlueD",
+  "package": "CD_Wilhelm_Skin_BlueD",
+  "name": "Blue Steel",
+  "jack": "Skin_BlueD",
+  "unlock": {
+   "kind": "drop",
+   "pool": "BluePale",
+   "key": 307
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueD",
+  "data": "BlueD"
+ },
+ "Skin_BlueE": {
+  "index": 1128,
+  "leaf": "Skin_BlueE",
+  "kind": "skin",
+  "x": "BlueE",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BlueE",
+  "package": "CD_Wilhelm_Skin_BlueE",
+  "name": "Enforcement Blue",
+  "jack": "Skin_BlueE",
+  "unlock": {
+   "kind": "drop",
+   "pool": "BlueBold",
+   "key": 308
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueE",
+  "data": "BlueE"
+ },
+ "Skin_BlueF": {
+  "index": 1129,
+  "leaf": "Skin_BlueF",
+  "kind": "skin",
+  "x": "BlueF",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BlueF",
+  "package": "CD_Wilhelm_Skin_BlueF",
+  "name": "Beyond the Pale",
+  "jack": "Skin_BlueF",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueF",
+  "data": "BlueF"
+ },
+ "Skin_BlueG": {
+  "index": 1130,
+  "leaf": "Skin_BlueG",
+  "kind": "skin",
+  "x": "BlueG",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BlueG",
+  "package": "CD_Wilhelm_Skin_BlueG",
+  "name": "Deep Six Blue",
+  "jack": "Skin_BlueG",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueG",
+  "data": "BlueG"
+ },
+ "Skin_BlueH": {
+  "index": 1131,
+  "leaf": "Skin_BlueH",
+  "kind": "skin",
+  "x": "BlueH",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_BlueH",
+  "package": "CD_Wilhelm_Skin_BlueH",
+  "name": "Horizon",
+  "jack": "Skin_BlueH",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueH",
+  "data": "BlueH"
+ },
+ "Skin_Cricket": {
+  "index": 1132,
+  "leaf": "Skin_Cricket",
+  "kind": "skin",
+  "x": "Cricket",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_Cricket",
+  "package": "CD_Wilhelm_Skin_Cricket",
+  "name": "Snick-It Whites",
+  "jack": "Skin_Cricket",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Sage.Rewards.SageSkin",
+   "key": 801
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Cricket",
+  "data": "Cricket"
+ },
+ "Skin_CyanA": {
+  "index": 1133,
+  "leaf": "Skin_CyanA",
+  "kind": "skin",
+  "x": "CyanA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_CyanA",
+  "package": "CD_Wilhelm_Skin_CyanA",
+  "name": "User Friendly",
+  "jack": "Skin_CyanA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "CyanPattern",
+   "key": 309
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanA",
+  "data": "CyanA"
+ },
+ "Skin_CyanB": {
+  "index": 1134,
+  "leaf": "Skin_CyanB",
+  "kind": "skin",
+  "x": "CyanB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_CyanB",
+  "package": "CD_Wilhelm_Skin_CyanB",
+  "name": "Trenchbound",
+  "jack": "Skin_CyanB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "CyanBoldAccent",
+   "key": 310,
+   "slot_machine": true
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanB",
+  "data": "CyanB"
+ },
+ "Skin_CyanC": {
+  "index": 1135,
+  "leaf": "Skin_CyanC",
+  "kind": "skin",
+  "x": "CyanC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_CyanC",
+  "package": "CD_Wilhelm_Skin_CyanC",
+  "name": "Cyan Dipped",
+  "jack": "Skin_CyanC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "CyanNinja",
+   "key": 311
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanC",
+  "data": "CyanC"
+ },
+ "Skin_CyanD": {
+  "index": 1136,
+  "leaf": "Skin_CyanD",
+  "kind": "skin",
+  "x": "CyanD",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_CyanD",
+  "package": "CD_Wilhelm_Skin_CyanD",
+  "name": "Waterproof",
+  "jack": "Skin_CyanD",
+  "unlock": {
+   "kind": "drop",
+   "pool": "CyanPale",
+   "key": 312
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanD",
+  "data": "CyanD"
+ },
+ "Skin_CyanE": {
+  "index": 1137,
+  "leaf": "Skin_CyanE",
+  "kind": "skin",
+  "x": "CyanE",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_CyanE",
+  "package": "CD_Wilhelm_Skin_CyanE",
+  "name": "Cyan Shallows",
+  "jack": "Skin_CyanE",
+  "unlock": {
+   "kind": "drop",
+   "pool": "CyanBold",
+   "key": 313
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanE",
+  "data": "CyanE"
+ },
+ "Skin_CyanF": {
+  "index": 1138,
+  "leaf": "Skin_CyanF",
+  "kind": "skin",
+  "x": "CyanF",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_CyanF",
+  "package": "CD_Wilhelm_Skin_CyanF",
+  "name": "Cyanide",
+  "jack": "Skin_CyanF",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanF",
+  "data": "CyanF"
+ },
+ "Skin_CyanG": {
+  "index": 1139,
+  "leaf": "Skin_CyanG",
+  "kind": "skin",
+  "x": "CyanG",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_CyanG",
+  "package": "CD_Wilhelm_Skin_CyanG",
+  "name": "Night Manuevers",
+  "jack": "Skin_CyanG",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanG",
+  "data": "CyanG"
+ },
+ "Skin_CyanH": {
+  "index": 1140,
+  "leaf": "Skin_CyanH",
+  "kind": "skin",
+  "x": "CyanH",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_CyanH",
+  "package": "CD_Wilhelm_Skin_CyanH",
+  "name": "Faded Hope",
+  "jack": "Skin_CyanH",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanH",
+  "data": "CyanH"
+ },
+ "Skin_DahlA": {
+  "index": 1141,
+  "leaf": "Skin_DahlA",
+  "kind": "skin",
+  "x": "DahlA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_DahlA",
+  "package": "CD_Wilhelm_Skin_DahlA",
+  "name": "Dahl Fatigues",
+  "jack": "Skin_DahlA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "DahlCommon",
+   "key": 314
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_DahlA",
+  "data": "DahlA"
+ },
+ "Skin_DahlB": {
+  "index": 1142,
+  "leaf": "Skin_DahlB",
+  "kind": "skin",
+  "x": "DahlB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_DahlB",
+  "package": "CD_Wilhelm_Skin_DahlB",
+  "name": "Dahl NCO",
+  "jack": "Skin_DahlB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "DahlUncommon",
+   "key": 315,
+   "slot_machine": true
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_DahlB",
+  "data": "DahlB"
+ },
+ "Skin_DahlC": {
+  "index": 1143,
+  "leaf": "Skin_DahlC",
+  "kind": "skin",
+  "x": "DahlC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_DahlC",
+  "package": "CD_Wilhelm_Skin_DahlC",
+  "name": "Dahl Stencil",
+  "jack": "Skin_DahlC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "DahlEpic",
+   "key": 316
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_DahlC",
+  "data": "DahlC"
+ },
+ "Skin_DigitalEd": {
+  "index": 1144,
+  "leaf": "Skin_DigitalEd",
+  "kind": "skin",
+  "x": "DigitalEd",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_DigitalEd",
+  "package": "CD_Wilhelm_Skin_DigitalEd",
+  "name": "Vault Hunter Resplendent",
+  "jack": "Skin_DigitalEd",
+  "unlock": {
+   "kind": "drop",
+   "pool": "MinecraftSkins",
+   "key": 366
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_DigitalEd",
+  "data": "DigitalEd"
+ },
+ "Skin_EnfPet": {
+  "index": 1145,
+  "leaf": "Skin_EnfPet",
+  "kind": "skin",
+  "x": "EnfPet",
+  "source": "Petunia",
+  "tps_package": "CD_Enforcer_Skin_EnfPet",
+  "package": "CD_Wilhelm_Skin_EnfPet",
+  "name": "Eridian Enhanced",
+  "jack": "Skin_JackPet",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Lobelia.Rewards.LobeliaSkin",
+   "key": 1401
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_EnfPet",
+  "data": "EnfPet"
+ },
+ "Skin_Gearbox": {
+  "index": 1146,
+  "leaf": "Skin_Gearbox",
+  "kind": "skin",
+  "x": "Gearbox",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_Gearbox",
+  "package": "CD_Wilhelm_Skin_Gearbox",
+  "name": "Gearbox",
+  "jack": "Skin_Gearbox",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Gearbox",
+  "data": "Gearbox"
+ },
+ "Skin_GrayA": {
+  "index": 1147,
+  "leaf": "Skin_GrayA",
+  "kind": "skin",
+  "x": "GrayA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_GrayA",
+  "package": "CD_Wilhelm_Skin_GrayA",
+  "name": "Form Factor",
+  "jack": "Skin_GrayA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "Gray",
+   "key": 318
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GrayA",
+  "data": "GrayA"
+ },
+ "Skin_GreenA": {
+  "index": 1148,
+  "leaf": "Skin_GreenA",
+  "kind": "skin",
+  "x": "GreenA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_GreenA",
+  "package": "CD_Wilhelm_Skin_GreenA",
+  "name": "Jungle Vine",
+  "jack": "Skin_GreenA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GreenPattern",
+   "key": 319
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenA",
+  "data": "GreenA"
+ },
+ "Skin_GreenB": {
+  "index": 1149,
+  "leaf": "Skin_GreenB",
+  "kind": "skin",
+  "x": "GreenB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_GreenB",
+  "package": "CD_Wilhelm_Skin_GreenB",
+  "name": "Hydraulic Fluid Green",
+  "jack": "Skin_GreenB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GreenBoldAccent",
+   "key": 320
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenB",
+  "data": "GreenB"
+ },
+ "Skin_GreenC": {
+  "index": 1150,
+  "leaf": "Skin_GreenC",
+  "kind": "skin",
+  "x": "GreenC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_GreenC",
+  "package": "CD_Wilhelm_Skin_GreenC",
+  "name": "Emerald Adder",
+  "jack": "Skin_GreenC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GreenNinja",
+   "key": 321,
+   "slot_machine": true
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenC",
+  "data": "GreenC"
+ },
+ "Skin_GreenD": {
+  "index": 1151,
+  "leaf": "Skin_GreenD",
+  "kind": "skin",
+  "x": "GreenD",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_GreenD",
+  "package": "CD_Wilhelm_Skin_GreenD",
+  "name": "Fade to Green",
+  "jack": "Skin_GreenD",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GreenPale",
+   "key": 322
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenD",
+  "data": "GreenD"
+ },
+ "Skin_GreenE": {
+  "index": 1152,
+  "leaf": "Skin_GreenE",
+  "kind": "skin",
+  "x": "GreenE",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_GreenE",
+  "package": "CD_Wilhelm_Skin_GreenE",
+  "name": "CRT Glow",
+  "jack": "Skin_GreenE",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GreenBold",
+   "key": 323
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenE",
+  "data": "GreenE"
+ },
+ "Skin_GreenF": {
+  "index": 1153,
+  "leaf": "Skin_GreenF",
+  "kind": "skin",
+  "x": "GreenF",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_GreenF",
+  "package": "CD_Wilhelm_Skin_GreenF",
+  "name": "Sea Shadow",
+  "jack": "Skin_GreenF",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenF",
+  "data": "GreenF"
+ },
+ "Skin_GreenG": {
+  "index": 1154,
+  "leaf": "Skin_GreenG",
+  "kind": "skin",
+  "x": "GreenG",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_GreenG",
+  "package": "CD_Wilhelm_Skin_GreenG",
+  "name": "Safari Green",
+  "jack": "Skin_GreenG",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenG",
+  "data": "GreenG"
+ },
+ "Skin_GreenH": {
+  "index": 1155,
+  "leaf": "Skin_GreenH",
+  "kind": "skin",
+  "x": "GreenH",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_GreenH",
+  "package": "CD_Wilhelm_Skin_GreenH",
+  "name": "Green Wash",
+  "jack": "Skin_GreenH",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenH",
+  "data": "GreenH"
+ },
+ "Skin_HyperionA": {
+  "index": 1156,
+  "leaf": "Skin_HyperionA",
+  "kind": "skin",
+  "x": "HyperionA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_HyperionA",
+  "package": "CD_Wilhelm_Skin_HyperionA",
+  "name": "Hyperion Boldness",
+  "jack": "Skin_HyperionA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "HyperionCommon",
+   "key": 324
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_HyperionA",
+  "data": "HyperionA"
+ },
+ "Skin_HyperionB": {
+  "index": 1157,
+  "leaf": "Skin_HyperionB",
+  "kind": "skin",
+  "x": "HyperionB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_HyperionB",
+  "package": "CD_Wilhelm_Skin_HyperionB",
+  "name": "Hyperion Courage",
+  "jack": "Skin_HyperionB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "HyperionUncommon",
+   "key": 325
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_HyperionB",
+  "data": "HyperionB"
+ },
+ "Skin_HyperionC": {
+  "index": 1158,
+  "leaf": "Skin_HyperionC",
+  "kind": "skin",
+  "x": "HyperionC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_HyperionC",
+  "package": "CD_Wilhelm_Skin_HyperionC",
+  "name": "Hyperion Defender",
+  "jack": "Skin_HyperionC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "HyperionEpic",
+   "key": 326
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_HyperionC",
+  "data": "HyperionC"
+ },
+ "Skin_JakobsA": {
+  "index": 1159,
+  "leaf": "Skin_JakobsA",
+  "kind": "skin",
+  "x": "JakobsA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_JakobsA",
+  "package": "CD_Wilhelm_Skin_JakobsA",
+  "name": "Jakobs Values",
+  "jack": "Skin_JakobsA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "JakobsCommon",
+   "key": 327
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_JakobsA",
+  "data": "JakobsA"
+ },
+ "Skin_JakobsB": {
+  "index": 1160,
+  "leaf": "Skin_JakobsB",
+  "kind": "skin",
+  "x": "JakobsB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_JakobsB",
+  "package": "CD_Wilhelm_Skin_JakobsB",
+  "name": "Jakobs Ideals",
+  "jack": "Skin_JakobsB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "JakobsUncommon",
+   "key": 328
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_JakobsB",
+  "data": "JakobsB"
+ },
+ "Skin_JakobsC": {
+  "index": 1161,
+  "leaf": "Skin_JakobsC",
+  "kind": "skin",
+  "x": "JakobsC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_JakobsC",
+  "package": "CD_Wilhelm_Skin_JakobsC",
+  "name": "Jakobs Quality",
+  "jack": "Skin_JakobsC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "JakobsEpic",
+   "key": 329
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_JakobsC",
+  "data": "JakobsC"
+ },
+ "Skin_Ma_Enf04": {
+  "index": 1162,
+  "leaf": "Skin_Ma_Enf04",
+  "kind": "skin",
+  "x": "Ma_Enf04",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf04",
+  "package": "CD_Wilhelm_Skin_Ma_Enf04",
+  "name": "Tale it Like it Is",
+  "jack": "Skin_Ma_Jack04",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf04",
+  "data": "Ma_Enf04"
+ },
+ "Skin_Ma_Enf05": {
+  "index": 1163,
+  "leaf": "Skin_Ma_Enf05",
+  "kind": "skin",
+  "x": "Ma_Enf05",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf05",
+  "package": "CD_Wilhelm_Skin_Ma_Enf05",
+  "name": "Raw Patriotism",
+  "jack": "Skin_Ma_Jack05",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumEasterSkins",
+   "key": 1800
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf05",
+  "data": "Ma_Enf05"
+ },
+ "Skin_Ma_Enf06": {
+  "index": 1164,
+  "leaf": "Skin_Ma_Enf06",
+  "kind": "skin",
+  "x": "Ma_Enf06",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf06",
+  "package": "CD_Wilhelm_Skin_Ma_Enf06",
+  "name": "Going Clubbing",
+  "jack": "Skin_Ma_Jack06",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumTGSkins",
+   "key": 1700
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf06",
+  "data": "Ma_Enf06"
+ },
+ "Skin_Ma_Enf07": {
+  "index": 1165,
+  "leaf": "Skin_Ma_Enf07",
+  "kind": "skin",
+  "x": "Ma_Enf07",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf07",
+  "package": "CD_Wilhelm_Skin_Ma_Enf07",
+  "name": "Ind-Transigent",
+  "jack": "Skin_Ma_Jack07",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumTGSkins",
+   "key": 1700
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf07",
+  "data": "Ma_Enf07"
+ },
+ "Skin_Ma_Enf08": {
+  "index": 1166,
+  "leaf": "Skin_Ma_Enf08",
+  "kind": "skin",
+  "x": "Ma_Enf08",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf08",
+  "package": "CD_Wilhelm_Skin_Ma_Enf08",
+  "name": "Violet Semper",
+  "jack": "Skin_Ma_Jack08",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf08",
+  "data": "Ma_Enf08"
+ },
+ "Skin_Ma_Enf09": {
+  "index": 1167,
+  "leaf": "Skin_Ma_Enf09",
+  "kind": "skin",
+  "x": "Ma_Enf09",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf09",
+  "package": "CD_Wilhelm_Skin_Ma_Enf09",
+  "name": "Digital Kamo",
+  "jack": "Skin_Ma_Jack09",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumEasterSkins",
+   "key": 1800
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf09",
+  "data": "Ma_Enf09"
+ },
+ "Skin_Ma_Enf10": {
+  "index": 1168,
+  "leaf": "Skin_Ma_Enf10",
+  "kind": "skin",
+  "x": "Ma_Enf10",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf10",
+  "package": "CD_Wilhelm_Skin_Ma_Enf10",
+  "name": "Highlander",
+  "jack": "Skin_Ma_Jack10",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf10",
+  "data": "Ma_Enf10"
+ },
+ "Skin_Ma_Enf11": {
+  "index": 1169,
+  "leaf": "Skin_Ma_Enf11",
+  "kind": "skin",
+  "x": "Ma_Enf11",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf11",
+  "package": "CD_Wilhelm_Skin_Ma_Enf11",
+  "name": "It's a Trick!",
+  "jack": "Skin_Ma_Jack11",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumVdaySkins",
+   "key": 1801
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf11",
+  "data": "Ma_Enf11"
+ },
+ "Skin_Ma_Enf12": {
+  "index": 1170,
+  "leaf": "Skin_Ma_Enf12",
+  "kind": "skin",
+  "x": "Ma_Enf12",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf12",
+  "package": "CD_Wilhelm_Skin_Ma_Enf12",
+  "name": "Lowlander",
+  "jack": "Skin_Ma_Jack12",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf12",
+  "data": "Ma_Enf12"
+ },
+ "Skin_Ma_Enf13": {
+  "index": 1171,
+  "leaf": "Skin_Ma_Enf13",
+  "kind": "skin",
+  "x": "Ma_Enf13",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf13",
+  "package": "CD_Wilhelm_Skin_Ma_Enf13",
+  "name": "Retro Stylin'",
+  "jack": "Skin_Ma_Jack13",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumXmasSkins",
+   "key": 1702
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf13",
+  "data": "Ma_Enf13"
+ },
+ "Skin_Ma_Enf15": {
+  "index": 1172,
+  "leaf": "Skin_Ma_Enf15",
+  "kind": "skin",
+  "x": "Ma_Enf15",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf15",
+  "package": "CD_Wilhelm_Skin_Ma_Enf15",
+  "name": "The Crushinator",
+  "jack": "Skin_Ma_Jack15",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumVdaySkins",
+   "key": 1801
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf15",
+  "data": "Ma_Enf15"
+ },
+ "Skin_Ma_Enf16": {
+  "index": 1173,
+  "leaf": "Skin_Ma_Enf16",
+  "kind": "skin",
+  "x": "Ma_Enf16",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf16",
+  "package": "CD_Wilhelm_Skin_Ma_Enf16",
+  "name": "Enforcerechaun",
+  "jack": "Skin_Ma_Jack16",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumEasterSkins",
+   "key": 1800
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf16",
+  "data": "Ma_Enf16"
+ },
+ "Skin_Ma_Enf17": {
+  "index": 1174,
+  "leaf": "Skin_Ma_Enf17",
+  "kind": "skin",
+  "x": "Ma_Enf17",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf17",
+  "package": "CD_Wilhelm_Skin_Ma_Enf17",
+  "name": "Metal Spring",
+  "jack": "Skin_Ma_Jack17",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumEasterSkins",
+   "key": 1800
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf17",
+  "data": "Ma_Enf17"
+ },
+ "Skin_Ma_Enf18": {
+  "index": 1175,
+  "leaf": "Skin_Ma_Enf18",
+  "kind": "skin",
+  "x": "Ma_Enf18",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf18",
+  "package": "CD_Wilhelm_Skin_Ma_Enf18",
+  "name": "The Turkinator",
+  "jack": "Skin_Ma_Jack18",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumTGSkins",
+   "key": 1700
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf18",
+  "data": "Ma_Enf18"
+ },
+ "Skin_Ma_Enf19": {
+  "index": 1176,
+  "leaf": "Skin_Ma_Enf19",
+  "kind": "skin",
+  "x": "Ma_Enf19",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf19",
+  "package": "CD_Wilhelm_Skin_Ma_Enf19",
+  "name": "The Yule-a-nator",
+  "jack": "Skin_Ma_Jack19",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumXmasSkins",
+   "key": 1702
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf19",
+  "data": "Ma_Enf19"
+ },
+ "Skin_Ma_Enf20": {
+  "index": 1177,
+  "leaf": "Skin_Ma_Enf20",
+  "kind": "skin",
+  "x": "Ma_Enf20",
+  "source": "Marigold",
+  "tps_package": "CD_Enforcer_Skin_Ma_Enf20",
+  "package": "CD_Wilhelm_Skin_Ma_Enf20",
+  "name": "The Calacanator",
+  "jack": "Skin_Ma_Jack20",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumVdaySkins",
+   "key": 1801
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf20",
+  "data": "Ma_Enf20"
+ },
+ "Skin_MaliwanA": {
+  "index": 1178,
+  "leaf": "Skin_MaliwanA",
+  "kind": "skin",
+  "x": "MaliwanA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_MaliwanA",
+  "package": "CD_Wilhelm_Skin_MaliwanA",
+  "name": "Spirit by Maliwan",
+  "jack": "Skin_MaliwanA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "MaliwanCommon",
+   "key": 330
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MaliwanA",
+  "data": "MaliwanA"
+ },
+ "Skin_MaliwanB": {
+  "index": 1179,
+  "leaf": "Skin_MaliwanB",
+  "kind": "skin",
+  "x": "MaliwanB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_MaliwanB",
+  "package": "CD_Wilhelm_Skin_MaliwanB",
+  "name": "Sophistication by Maliwan",
+  "jack": "Skin_MaliwanB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "MaliwanUncommon",
+   "key": 331,
+   "slot_machine": true
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MaliwanB",
+  "data": "MaliwanB"
+ },
+ "Skin_MaliwanC": {
+  "index": 1180,
+  "leaf": "Skin_MaliwanC",
+  "kind": "skin",
+  "x": "MaliwanC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_MaliwanC",
+  "package": "CD_Wilhelm_Skin_MaliwanC",
+  "name": "Solace by Maliwan",
+  "jack": "Skin_MaliwanC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "MaliwanEpic",
+   "key": 332
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MaliwanC",
+  "data": "MaliwanC"
+ },
+ "Skin_MercDay": {
+  "index": 1181,
+  "leaf": "Skin_MercDay",
+  "kind": "skin",
+  "x": "MercDay",
+  "source": "Crocus",
+  "tps_package": "CD_Enforcer_Skin_MercDay",
+  "package": "CD_Wilhelm_Skin_MercDay",
+  "name": "The Spirit of Programming",
+  "jack": "Skin_MercDay",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumXmasSkins",
+   "key": 1702
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MercDay",
+  "data": "MercDay"
+ },
+ "Skin_MfrUnity": {
+  "index": 1182,
+  "leaf": "Skin_MfrUnity",
+  "kind": "skin",
+  "x": "MfrUnity",
+  "source": "Crocus",
+  "tps_package": "CD_Enforcer_Skin_MfrUnity",
+  "package": "CD_Wilhelm_Skin_MfrUnity",
+  "name": "Manufacturers Are Whatever",
+  "jack": "Skin_MfrUnity",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MfrUnity",
+  "data": "MfrUnity"
+ },
+ "Skin_OrangeA": {
+  "index": 1183,
+  "leaf": "Skin_OrangeA",
+  "kind": "skin",
+  "x": "OrangeA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_OrangeA",
+  "package": "CD_Wilhelm_Skin_OrangeA",
+  "name": "Accented Tang",
+  "jack": "Skin_OrangeA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "OrangePattern",
+   "key": 333
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeA",
+  "data": "OrangeA"
+ },
+ "Skin_OrangeB": {
+  "index": 1184,
+  "leaf": "Skin_OrangeB",
+  "kind": "skin",
+  "x": "OrangeB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_OrangeB",
+  "package": "CD_Wilhelm_Skin_OrangeB",
+  "name": "Reflector",
+  "jack": "Skin_OrangeB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "OrangeBoldAccent",
+   "key": 334
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeB",
+  "data": "OrangeB"
+ },
+ "Skin_OrangeC": {
+  "index": 1185,
+  "leaf": "Skin_OrangeC",
+  "kind": "skin",
+  "x": "OrangeC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_OrangeC",
+  "package": "CD_Wilhelm_Skin_OrangeC",
+  "name": "Bitter Pill",
+  "jack": "Skin_OrangeC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "OrangeNinja",
+   "key": 335
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeC",
+  "data": "OrangeC"
+ },
+ "Skin_OrangeD": {
+  "index": 1186,
+  "leaf": "Skin_OrangeD",
+  "kind": "skin",
+  "x": "OrangeD",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_OrangeD",
+  "package": "CD_Wilhelm_Skin_OrangeD",
+  "name": "Haggard Orange",
+  "jack": "Skin_OrangeD",
+  "unlock": {
+   "kind": "drop",
+   "pool": "OrangePale",
+   "key": 336
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeD",
+  "data": "OrangeD"
+ },
+ "Skin_OrangeE": {
+  "index": 1187,
+  "leaf": "Skin_OrangeE",
+  "kind": "skin",
+  "x": "OrangeE",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_OrangeE",
+  "package": "CD_Wilhelm_Skin_OrangeE",
+  "name": "Burning Bright",
+  "jack": "Skin_OrangeE",
+  "unlock": {
+   "kind": "drop",
+   "pool": "OrangeBold",
+   "key": 337
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeE",
+  "data": "OrangeE"
+ },
+ "Skin_OrangeF": {
+  "index": 1188,
+  "leaf": "Skin_OrangeF",
+  "kind": "skin",
+  "x": "OrangeF",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_OrangeF",
+  "package": "CD_Wilhelm_Skin_OrangeF",
+  "name": "Tarnished Orange",
+  "jack": "Skin_OrangeF",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeF",
+  "data": "OrangeF"
+ },
+ "Skin_OrangeG": {
+  "index": 1189,
+  "leaf": "Skin_OrangeG",
+  "kind": "skin",
+  "x": "OrangeG",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_OrangeG",
+  "package": "CD_Wilhelm_Skin_OrangeG",
+  "name": "Juicy Flesh",
+  "jack": "Skin_OrangeG",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeG",
+  "data": "OrangeG"
+ },
+ "Skin_OrangeH": {
+  "index": 1190,
+  "leaf": "Skin_OrangeH",
+  "kind": "skin",
+  "x": "OrangeH",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_OrangeH",
+  "package": "CD_Wilhelm_Skin_OrangeH",
+  "name": "Dustup",
+  "jack": "Skin_OrangeH",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeH",
+  "data": "OrangeH"
+ },
+ "Skin_Pcorn": {
+  "index": 1191,
+  "leaf": "Skin_Pcorn",
+  "kind": "skin",
+  "x": "Pcorn",
+  "source": "Crocus",
+  "tps_package": "CD_Enforcer_Skin_Pcorn",
+  "package": "CD_Wilhelm_Skin_Pcorn",
+  "name": "Robotic in Pink",
+  "jack": "Skin_Pcorn",
+  "unlock": {
+   "kind": "drop",
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumVdaySkins",
+   "key": 1801
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Pcorn",
+  "data": "Pcorn"
+ },
+ "Skin_PinkA": {
+  "index": 1192,
+  "leaf": "Skin_PinkA",
+  "kind": "skin",
+  "x": "PinkA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_PinkA",
+  "package": "CD_Wilhelm_Skin_PinkA",
+  "name": "Awareness Pink",
+  "jack": "Skin_PinkA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "PinkPandoracorn",
+   "key": 338
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PinkA",
+  "data": "PinkA"
+ },
+ "Skin_PinkB": {
+  "index": 1193,
+  "leaf": "Skin_PinkB",
+  "kind": "skin",
+  "x": "PinkB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_PinkB",
+  "package": "CD_Wilhelm_Skin_PinkB",
+  "name": "Just a Touch",
+  "jack": "Skin_PinkB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "PinkPale",
+   "key": 339,
+   "slot_machine": true
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PinkB",
+  "data": "PinkB"
+ },
+ "Skin_PinkC": {
+  "index": 1194,
+  "leaf": "Skin_PinkC",
+  "kind": "skin",
+  "x": "PinkC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_PinkC",
+  "package": "CD_Wilhelm_Skin_PinkC",
+  "name": "Ranger Pink",
+  "jack": "Skin_PinkC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "PinkNinja",
+   "key": 340
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PinkC",
+  "data": "PinkC"
+ },
+ "Skin_PinkD": {
+  "index": 1195,
+  "leaf": "Skin_PinkD",
+  "kind": "skin",
+  "x": "PinkD",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_PinkD",
+  "package": "CD_Wilhelm_Skin_PinkD",
+  "name": "Pink Irony",
+  "jack": "Skin_PinkD",
+  "unlock": {
+   "kind": "drop",
+   "pool": "PinkBold",
+   "key": 341
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PinkD",
+  "data": "PinkD"
+ },
+ "Skin_PurpleA": {
+  "index": 1196,
+  "leaf": "Skin_PurpleA",
+  "kind": "skin",
+  "x": "PurpleA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_PurpleA",
+  "package": "CD_Wilhelm_Skin_PurpleA",
+  "name": "Feature Purple",
+  "jack": "Skin_PurpleA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "PurplePale",
+   "key": 342
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PurpleA",
+  "data": "PurpleA"
+ },
+ "Skin_PurpleB": {
+  "index": 1197,
+  "leaf": "Skin_PurpleB",
+  "kind": "skin",
+  "x": "PurpleB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_PurpleB",
+  "package": "CD_Wilhelm_Skin_PurpleB",
+  "name": "Titan Clash",
+  "jack": "Skin_PurpleB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "PurpleBold",
+   "key": 343
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PurpleB",
+  "data": "PurpleB"
+ },
+ "Skin_PurpleC": {
+  "index": 1198,
+  "leaf": "Skin_PurpleC",
+  "kind": "skin",
+  "x": "PurpleC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_PurpleC",
+  "package": "CD_Wilhelm_Skin_PurpleC",
+  "name": "Hero Suit",
+  "jack": "Skin_PurpleC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "PurpleNinja",
+   "key": 344
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PurpleC",
+  "data": "PurpleC"
+ },
+ "Skin_PurpleD": {
+  "index": 1199,
+  "leaf": "Skin_PurpleD",
+  "kind": "skin",
+  "x": "PurpleD",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_PurpleD",
+  "package": "CD_Wilhelm_Skin_PurpleD",
+  "name": "Violent Shade",
+  "jack": "Skin_PurpleD",
+  "unlock": {
+   "kind": "drop",
+   "pool": "PurpleDark",
+   "key": 345
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PurpleD",
+  "data": "PurpleD"
+ },
+ "Skin_RedA": {
+  "index": 1200,
+  "leaf": "Skin_RedA",
+  "kind": "skin",
+  "x": "RedA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_RedA",
+  "package": "CD_Wilhelm_Skin_RedA",
+  "name": "Taste of Copper",
+  "jack": "Skin_RedA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "RedPattern",
+   "key": 346
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedA",
+  "data": "RedA"
+ },
+ "Skin_RedB": {
+  "index": 1201,
+  "leaf": "Skin_RedB",
+  "kind": "skin",
+  "x": "RedB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_RedB",
+  "package": "CD_Wilhelm_Skin_RedB",
+  "name": "Redback",
+  "jack": "Skin_RedB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "RedBoldAccent",
+   "key": 347
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedB",
+  "data": "RedB"
+ },
+ "Skin_RedC": {
+  "index": 1202,
+  "leaf": "Skin_RedC",
+  "kind": "skin",
+  "x": "RedC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_RedC",
+  "package": "CD_Wilhelm_Skin_RedC",
+  "name": "Redextra",
+  "jack": "Skin_RedC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "RedNinja",
+   "key": 348
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedC",
+  "data": "RedC"
+ },
+ "Skin_RedD": {
+  "index": 1203,
+  "leaf": "Skin_RedD",
+  "kind": "skin",
+  "x": "RedD",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_RedD",
+  "package": "CD_Wilhelm_Skin_RedD",
+  "name": "Cardinal Points",
+  "jack": "Skin_RedD",
+  "unlock": {
+   "kind": "drop",
+   "pool": "RedPale",
+   "key": 349
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedD",
+  "data": "RedD"
+ },
+ "Skin_RedE": {
+  "index": 1204,
+  "leaf": "Skin_RedE",
+  "kind": "skin",
+  "x": "RedE",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_RedE",
+  "package": "CD_Wilhelm_Skin_RedE",
+  "name": "Fury Red",
+  "jack": "Skin_RedE",
+  "unlock": {
+   "kind": "drop",
+   "pool": "RedBold",
+   "key": 350
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedE",
+  "data": "RedE"
+ },
+ "Skin_RedF": {
+  "index": 1205,
+  "leaf": "Skin_RedF",
+  "kind": "skin",
+  "x": "RedF",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_RedF",
+  "package": "CD_Wilhelm_Skin_RedF",
+  "name": "Thorns",
+  "jack": "Skin_RedF",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedF",
+  "data": "RedF"
+ },
+ "Skin_RedG": {
+  "index": 1206,
+  "leaf": "Skin_RedG",
+  "kind": "skin",
+  "x": "RedG",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_RedG",
+  "package": "CD_Wilhelm_Skin_RedG",
+  "name": "Weathered and Worn",
+  "jack": "Skin_RedG",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedG",
+  "data": "RedG"
+ },
+ "Skin_RedH": {
+  "index": 1207,
+  "leaf": "Skin_RedH",
+  "kind": "skin",
+  "x": "RedH",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_RedH",
+  "package": "CD_Wilhelm_Skin_RedH",
+  "name": "Old Blood",
+  "jack": "Skin_RedH",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedH",
+  "data": "RedH"
+ },
+ "Skin_TedioreA": {
+  "index": 1208,
+  "leaf": "Skin_TedioreA",
+  "kind": "skin",
+  "x": "TedioreA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_TedioreA",
+  "package": "CD_Wilhelm_Skin_TedioreA",
+  "name": "Tediore Economical",
+  "jack": "Skin_TedioreA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "TedioreCommon",
+   "key": 351
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TedioreA",
+  "data": "TedioreA"
+ },
+ "Skin_TedioreB": {
+  "index": 1209,
+  "leaf": "Skin_TedioreB",
+  "kind": "skin",
+  "x": "TedioreB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_TedioreB",
+  "package": "CD_Wilhelm_Skin_TedioreB",
+  "name": "Tediore Aftermarket",
+  "jack": "Skin_TedioreB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "TedioreUncommon",
+   "key": 352
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TedioreB",
+  "data": "TedioreB"
+ },
+ "Skin_TedioreC": {
+  "index": 1210,
+  "leaf": "Skin_TedioreC",
+  "kind": "skin",
+  "x": "TedioreC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_TedioreC",
+  "package": "CD_Wilhelm_Skin_TedioreC",
+  "name": "Tediore Top Shelf",
+  "jack": "Skin_TedioreC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "TedioreEpic",
+   "key": 353
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TedioreC",
+  "data": "TedioreC"
+ },
+ "Skin_TorgueA": {
+  "index": 1211,
+  "leaf": "Skin_TorgueA",
+  "kind": "skin",
+  "x": "TorgueA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_TorgueA",
+  "package": "CD_Wilhelm_Skin_TorgueA",
+  "name": "Torgue Nitrous",
+  "jack": "Skin_TorgueA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "TorgueCommon",
+   "key": 354
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TorgueA",
+  "data": "TorgueA"
+ },
+ "Skin_TorgueB": {
+  "index": 1212,
+  "leaf": "Skin_TorgueB",
+  "kind": "skin",
+  "x": "TorgueB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_TorgueB",
+  "package": "CD_Wilhelm_Skin_TorgueB",
+  "name": "Torgue Blast Point",
+  "jack": "Skin_TorgueB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "TorgueUncommon",
+   "key": 355
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TorgueB",
+  "data": "TorgueB"
+ },
+ "Skin_TorgueC": {
+  "index": 1213,
+  "leaf": "Skin_TorgueC",
+  "kind": "skin",
+  "x": "TorgueC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_TorgueC",
+  "package": "CD_Wilhelm_Skin_TorgueC",
+  "name": "Torgue Shock Front",
+  "jack": "Skin_TorgueC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "TorgueEpic",
+   "key": 356
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TorgueC",
+  "data": "TorgueC"
+ },
+ "Skin_VladofA": {
+  "index": 1214,
+  "leaf": "Skin_VladofA",
+  "kind": "skin",
+  "x": "VladofA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_VladofA",
+  "package": "CD_Wilhelm_Skin_VladofA",
+  "name": "Vladof Worker",
+  "jack": "Skin_VladofA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "VladofCommon",
+   "key": 357
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_VladofA",
+  "data": "VladofA"
+ },
+ "Skin_VladofB": {
+  "index": 1215,
+  "leaf": "Skin_VladofB",
+  "kind": "skin",
+  "x": "VladofB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_VladofB",
+  "package": "CD_Wilhelm_Skin_VladofB",
+  "name": "Vladof Hammer",
+  "jack": "Skin_VladofB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "VladofUncommon",
+   "key": 358
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_VladofB",
+  "data": "VladofB"
+ },
+ "Skin_VladofC": {
+  "index": 1216,
+  "leaf": "Skin_VladofC",
+  "kind": "skin",
+  "x": "VladofC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_VladofC",
+  "package": "CD_Wilhelm_Skin_VladofC",
+  "name": "Vladof Comradeship",
+  "jack": "Skin_VladofC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "VladofEpic",
+   "key": 359
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_VladofC",
+  "data": "VladofC"
+ },
+ "Skin_WhiteA": {
+  "index": 1217,
+  "leaf": "Skin_WhiteA",
+  "kind": "skin",
+  "x": "WhiteA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_WhiteA",
+  "package": "CD_Wilhelm_Skin_WhiteA",
+  "name": "Clean Slate",
+  "jack": "Skin_WhiteA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "White",
+   "key": 360
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_WhiteA",
+  "data": "WhiteA"
+ },
+ "Skin_YellowA": {
+  "index": 1218,
+  "leaf": "Skin_YellowA",
+  "kind": "skin",
+  "x": "YellowA",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_YellowA",
+  "package": "CD_Wilhelm_Skin_YellowA",
+  "name": "Factory Specs",
+  "jack": "Skin_YellowA",
+  "unlock": {
+   "kind": "drop",
+   "pool": "YellowPattern",
+   "key": 361
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowA",
+  "data": "YellowA"
+ },
+ "Skin_YellowB": {
+  "index": 1219,
+  "leaf": "Skin_YellowB",
+  "kind": "skin",
+  "x": "YellowB",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_YellowB",
+  "package": "CD_Wilhelm_Skin_YellowB",
+  "name": "Dirty Lime",
+  "jack": "Skin_YellowB",
+  "unlock": {
+   "kind": "drop",
+   "pool": "YellowBoldAccent",
+   "key": 362
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowB",
+  "data": "YellowB"
+ },
+ "Skin_YellowC": {
+  "index": 1220,
+  "leaf": "Skin_YellowC",
+  "kind": "skin",
+  "x": "YellowC",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_YellowC",
+  "package": "CD_Wilhelm_Skin_YellowC",
+  "name": "Warning Signs",
+  "jack": "Skin_YellowC",
+  "unlock": {
+   "kind": "drop",
+   "pool": "YellowNinja",
+   "key": 363
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowC",
+  "data": "YellowC"
+ },
+ "Skin_YellowD": {
+  "index": 1221,
+  "leaf": "Skin_YellowD",
+  "kind": "skin",
+  "x": "YellowD",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_YellowD",
+  "package": "CD_Wilhelm_Skin_YellowD",
+  "name": "Pale Gold",
+  "jack": "Skin_YellowD",
+  "unlock": {
+   "kind": "drop",
+   "pool": "YellowPale",
+   "key": 364
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowD",
+  "data": "YellowD"
+ },
+ "Skin_YellowE": {
+  "index": 1222,
+  "leaf": "Skin_YellowE",
+  "kind": "skin",
+  "x": "YellowE",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_YellowE",
+  "package": "CD_Wilhelm_Skin_YellowE",
+  "name": "Goldenrod",
+  "jack": "Skin_YellowE",
+  "unlock": {
+   "kind": "drop",
+   "pool": "YellowBold",
+   "key": 365
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowE",
+  "data": "YellowE"
+ },
+ "Skin_YellowF": {
+  "index": 1223,
+  "leaf": "Skin_YellowF",
+  "kind": "skin",
+  "x": "YellowF",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_YellowF",
+  "package": "CD_Wilhelm_Skin_YellowF",
+  "name": "Highlighter",
+  "jack": "Skin_YellowF",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowF",
+  "data": "YellowF"
+ },
+ "Skin_YellowG": {
+  "index": 1224,
+  "leaf": "Skin_YellowG",
+  "kind": "skin",
+  "x": "YellowG",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_YellowG",
+  "package": "CD_Wilhelm_Skin_YellowG",
+  "name": "Swampman",
+  "jack": "Skin_YellowG",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowG",
+  "data": "YellowG"
+ },
+ "Skin_YellowH": {
+  "index": 1225,
+  "leaf": "Skin_YellowH",
+  "kind": "skin",
+  "x": "YellowH",
+  "source": "main",
+  "tps_package": "CD_Enforcer_Skin_YellowH",
+  "package": "CD_Wilhelm_Skin_YellowH",
+  "name": "Desert Warfare",
+  "jack": "Skin_YellowH",
+  "unlock": {
+   "kind": "default"
+  },
+  "def": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowH",
+  "data": "YellowH"
+ }
+}

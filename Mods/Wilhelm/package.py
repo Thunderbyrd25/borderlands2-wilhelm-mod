@@ -1,0 +1,164 @@
+"""
+GD_Wilhelm_SF (tools/wilhelm_package.py): his pawn, body class, meshes, materials, animations and default head and
+skin, loaded by full path from DLC/Wilhelm/Compat/Content (the Zane mod's rule: nothing of the mod in BL2's own
+folders) and kept resident for the session.
+
+When: the first rendered frame (menus included: the in-game menus pause PlayerTick, PostRender keeps running), a
+Wilhelm save loading (WillowPlayerController.FinishSaveGameLoad, the Jack mod's one safe place to load before a
+session), and as a last resort right before the native pawn loader is asked for his archetype. Never at import:
+packages loaded during mod init race the engine's startup linking (the Jack mod's "mislinked" crashes).
+
+After loading: his objects get RF_RootSet (never collected, never reloaded with cooked values), and his package names
+go into WillowPlayerPawnDataManager.LoadedOnDemandPackageNames, which lets the native LoadPlayerPawnDataAsync take
+his class's PawnArchetypePath (GD_Enforcer_Streaming.Pawn_Enforcer) without looking for GD_Enforcer_Streaming_SF on
+disk by name (the Jack mod's characterslot: "without the native async pawn loader hanging forever"). The manager is
+re-created per map, so the names are re-checked on every level start.
+"""
+import os
+import time
+import traceback
+
+import unrealsdk
+from mods_base import hook
+from unrealsdk.hooks import Type
+from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
+
+from . import character
+
+PACKAGE = "GD_Wilhelm_SF"
+CONTENT = os.path.join(character.GAME_ROOT, "DLC", "Wilhelm", "Compat", "Content")
+SENTINEL = ("WillowPlayerPawn", character.PAWN_ARCHETYPE)
+ROOTS = (SENTINEL,
+         ("BodyClassDefinition", "GD_Enforcer_Streaming.BodyClass_Enforcer"),
+         ("WillowOnDemandPackageMarker", "GD_Enforcer_Streaming.Marker.EnforcerMarker"),
+         ("CustomizationData_Head", "CD_Wilhelm_Head_Default.Default"),
+         ("CustomizationData_Skin", "CD_Wilhelm_Skin_Default.Default"),
+         ("CustomizationDefinition", "GD_DefaultCustoms_Wilhelm.Wilhelm.Head_Default"),
+         ("CustomizationDefinition", "GD_DefaultCustoms_Wilhelm.Wilhelm.Skin_Default"),
+         ("SkeletalMesh", "CD_Heads_Enforcer_MainGame.Skel_Enf000"),
+         ("MaterialInstanceConstant", "Char_Co_Enforcer.Material.Mati_Enforcer_Body"),
+         ("MaterialInstanceConstant", "Char_Co_Enforcer.Material.Mati_Enforcer_Head"))
+# the package of his archetype path first (the pawn loader's lookup), then the ones his default customizations name
+ON_DEMAND_NAMES = ("GD_Enforcer_Streaming", PACKAGE, "GD_DefaultCustoms_Wilhelm", "CD_Wilhelm_Head_Default",
+                   "CD_Wilhelm_Skin_Default")
+RF_ROOTSET = 0x4000
+_state = {"load_failed": False, "logged": set()}
+
+
+def _log(msg: str) -> None:
+    unrealsdk.logging.info(f"{character.TAG} {msg}")
+
+
+def _find(cls: str, path: str):
+    try:
+        return unrealsdk.find_object(cls, path)
+    except ValueError:
+        return None
+
+
+def loaded() -> bool:
+    return _find(*SENTINEL) is not None
+
+
+def ensure_loaded(why: str, may_load: bool = True) -> bool:
+    """GD_Wilhelm_SF resident, his objects rooted and his package names registered."""
+    if not loaded():
+        if not may_load or _state["load_failed"]:
+            return False
+        path = os.path.join(CONTENT, PACKAGE + ".upk")
+        if not os.path.exists(path):
+            _state["load_failed"] = True
+            _log(f"{path} missing: Wilhelm is not installed (python tools/install.py)")
+            return False
+        t0 = time.perf_counter()
+        try:
+            unrealsdk.load_package(path)
+        except Exception as e:  # noqa: BLE001
+            _state["load_failed"] = True
+            _log(f"loading {PACKAGE} failed: {e}")
+            return False
+        if not loaded():
+            _state["load_failed"] = True
+            _log(f"{PACKAGE} loaded but {SENTINEL[1]} is not in it: an old build?")
+            return False
+        _log(f"{PACKAGE} loaded in {1000 * (time.perf_counter() - t0):.0f} ms ({why})")
+    rooted = 0
+    for cls, path in ROOTS:
+        obj = _find(cls, path)
+        if obj is None:
+            if (cls, path) not in _state["logged"]:
+                _state["logged"].add((cls, path))
+                _log(f"{path} not in {PACKAGE}")
+            continue
+        try:
+            if not int(obj.ObjectFlags) & RF_ROOTSET:
+                obj.ObjectFlags = int(obj.ObjectFlags) | RF_ROOTSET
+                rooted += 1
+        except Exception:  # noqa: BLE001
+            pass
+    if rooted:
+        _log(f"{rooted} of his objects rooted")
+    register_names(why)
+    return True
+
+
+def register_names(why: str = "") -> None:
+    """His package names in every live pawn data manager's LoadedOnDemandPackageNames (it is rebuilt per map)."""
+    added = []
+    for mgr in unrealsdk.find_all("WillowPlayerPawnDataManager"):
+        try:
+            if mgr is None or mgr.Name.startswith("Default__"):
+                continue
+            have = {str(n) for n in mgr.LoadedOnDemandPackageNames}
+            for name in ON_DEMAND_NAMES:
+                if name not in have:
+                    mgr.LoadedOnDemandPackageNames.append(name)
+                    added.append(name)
+        except Exception as e:  # noqa: BLE001
+            _log(f"LoadedOnDemandPackageNames: {e}")
+    if added:
+        _log(f"on-demand package names registered: {', '.join(dict.fromkeys(added))}" + (f" [{why}]" if why else ""))
+
+
+@hook("WillowGame.WillowGameViewportClient:PostRender", Type.POST)
+def _first_frame(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    if _state.get("first_done"):
+        return
+    _state["first_done"] = True
+    try:
+        if ensure_loaded("first frame"):
+            from . import customs
+            customs.register("first frame")
+    except Exception:  # noqa: BLE001
+        _log("first-frame load failed: " + traceback.format_exc().splitlines()[-1])
+
+
+@hook("WillowGame.WillowPlayerPawnDataManager:LoadPlayerPawnDataAsync", Type.PRE)
+def _before_pawn_data(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    """The native pawn loader asked for his archetype (a stand-in, his save, his spawn): his package must be resident
+    and named by now; a load here is the fallback (logged), the first frame should have done it."""
+    try:
+        path = str(args.PawnDataPath)
+    except Exception:  # noqa: BLE001
+        return
+    if not path.startswith("GD_Enforcer_Streaming."):
+        return
+    try:
+        was = loaded()
+        ensure_loaded("pawn data request")
+        if not was:
+            _log(f"his package was not resident when the pawn loader asked for {path}: loaded it there")
+    except Exception:  # noqa: BLE001
+        _log("pawn data request: " + traceback.format_exc().splitlines()[-1])
+
+
+@hook("Engine.WorldInfo:NotifyMatchStarted", Type.PRE)
+def _on_level_start(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    try:
+        if loaded():
+            register_names("level start")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+HOOKS = [_first_frame, _before_pawn_data, _on_level_start]

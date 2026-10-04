@@ -1,0 +1,181 @@
+"""
+His body in play: the switch guard, the per-pawn customization check, and the `wilhelm` console command.
+
+His body is a BodyComposition (56 attachments, docs/wilhelm-port.md): his parts are components of his pawn archetype,
+chosen by instance-data switches (PowerFistActive, ShockAbsorbersActive, VengeanceCannonTrained; the status menu's
+ViewingStatusMenu). Gate 1 found that BL2's native switch code (WillowPawn.ChangeInstanceDataSwitch,
+Borderlands2.exe+0xd486a0 -> +0x8f83f0 -> +0x8ee2a0) indexes records built from pawn.BodyClass's attachments by every
+live entry's BodyCompositionIndex - 1, and asserts ("i<ArrayNum", Array.h 605) when the pawn's BodyClass is not the
+one its composition was built from. His class keeps his BodyClass (character.py: his own PawnArchetypePath, which
+ApplyCharacterClassDefaults reads); the guard below blocks any flip that would still assert, and logs it.
+
+    wilhelm status                 his class, package, pawn, body class and customizations
+    wilhelm fist | legs | cannon [0|1]   flip an augmentation switch on your pawn (toggles without a value)
+    wilhelm view                   third person on / off
+    wilhelm unlocks                his reward keys, unlock items, slot machine and default unlocks
+    wilhelm give <leaf> [level]    drop the unlock item of Skin_X / Head_X; pool:<leaf> rolls a BL2 reward pool
+    wilhelm unlockall | lockall    every head and skin of his unlocked / back to the starting set (profile-wide)
+    wilhelm menucam                the Quick Change / inventory camera heights now (menucam.py)
+"""
+import time
+import traceback
+
+import unrealsdk
+from mods_base import get_pc, hook
+from unrealsdk.commands import add_command
+from unrealsdk.hooks import Block, Type
+from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
+
+from . import character, customs, menucam, package
+
+SWITCHES = {"fist": "PowerFistActive", "legs": "ShockAbsorbersActive", "cannon": "VengeanceCannonTrained"}
+_state = {"switches": {}, "blocked": {}, "next_check": 0.0}
+
+
+def _log(msg: str) -> None:
+    unrealsdk.logging.info(f"{character.TAG} {msg}")
+
+
+def _path(obj) -> str:
+    return obj._path_name() if obj is not None else "None"
+
+
+def is_his_pawn(pawn) -> bool:
+    try:
+        return pawn is not None and _path(pawn.ObjectArchetype) == character.PAWN_ARCHETYPE
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _switch_safe(pawn):
+    """None when the native switch code would not assert; otherwise why it would."""
+    try:
+        count = len(pawn.BodyClass.BodyComposition.Attachments)
+    except Exception as e:  # noqa: BLE001
+        return f"the pawn's BodyClass is unreadable ({e})"
+    high = []
+    for e in pawn.InstanceDataState.Data:
+        try:
+            if int(e.BodyCompositionIndex) > count:
+                high.append((str(e.Name), int(e.BodyCompositionIndex)))
+        except Exception:  # noqa: BLE001
+            continue
+    if high:
+        return (f"{len(high)} live entries have BodyCompositionIndex > {count} (the attachments of "
+                f"{_path(pawn.BodyClass)}): {high[:6]}")
+    return None
+
+
+@hook("WillowGame.WillowPawn:ChangeInstanceDataSwitch", Type.PRE)
+def _switch_guard(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    """Every switch flip on his pawn, whoever makes it (the skills, the status menu): a flip the native code would
+    assert on is blocked and logged; any other pawn, and any safe flip, goes through untouched."""
+    if not is_his_pawn(obj):
+        return None
+    try:
+        why = _switch_safe(obj)
+    except Exception as e:  # noqa: BLE001
+        why = f"safety check failed ({e})"
+    if why is None:
+        return None
+    name = str(args.Switch)
+    n = _state["blocked"].get(name, 0) + 1
+    _state["blocked"][name] = n
+    if n <= 3:
+        _log(f"blocked {name} -> {int(args.NewValue)} (BL2's native switch code would assert): {why}")
+    return Block
+
+
+@hook("WillowGame.WillowPlayerController:PlayerTick", Type.POST)
+def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    now = time.monotonic()
+    if now < _state["next_check"]:
+        return
+    _state["next_check"] = now + 1.0
+    try:
+        customs.unlocks_tick(obj)
+        menucam.tick(obj)
+        pawn = obj.Pawn
+        if is_his_pawn(pawn):
+            customs.check_pawn(pawn)
+    except Exception:  # noqa: BLE001
+        _state["next_check"] = now + 10.0
+        _log("tick: " + traceback.format_exc().splitlines()[-1])
+
+
+# ------------------------------------------------------------------ console
+def _status() -> None:
+    cd = character.class_def()
+    _log(f"class {_path(cd)}: PawnArchetypePath {cd.PawnArchetypePath if cd else None}, EligibleUsage "
+         f"{[u.Name for u in cd.EligibleUsage if u is not None] if cd else None}; package resident {package.loaded()}")
+    head, skin = customs.defaults()
+    _log(f"defaults: head {_path(head)}, skin {_path(skin)}")
+    pc = get_pc()
+    pawn = pc.Pawn if pc is not None else None
+    if pawn is None:
+        _log("no pawn")
+        return
+    _log(f"pawn {pawn.Name} from {_path(pawn.ObjectArchetype)}; BodyClass {_path(pawn.BodyClass)}; is Wilhelm "
+         f"{character.is_wilhelm(pc)}; switches {'safe' if _switch_safe(pawn) is None else 'UNSAFE: ' + _switch_safe(pawn)}")
+    try:
+        _log(f"head data {_path(pawn.HeadCustomizationData)}, skin data {_path(pawn.SkinCustomizationData)}")
+    except Exception as e:  # noqa: BLE001
+        _log(f"customization data unreadable: {e}")
+    for attr in ("Mesh", "HeadMesh", "Arms"):
+        try:
+            c = getattr(pawn, attr)
+            mats = [m.Name if m is not None else None for m in c.Materials]
+            _log(f"  {attr}: {_path(c.SkeletalMesh)} overrides {mats}, draws {_path(c.GetMaterial(0))}")
+        except Exception as e:  # noqa: BLE001
+            _log(f"  {attr}: {e}")
+
+
+def _switch(word: str, value) -> None:
+    pc = get_pc()
+    pawn = pc.Pawn if pc is not None else None
+    if not is_his_pawn(pawn):
+        _log("your pawn is not Wilhelm's")
+        return
+    why = _switch_safe(pawn)
+    if why is not None:
+        _log(f"not flipping (BL2's native switch code would assert): {why}")
+        return
+    name = SWITCHES[word]
+    new = (0 if _state["switches"].get(name, 0) else 1) if value is None else int(value)
+    pawn.ChangeInstanceDataSwitch(Switch=name, NewValue=new)
+    _state["switches"][name] = new
+    _log(f"{name} -> {new}")
+
+
+def _command(line: str, cmd_len: int) -> None:
+    words = line[cmd_len:].split()
+    what = words[0].lower() if words else "status"
+    try:
+        if what == "status":
+            _status()
+        elif what in SWITCHES:
+            _switch(what, words[1] if len(words) > 1 else None)
+        elif what == "view":
+            pc = get_pc()
+            pc.SetBehindView(not pc.bBehindView)
+            _log(f"third person {bool(pc.bBehindView)}")
+        elif what == "unlocks":
+            _log(customs.unlocks_status())
+        elif what == "give" and len(words) > 1:
+            _log(customs.give(get_pc(), words[1], int(words[2]) if len(words) > 2 else 1))
+        elif what == "menucam":
+            _log("menu cameras: " + menucam.status())
+        elif what == "unlockall":
+            _log("unlockall: " + customs.unlock_all(get_pc()))
+        elif what == "lockall":
+            _log("lockall: " + customs.lock_all(get_pc()))
+        else:
+            _log("wilhelm status | fist | legs | cannon [0|1] | view | unlocks | give <Skin_X|Head_X|pool:Head2> [level]"
+                 " | unlockall | lockall")
+    except Exception:  # noqa: BLE001
+        _log("failed: " + traceback.format_exc())
+
+
+add_command("wilhelm", _command)
+
+HOOKS = [_switch_guard, _tick]

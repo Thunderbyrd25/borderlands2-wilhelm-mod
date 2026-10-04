@@ -1,0 +1,7460 @@
+{
+"AIBlackboards": [
+"ComponentProperty"
+],
+"AIDamageScaleByLevelDifference": [
+"StructProperty"
+],
+"AIDefinitionRecords": [
+"StructProperty"
+],
+"AIPawnBalanceModifiers": [
+"ObjectProperty"
+],
+"AITargets": [
+"ObjectProperty"
+],
+"ANDChain": [
+"StructProperty"
+],
+"ASArgs": [
+"StructProperty"
+],
+"AboutToDieBehaviors": [
+"ObjectProperty"
+],
+"AccelRateModifierStack": [
+"ObjectProperty"
+],
+"AccessoryParts": [
+"StructProperty"
+],
+"Accounts": [
+"ObjectProperty",
+"StrProperty"
+],
+"AchievementData": [
+"StructProperty"
+],
+"Achievements": [
+"StructProperty"
+],
+"ActionList": [
+"StructProperty"
+],
+"ActionSequences": [
+"StructProperty"
+],
+"Actions": [
+"ByteProperty",
+"StructProperty"
+],
+"ActionsToExecute": [
+"ObjectProperty"
+],
+"ActivateIndices": [
+"IntProperty"
+],
+"ActivatedEvents": [
+"ObjectProperty"
+],
+"ActivatedTeleportersList": [
+"NameProperty"
+],
+"ActiveAnims": [
+"ObjectProperty"
+],
+"ActiveBehaviorSets": [
+"NameProperty"
+],
+"ActiveComponents": [
+"ComponentProperty"
+],
+"ActiveCurveMorphs": [
+"StructProperty"
+],
+"ActiveDecals": [
+"StructProperty"
+],
+"ActiveEffectSounds": [
+"StructProperty"
+],
+"ActiveEmitters": [
+"StructProperty"
+],
+"ActiveFlyingCheckmarks": [
+"ObjectProperty"
+],
+"ActiveHomingProjectileList": [
+"ObjectProperty"
+],
+"ActiveMissionChangedDelegates": [
+"DelegateProperty"
+],
+"ActiveMissionWeapons": [
+"ObjectProperty"
+],
+"ActiveMorphs": [
+"StructProperty"
+],
+"ActivePPOverrides": [
+"StructProperty"
+],
+"ActivePlayingIds": [
+"StructProperty"
+],
+"ActiveRegenerationRateModifierStack": [
+"ObjectProperty"
+],
+"ActiveSequenceOps": [
+"ObjectProperty"
+],
+"ActiveShakes": [
+"StructProperty"
+],
+"ActiveSkills": [
+"ObjectProperty"
+],
+"ActiveStationDefinitionNames": [
+"NameProperty"
+],
+"ActiveStatusEffects": [
+"StructProperty"
+],
+"ActiveSubObjectiveSets": [
+"ObjectProperty"
+],
+"ActiveTimedMissions": [
+"StructProperty"
+],
+"ActiveTypes": [
+"ByteProperty"
+],
+"ActorArchetypeList": [
+"StructProperty"
+],
+"ActorArray": [
+"StrProperty"
+],
+"ActorClassesToLookAt": [
+"ClassProperty"
+],
+"ActorList": [
+"ObjectProperty",
+"StructProperty"
+],
+"ActorParameterValues": [
+"StructProperty"
+],
+"ActorTags": [
+"ObjectProperty"
+],
+"Actors": [
+"ObjectProperty"
+],
+"ActorsHurt": [
+"ObjectProperty"
+],
+"ActorsRemovedWhileUnloaded": [
+"StructProperty"
+],
+"ActorsToCollideWith": [
+"NameProperty"
+],
+"AddToParentPerPolyCollisionBone": [
+"NameProperty"
+],
+"AdditionalAmmoSDUUpgrades": [
+"StructProperty"
+],
+"AdditionalBackpackSDUUpgrades": [
+"StructProperty"
+],
+"AdditionalBankStorageUpgrades": [
+"StructProperty"
+],
+"AdditionalFontNames": [
+"StrProperty"
+],
+"AdditionalFonts": [
+"ObjectProperty"
+],
+"AdditionalGameTypes": [
+"StrProperty"
+],
+"AdditionalRicochetsModifierStack": [
+"ObjectProperty"
+],
+"AdditionalSources": [
+"ObjectProperty"
+],
+"AdditiveBasePose": [
+"StructProperty"
+],
+"AdditiveRefPose": [
+"StructProperty"
+],
+"AdjacentHitRegions": [
+"ObjectProperty"
+],
+"AffectedComponents": [
+"ComponentProperty"
+],
+"AffectedHitRegions": [
+"ObjectProperty"
+],
+"AffectedMaterialRefs": [
+"StructProperty"
+],
+"AffectedPPChainMaterialRefs": [
+"StructProperty"
+],
+"AimComponents": [
+"StructProperty"
+],
+"AimCpntIndexLUT": [
+"ByteProperty"
+],
+"AimErrorModifierStack": [
+"ObjectProperty"
+],
+"AimTransformsCache": [
+"StructProperty"
+],
+"AirSpeedModifierStack": [
+"ObjectProperty"
+],
+"AkCallBackGetRTPCs": [
+"StructProperty"
+],
+"AkComponents": [
+"ComponentProperty"
+],
+"AkEvents": [
+"StructProperty"
+],
+"AllActorsInVolumes": [
+"ObjectProperty"
+],
+"AllComponents": [
+"ComponentProperty"
+],
+"AllConsoleEvents": [
+"ObjectProperty"
+],
+"AllContent": [
+"ObjectProperty"
+],
+"AllContexts": [
+"ObjectProperty"
+],
+"AllCustomizations": [
+"ObjectProperty"
+],
+"AllInterpActions": [
+"ObjectProperty"
+],
+"AllItems": [
+"ObjectProperty"
+],
+"AllMissions": [
+"ObjectProperty"
+],
+"AllMovieStates": [
+"ObjectProperty"
+],
+"AllNavPoints": [
+"ObjectProperty"
+],
+"AllOperations": [
+"ObjectProperty"
+],
+"AllRemoteEvents": [
+"ObjectProperty"
+],
+"AllSeqEvents": [
+"ObjectProperty"
+],
+"AllStates": [
+"StructProperty"
+],
+"AllStyles": [
+"ObjectProperty"
+],
+"AllThings": [
+"ObjectProperty"
+],
+"AllVehicles": [
+"ObjectProperty"
+],
+"AllegianceChildren": [
+"InterfaceProperty"
+],
+"AllegianceInputs": [
+"ObjectProperty"
+],
+"AllowedDamageTypes": [
+"ObjectProperty"
+],
+"AllowedRotationFormats": [
+"ByteProperty"
+],
+"AllowedTags": [
+"ObjectProperty"
+],
+"AllowedTranslationFormats": [
+"ByteProperty"
+],
+"AlphaMaps": [
+"StructProperty"
+],
+"AltFireTriggerTags": [
+"NameProperty"
+],
+"AltMuzzleFlashSockets": [
+"NameProperty"
+],
+"AltMuzzleFlashes": [
+"ComponentProperty"
+],
+"AmmoResources": [
+"StructProperty"
+],
+"AmountsToConsume": [
+"IntProperty"
+],
+"AmpChanceResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"AmpDurationResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"AmpImpactDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"AmpStatusEffectDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"AnchorPoints": [
+"StructProperty"
+],
+"AngleConstraint": [
+"FloatProperty"
+],
+"AnimAlwaysTickArray": [
+"ObjectProperty"
+],
+"AnimDeltaList": [
+"StructProperty"
+],
+"AnimDeltaRefList": [
+"StructProperty"
+],
+"AnimGroups": [
+"StructProperty"
+],
+"AnimMap": [
+"StructProperty"
+],
+"AnimNodeList": [
+"ObjectProperty"
+],
+"AnimNodes": [
+"ObjectProperty"
+],
+"AnimPairs": [
+"StructProperty"
+],
+"AnimParameters": [
+"StructProperty"
+],
+"AnimSeqs": [
+"StructProperty"
+],
+"AnimSetList": [
+"ObjectProperty"
+],
+"AnimSets": [
+"ObjectProperty"
+],
+"AnimTags": [
+"StructProperty"
+],
+"AnimThresholdValues": [
+"StructProperty"
+],
+"AnimTickArray": [
+"ObjectProperty"
+],
+"AnimTickRelevancyArray": [
+"IntProperty"
+],
+"AnimTickWeightsArray": [
+"FloatProperty"
+],
+"Anim_SeatSwap": [
+"ObjectProperty"
+],
+"Animations": [
+"StructProperty"
+],
+"Anims": [
+"StructProperty"
+],
+"AnnouncedMissions": [
+"ObjectProperty"
+],
+"ApexComponents": [
+"ComponentProperty"
+],
+"AppliedAttributeSlotEffects": [
+"StructProperty"
+],
+"AppliedModifiers": [
+"StructProperty"
+],
+"ArbitratedViewIds": [
+"IntProperty"
+],
+"ArbitrationPCs": [
+"ObjectProperty"
+],
+"ArbitrationRegistrants": [
+"StructProperty"
+],
+"ArchetypeFilter": [
+"ObjectProperty"
+],
+"Arguments": [
+"StructProperty"
+],
+"ArrArticles": [
+"ObjectProperty"
+],
+"ArrayOfReferences": [
+"ObjectProperty"
+],
+"ArrayValue": [
+"IntProperty"
+],
+"Articles": [
+"StructProperty"
+],
+"ArtifactList": [
+"StructProperty"
+],
+"Aspects": [
+"ObjectProperty"
+],
+"AssetLibraries": [
+"ObjectProperty"
+],
+"AssetPaths": [
+"StructProperty"
+],
+"Assets": [
+"StrProperty"
+],
+"AssociatedActors": [
+"ObjectProperty"
+],
+"AssociatedElevators": [
+"ObjectProperty"
+],
+"AssociatedKnowledgeRecords": [
+"ClassProperty"
+],
+"Attached": [
+"ObjectProperty"
+],
+"AttachedCopy": [
+"ObjectProperty"
+],
+"AttachedVertexIndices": [
+"IntProperty"
+],
+"AttachmentPointNames": [
+"NameProperty"
+],
+"Attachments": [
+"StructProperty"
+],
+"AttackInjuredMeleeDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"AttackUnsuspectingTargetDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"AttributeEffects": [
+"StructProperty"
+],
+"AttributeEffectsForPlayers": [
+"StructProperty"
+],
+"AttributeEffectsForSpawnedEnemies": [
+"StructProperty"
+],
+"AttributeModifiers": [
+"StructProperty"
+],
+"AttributeSlotEffects": [
+"StructProperty"
+],
+"AttributeSlotUpgrades": [
+"StructProperty"
+],
+"AttributeStartingValues": [
+"StructProperty"
+],
+"AttributeStartingValuesNew": [
+"StructProperty"
+],
+"Attributes": [
+"ObjectProperty",
+"StructProperty"
+],
+"AttributesToEvaluate": [
+"StructProperty"
+],
+"AudioComponents": [
+"ComponentProperty"
+],
+"AudioEffects": [
+"StructProperty"
+],
+"AuthorizationDelegates": [
+"DelegateProperty"
+],
+"AutoActivateStates": [
+"NameProperty"
+],
+"AutoCompleteIndices": [
+"IntProperty"
+],
+"AutoCompleteList": [
+"StructProperty"
+],
+"AutoCompleteListIndices": [
+"IntProperty"
+],
+"AutoDisabledIndices": [
+"IntProperty"
+],
+"AutomatedMapDLC1TestingList": [
+"StrProperty"
+],
+"AutomatedMapTestingList": [
+"StrProperty"
+],
+"AutomaticBurstCountModifierStack": [
+"ObjectProperty"
+],
+"AvailableCustomizations": [
+"ObjectProperty"
+],
+"AvailableCustomizationsBeenSeen": [
+"IntProperty"
+],
+"AvailableCustomizationsSeen": [
+"IntProperty"
+],
+"AvailablePickups": [
+"ObjectProperty"
+],
+"AvailableTrackedSkills": [
+"StructProperty"
+],
+"AvailableVehicleFamilyDefinitions": [
+"ObjectProperty"
+],
+"AvailableVehicleSkinDefinitions": [
+"ObjectProperty"
+],
+"AvailableVehicleUIDefinitions": [
+"ObjectProperty"
+],
+"AwarenessZones": [
+"StructProperty"
+],
+"Axes": [
+"StructProperty"
+],
+"AxisArray": [
+"StructProperty"
+],
+"AxisInputKeys": [
+"NameProperty"
+],
+"Backpack": [
+"ObjectProperty"
+],
+"BackpackCellNames": [
+"NameProperty"
+],
+"BackpackSortConfigurations": [
+"StructProperty"
+],
+"BackpackThings": [
+"ObjectProperty"
+],
+"BadCapsLocContexts": [
+"StrProperty"
+],
+"BadassRewards": [
+"ObjectProperty"
+],
+"BadassRewardsEarned": [
+"IntProperty"
+],
+"BadassRewardsToOfferNext": [
+"IntProperty"
+],
+"BakeAndPruneStatus": [
+"StructProperty"
+],
+"BalanceByRegion": [
+"StructProperty"
+],
+"BalanceDefNames": [
+"StrProperty"
+],
+"BalanceDefinitions": [
+"ObjectProperty",
+"StrProperty"
+],
+"BalanceModifiers": [
+"StructProperty"
+],
+"BalanceModifiersForPlayersWithOneLevelCapUpgrade": [
+"StructProperty"
+],
+"BalanceModifiersForPlayersWithTwoLevelCapUpgrades": [
+"StructProperty"
+],
+"BalanceModifiersForPlayersWithTwoLevelCapUpgradesAndOverpower": [
+"StructProperty"
+],
+"BalancedItems": [
+"StructProperty"
+],
+"BalancedItemsMirror": [
+"StructProperty"
+],
+"BankSlots": [
+"StructProperty"
+],
+"BannedIDs": [
+"StructProperty"
+],
+"BarData": [
+"StructProperty"
+],
+"BarrelFlapsCollapseDurationModifierStack": [
+"ObjectProperty"
+],
+"BarrelFlapsExpandDurationModifierStack": [
+"ObjectProperty"
+],
+"BarrelFullySpunUpSounds": [
+"StructProperty"
+],
+"BarrelSpinDownDurationModifierStack": [
+"ObjectProperty"
+],
+"BarrelSpinUpDurationModifierStack": [
+"ObjectProperty"
+],
+"BarrelStartSpinningUpSounds": [
+"StructProperty"
+],
+"BarrelStopSpinningUpSounds": [
+"StructProperty"
+],
+"BaseMovieStates": [
+"ObjectProperty"
+],
+"BaseStatusEffectChanceModifierModifierStack": [
+"ObjectProperty"
+],
+"BaseValues": [
+"FloatProperty"
+],
+"BasicFilters": [
+"StructProperty"
+],
+"BatchMaterials": [
+"IntProperty"
+],
+"BatchedLines": [
+"StructProperty"
+],
+"BatchedPoints": [
+"StructProperty"
+],
+"BeamTargets": [
+"InterfaceProperty"
+],
+"BehaviorAliasList": [
+"StructProperty"
+],
+"BehaviorData": [
+"StructProperty"
+],
+"BehaviorData2": [
+"StructProperty"
+],
+"BehaviorEvents": [
+"StructProperty"
+],
+"BehaviorList": [
+"ObjectProperty"
+],
+"BehaviorOutputs": [
+"NameProperty"
+],
+"BehaviorSequences": [
+"StructProperty"
+],
+"BehaviorSetList": [
+"StructProperty"
+],
+"BehaviorTriggers": [
+"StructProperty"
+],
+"Behaviors": [
+"ObjectProperty"
+],
+"BestNextHostPeers": [
+"StructProperty"
+],
+"Bindings": [
+"StructProperty"
+],
+"BlackMarketItemList": [
+"ObjectProperty"
+],
+"BlackMarketSortConfigurations": [
+"StructProperty"
+],
+"BlackMarketUpgrades": [
+"IntProperty",
+"ObjectProperty"
+],
+"BlastRadiusModifierStack": [
+"ObjectProperty"
+],
+"BlendTargetList": [
+"StructProperty"
+],
+"BlockedAllegiances": [
+"ObjectProperty"
+],
+"BlockedMissions": [
+"ObjectProperty",
+"StructProperty"
+],
+"BlockingMeshComponents": [
+"ComponentProperty"
+],
+"BobModifierStack": [
+"ObjectProperty"
+],
+"Bodies": [
+"ObjectProperty"
+],
+"BodyFlapsCollapseDurationModifierStack": [
+"ObjectProperty"
+],
+"BodyFlapsExpandDurationModifierStack": [
+"ObjectProperty"
+],
+"BodySetup": [
+"ObjectProperty"
+],
+"BoneBlendTargets": [
+"StructProperty"
+],
+"BoneBlends": [
+"StructProperty"
+],
+"BoneBreakNames": [
+"StrProperty"
+],
+"BoneBreakOptions": [
+"ByteProperty"
+],
+"BoneControlModifiers": [
+"StructProperty"
+],
+"BoneControllers": [
+"StructProperty"
+],
+"BoneNames": [
+"NameProperty"
+],
+"BonePairs": [
+"StructProperty"
+],
+"BoneToTrackTable": [
+"IntProperty"
+],
+"BoneUseAnimTranslation": [
+"ByteProperty"
+],
+"BoneVisibilityStates": [
+"ByteProperty"
+],
+"Bones": [
+"NameProperty",
+"StructProperty"
+],
+"BonusGradePointsOnExpConversionModifierStack": [
+"ObjectProperty"
+],
+"BonusUpgradeList": [
+"StructProperty"
+],
+"BoolTrack": [
+"StructProperty"
+],
+"BoolValueModifierStack": [
+"ObjectProperty"
+],
+"BottomStats": [
+"StructProperty"
+],
+"BoundaryTurretList": [
+"ObjectProperty"
+],
+"BoundsBodies": [
+"IntProperty"
+],
+"BoxElems": [
+"StructProperty"
+],
+"BranchList": [
+"StructProperty"
+],
+"BranchObjectives": [
+"ObjectProperty"
+],
+"BranchStartBoneName": [
+"NameProperty"
+],
+"BranchedObjectiveDefinitions": [
+"ObjectProperty"
+],
+"Branches": [
+"StructProperty"
+],
+"BreathingLoops": [
+"StructProperty"
+],
+"BrokenChallengeConditions": [
+"ObjectProperty"
+],
+"Buckets": [
+"StructProperty"
+],
+"Buffer": [
+"ByteProperty"
+],
+"BulletPenetratedEnemyDamageScaleModifierStack": [
+"ObjectProperty"
+],
+"BulletReflectedOffEnemyDamageScaleModifierStack": [
+"ObjectProperty"
+],
+"BulletReflectedOffSelfDamageScaleModifierStack": [
+"ObjectProperty"
+],
+"BulletReflectedOffSelfDamageTakenScaleModifierStack": [
+"ObjectProperty"
+],
+"BulletReflectionOffEnemyChanceModifierStack": [
+"ObjectProperty"
+],
+"BulletReflectionOffSelfChanceModifierStack": [
+"ObjectProperty"
+],
+"BulletRicochetTowardsEnemyChanceModifierStack": [
+"ObjectProperty"
+],
+"BulletRicochetedTowardsEnemyDamageScaleModifierStack": [
+"ObjectProperty"
+],
+"BulletWhipSounds": [
+"StructProperty"
+],
+"BurstIntervalModifierStack": [
+"ObjectProperty"
+],
+"BurstList": [
+"StructProperty"
+],
+"BurstShotAccuracyImpulseScaleModifierStack": [
+"ObjectProperty"
+],
+"ButtonChain": [
+"NameProperty"
+],
+"Buttons": [
+"ObjectProperty",
+"StructProperty"
+],
+"BuyBackItems": [
+"StructProperty"
+],
+"BuybackInventory": [
+"ObjectProperty"
+],
+"ByteStream": [
+"ByteProperty"
+],
+"CachedActiveMissionObjectives": [
+"ObjectProperty"
+],
+"CachedAppIdInfo": [
+"StructProperty"
+],
+"CachedBoneAtoms": [
+"StructProperty"
+],
+"CachedBranchedMissionObjectives": [
+"ObjectProperty"
+],
+"CachedCellInfo": [
+"IntProperty"
+],
+"CachedConvexElements": [
+"IntProperty",
+"StructProperty"
+],
+"CachedCurveKeys": [
+"StructProperty"
+],
+"CachedExposures": [
+"StructProperty"
+],
+"CachedInventory": [
+"StructProperty"
+],
+"CachedListenerDistances": [
+"FloatProperty"
+],
+"CachedLocalAtoms": [
+"StructProperty"
+],
+"CachedMappings": [
+"StructProperty"
+],
+"CachedMaterials": [
+"StructProperty"
+],
+"CachedNodeList": [
+"ObjectProperty"
+],
+"CachedObjects": [
+"ObjectProperty"
+],
+"CachedPCs": [
+"ObjectProperty"
+],
+"CachedRefBoneAtoms": [
+"StructProperty"
+],
+"CachedRelevance": [
+"StructProperty"
+],
+"CachedSkelControls": [
+"ObjectProperty"
+],
+"CachedSoftBodyMeshScales": [
+"FloatProperty"
+],
+"CachedSoftBodyMeshes": [
+"StructProperty"
+],
+"CachedSpaceBases": [
+"StructProperty"
+],
+"CachedStorageThings": [
+"StructProperty"
+],
+"CachedStreamingTextureFactors": [
+"FloatProperty"
+],
+"CachedViewRelevanceFlags": [
+"StructProperty"
+],
+"CameraCuts": [
+"StructProperty"
+],
+"CameraLensEffects": [
+"ObjectProperty"
+],
+"CameraLerpKeyFrames": [
+"StructProperty"
+],
+"CanExecuteConditionals": [
+"StructProperty"
+],
+"CanRun": [
+"StructProperty"
+],
+"CanThrowGrenadesWhileInDownStateModifierStack": [
+"ObjectProperty"
+],
+"CardContents": [
+"StructProperty"
+],
+"CardExternalTextureMap": [
+"StrProperty"
+],
+"Cards": [
+"StructProperty"
+],
+"CategoryLabelsArray": [
+"StrProperty"
+],
+"CellFieldTags": [
+"NameProperty"
+],
+"CellIndices": [
+"IntProperty"
+],
+"CellObjects": [
+"ObjectProperty"
+],
+"Cells": [
+"StructProperty"
+],
+"ChalList": [
+"ObjectProperty"
+],
+"ChallengeCategories": [
+"StrProperty"
+],
+"ChallengeDefList": [
+"ObjectProperty"
+],
+"ChallengeList": [
+"ObjectProperty"
+],
+"Challenges": [
+"ObjectProperty"
+],
+"Chances": [
+"FloatProperty"
+],
+"ChannelWeights": [
+"FloatProperty"
+],
+"CharacterCustomizations": [
+"StructProperty"
+],
+"Characters": [
+"ObjectProperty",
+"StructProperty"
+],
+"Child2PerBoneWeight": [
+"FloatProperty"
+],
+"ChildBeamsIndicies": [
+"IntProperty"
+],
+"ChildBlendInTime": [
+"FloatProperty"
+],
+"ChildBranchIndices": [
+"IntProperty"
+],
+"ChildClassNames": [
+"NameProperty"
+],
+"ChildNodes": [
+"ObjectProperty",
+"StructProperty"
+],
+"ChildProjectileBaseValues": [
+"StructProperty"
+],
+"ChildStanceTypes": [
+"ObjectProperty"
+],
+"ChildSwitches": [
+"NameProperty"
+],
+"Children": [
+"IntProperty",
+"ObjectProperty",
+"StructProperty"
+],
+"Choices": [
+"StrProperty"
+],
+"ChosenVehicleCustomizations": [
+"StructProperty"
+],
+"CinematicAutoSkipMaps": [
+"StrProperty"
+],
+"ClaimedCombatZones": [
+"IntProperty"
+],
+"Claims": [
+"ObjectProperty"
+],
+"ClampMap": [
+"ByteProperty"
+],
+"ClassArray": [
+"StructProperty"
+],
+"ClassModDefinitions": [
+"ObjectProperty"
+],
+"ClassProximityTypes": [
+"ClassProperty"
+],
+"ClassesToReload": [
+"ClassProperty"
+],
+"ClickedBannerDelegates": [
+"DelegateProperty"
+],
+"ClientAuthSessions": [
+"StructProperty"
+],
+"ClientDestroyedActorContent": [
+"ObjectProperty"
+],
+"ClientEmitters": [
+"ObjectProperty"
+],
+"ClientExpectedResourcePools": [
+"ObjectProperty"
+],
+"ClientInteractiveObjects": [
+"ObjectProperty"
+],
+"ClientMissions": [
+"StructProperty"
+],
+"ClientsPendingAuth": [
+"StructProperty"
+],
+"ClipSizeModifierStack": [
+"ObjectProperty"
+],
+"CloakEnterAnims": [
+"ObjectProperty"
+],
+"CloakExceptions": [
+"ByteProperty"
+],
+"CloakExitAnims": [
+"ObjectProperty"
+],
+"CloneArchetype": [
+"ObjectProperty"
+],
+"CloneOpportunities": [
+"ObjectProperty"
+],
+"ClonePoints": [
+"ObjectProperty"
+],
+"ClonedComponentsAttachedToPrimaryMesh": [
+"ComponentProperty"
+],
+"ClosedAdDelegates": [
+"DelegateProperty"
+],
+"ClothBones": [
+"NameProperty"
+],
+"ClothIndexBuffer": [
+"IntProperty"
+],
+"ClothMesh": [
+"StructProperty"
+],
+"ClothMeshIndexData": [
+"IntProperty"
+],
+"ClothMeshNormalData": [
+"StructProperty"
+],
+"ClothMeshParentData": [
+"IntProperty"
+],
+"ClothMeshPosData": [
+"StructProperty"
+],
+"ClothMeshScale": [
+"FloatProperty"
+],
+"ClothMeshWeldedIndexData": [
+"IntProperty"
+],
+"ClothMeshWeldedNormalData": [
+"StructProperty"
+],
+"ClothMeshWeldedPosData": [
+"StructProperty"
+],
+"ClothMovementScale": [
+"FloatProperty"
+],
+"ClothSpecialBones": [
+"StructProperty"
+],
+"ClothToGraphicsVertMap": [
+"IntProperty"
+],
+"ClothWeldedIndices": [
+"IntProperty"
+],
+"ClothWeldingMap": [
+"IntProperty"
+],
+"ClothingAssets": [
+"ObjectProperty"
+],
+"CodeEntryBoxes": [
+"ObjectProperty"
+],
+"CodeSegments": [
+"StrProperty"
+],
+"Collection": [
+"StructProperty"
+],
+"CollectionValues": [
+"StrProperty"
+],
+"CollisionComponents": [
+"ComponentProperty"
+],
+"CollisionEvents": [
+"StructProperty"
+],
+"CollisionGeom": [
+"StructProperty"
+],
+"CollisionGeomScale3D": [
+"StructProperty"
+],
+"CollisionQuadFlags": [
+"ByteProperty"
+],
+"ColorCodedStrings": [
+"StrProperty"
+],
+"ColorMap": [
+"StructProperty"
+],
+"ColorParameterValues": [
+"StructProperty"
+],
+"ColumnHeaderDisplayText": [
+"StrProperty"
+],
+"ColumnIds": [
+"IntProperty"
+],
+"ColumnLayout": [
+"StructProperty"
+],
+"ColumnMappings": [
+"StructProperty"
+],
+"ColumnText": [
+"StructProperty"
+],
+"Columns": [
+"StructProperty"
+],
+"Commands": [
+"StrProperty"
+],
+"CommandsToRunAtEachTravelTheWorldNode": [
+"StrProperty"
+],
+"CommentTrack": [
+"StructProperty"
+],
+"CompareSettings": [
+"StructProperty"
+],
+"CompartmentRunFrames": [
+"StructProperty"
+],
+"CompletedAttributeEffects": [
+"StructProperty"
+],
+"CompletedMissions": [
+"ObjectProperty"
+],
+"Completion": [
+"IntProperty"
+],
+"CompletionThresholdNotification": [
+"FloatProperty"
+],
+"ComplexPropertyTypes": [
+"ClassProperty"
+],
+"Components": [
+"ComponentProperty"
+],
+"ComponentsAttachedToPrimaryMesh": [
+"ComponentProperty"
+],
+"ComponentsToRemove": [
+"ComponentProperty"
+],
+"ComposeOrderedRequiredBones": [
+"ByteProperty"
+],
+"ComposePostPassBoneNames": [
+"NameProperty"
+],
+"ComposePrePassBoneNames": [
+"NameProperty"
+],
+"CompressedByteStream": [
+"ByteProperty"
+],
+"CompressedTrackOffsets": [
+"IntProperty"
+],
+"ConditionDefinitions": [
+"ObjectProperty"
+],
+"ConditionalExpressionList": [
+"StructProperty"
+],
+"ConditionalPatterns": [
+"StructProperty"
+],
+"Conditions": [
+"FloatProperty",
+"ObjectProperty",
+"StructProperty"
+],
+"ConfigArray": [
+"ByteProperty"
+],
+"ConfiguredAxisEmulationDefinitions": [
+"StructProperty"
+],
+"ConnectedMeshes": [
+"StructProperty"
+],
+"ConnectedPeers": [
+"StructProperty"
+],
+"ConnectedPersistents": [
+"NameProperty"
+],
+"Connections": [
+"ObjectProperty",
+"StructProperty"
+],
+"ConsoleEvents": [
+"ObjectProperty"
+],
+"ConsoleMessages": [
+"StructProperty"
+],
+"ConsolidatedAttributeInitData": [
+"StructProperty"
+],
+"ConsolidatedLinkedVariables": [
+"IntProperty"
+],
+"ConsolidatedOutputLinkData": [
+"StructProperty"
+],
+"ConsolidatedVariableLinkData": [
+"StructProperty"
+],
+"ConstantFloatArray": [
+"FloatProperty"
+],
+"ConstraintSetup": [
+"ObjectProperty"
+],
+"ConstraintTags": [
+"ObjectProperty"
+],
+"Constraints": [
+"FloatProperty",
+"ObjectProperty"
+],
+"ConsumptionRateModifierStack": [
+"ObjectProperty"
+],
+"ContactInfos": [
+"StructProperty"
+],
+"ContainedObjects": [
+"ObjectProperty"
+],
+"Contains": [
+"StrProperty"
+],
+"Content": [
+"StructProperty"
+],
+"ContentFiles": [
+"StrProperty",
+"StructProperty"
+],
+"ContentId": [
+"ByteProperty"
+],
+"ContentList": [
+"StructProperty"
+],
+"ContentNames": [
+"StrProperty"
+],
+"ContentPackages": [
+"ObjectProperty",
+"StrProperty"
+],
+"Contents": [
+"ByteProperty"
+],
+"ContextResolverChain": [
+"ObjectProperty"
+],
+"Contexts": [
+"ObjectProperty"
+],
+"ContrailEffectIndices": [
+"IntProperty"
+],
+"ControlTargets": [
+"StructProperty"
+],
+"ControllerConnectionStatusOverrides": [
+"BoolProperty"
+],
+"ControllerPresetNames": [
+"StrProperty"
+],
+"ControllerPresetTags": [
+"NameProperty"
+],
+"ControllerPresets": [
+"ObjectProperty"
+],
+"ControllerPresetsPS3": [
+"ObjectProperty"
+],
+"ControllerPresetsXbox360": [
+"ObjectProperty"
+],
+"ControllerRebindings": [
+"StructProperty"
+],
+"ConvertDamageToHealingPercentModifierStack": [
+"ObjectProperty"
+],
+"ConvexElementData": [
+"ByteProperty"
+],
+"ConvexElems": [
+"StructProperty"
+],
+"ConvexMeshes": [
+"StructProperty"
+],
+"CoopPawns": [
+"ObjectProperty"
+],
+"CorrosiveChanceResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"CorrosiveDurationResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"CorrosiveImpactDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"CorrosiveStatusEffectDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"CorruptContentNames": [
+"StrProperty"
+],
+"Counts": [
+"IntProperty"
+],
+"CoverDebugList": [
+"StructProperty"
+],
+"CoverLinkRefs": [
+"StructProperty"
+],
+"CoverReplicationData": [
+"StructProperty"
+],
+"CoverSlotDebugList": [
+"StructProperty"
+],
+"CrawlerFloorAdjustBones": [
+"NameProperty"
+],
+"CreditData": [
+"StructProperty"
+],
+"Cringes": [
+"ObjectProperty"
+],
+"CrossLevelConnections": [
+"StructProperty"
+],
+"CrossedObstacles": [
+"StructProperty"
+],
+"CullDistances": [
+"StructProperty"
+],
+"CurRunningRules": [
+"ObjectProperty"
+],
+"Currencies": [
+"StructProperty"
+],
+"CurrencyChangedDelegates": [
+"DelegateProperty"
+],
+"CurrencyFrames": [
+"StrProperty"
+],
+"CurrentBulkConsumeControllerIds": [
+"IntProperty"
+],
+"CurrentBulkConsumeCounts": [
+"IntProperty"
+],
+"CurrentBulkConsumeEntitlements": [
+"ObjectProperty"
+],
+"CurrentInputContexts": [
+"ObjectProperty"
+],
+"CurrentInstantHitCriticalHitBonusModifierStack": [
+"ObjectProperty"
+],
+"CurrentList": [
+"InterfaceProperty"
+],
+"CurrentMeleeCriticalHitBonusModifierStack": [
+"ObjectProperty"
+],
+"CurrentMenu": [
+"StructProperty"
+],
+"CurrentObjectives": [
+"ObjectProperty"
+],
+"CurrentPlayers": [
+"StructProperty"
+],
+"CurrentRules": [
+"StructProperty"
+],
+"CurrentStats": [
+"StructProperty"
+],
+"CurrentWeaponAmmoRegenerationMultiplierModifierStack": [
+"ObjectProperty"
+],
+"CurveData": [
+"StructProperty"
+],
+"CurveWeights": [
+"FloatProperty"
+],
+"Curves": [
+"StructProperty"
+],
+"CustomAnimSets": [
+"ObjectProperty"
+],
+"CustomCringes": [
+"StructProperty"
+],
+"CustomDeathBehaviors": [
+"ObjectProperty"
+],
+"CustomEvents": [
+"StructProperty"
+],
+"CustomFlags": [
+"NameProperty"
+],
+"CustomGravityScalingModifierStack": [
+"ObjectProperty"
+],
+"CustomItemPoolIncludedLists": [
+"ObjectProperty"
+],
+"CustomItemPoolList": [
+"StructProperty"
+],
+"CustomLeftHandIKHolds": [
+"StructProperty"
+],
+"CustomLocations": [
+"StructProperty"
+],
+"CustomLoot": [
+"StructProperty"
+],
+"CustomMapPrefixes": [
+"StructProperty"
+],
+"CustomPresentations": [
+"ObjectProperty"
+],
+"CustomRotations": [
+"StructProperty"
+],
+"CustomStates": [
+"ObjectProperty",
+"StructProperty"
+],
+"CustomizationBalanceDefinitions": [
+"StructProperty"
+],
+"CustomizationBalanceDefinitionsByUsage": [
+"StructProperty"
+],
+"CustomizationSizes": [
+"StructProperty"
+],
+"CustomizationUnlocks": [
+"StructProperty"
+],
+"Customizations": [
+"ObjectProperty"
+],
+"CustomizationsToUnlockForLoyalCustomers": [
+"ObjectProperty"
+],
+"CutTrack": [
+"StructProperty"
+],
+"DLCBundles": [
+"StructProperty"
+],
+"DLCConfigCacheChanges": [
+"StructProperty"
+],
+"DLCExpansionData": [
+"StructProperty"
+],
+"DLCList": [
+"StructProperty"
+],
+"DLCMapLocations": [
+"StrProperty"
+],
+"DLCMissions": [
+"StructProperty"
+],
+"DLCVehicleAnimSetMappings": [
+"StructProperty"
+],
+"DamageClassArray": [
+"StructProperty"
+],
+"DamageEffectTriggers": [
+"StructProperty"
+],
+"DamageEnemyBehaviors": [
+"ObjectProperty"
+],
+"DamageEvents": [
+"StructProperty"
+],
+"DamageMap": [
+"StructProperty"
+],
+"DamageModifierStack": [
+"ObjectProperty"
+],
+"DamageMorphTargets": [
+"StructProperty"
+],
+"DamageOnlyOnceActors": [
+"StructProperty"
+],
+"DamagePipelinePool": [
+"ObjectProperty"
+],
+"DamagePropNames": [
+"NameProperty"
+],
+"DamageRadiusModifierStack": [
+"ObjectProperty"
+],
+"DamageReturnPercentModifierStack": [
+"ObjectProperty"
+],
+"DamageSelfBehaviors": [
+"ObjectProperty"
+],
+"DamageShakeMagnitudeMultiplierModifierStack": [
+"ObjectProperty"
+],
+"DamageShakeTimeMultiplierModifierStack": [
+"ObjectProperty"
+],
+"DamageSurfaceChanceModifiers": [
+"StructProperty"
+],
+"DamageTriggeredReactions": [
+"StructProperty"
+],
+"DamageTriggers": [
+"StructProperty"
+],
+"DamageTypeDefinitions": [
+"ObjectProperty"
+],
+"DamageTypeExpModifiers": [
+"StructProperty"
+],
+"DamageTypeTriggers": [
+"ObjectProperty"
+],
+"DamageTypes": [
+"ClassProperty",
+"StructProperty"
+],
+"Data": [
+"ByteProperty",
+"IntProperty",
+"StructProperty"
+],
+"DataProviderStack": [
+"StructProperty"
+],
+"DataSets": [
+"StructProperty"
+],
+"DataStoreArray": [
+"ObjectProperty"
+],
+"DataStores": [
+"ObjectProperty"
+],
+"DayNightCycleRateModifierStack": [
+"ObjectProperty"
+],
+"DeathEvents": [
+"StructProperty"
+],
+"DebugBeaconActorClasses": [
+"ClassProperty"
+],
+"DebugConsoleCommands": [
+"StructProperty"
+],
+"DebugConsoleHeaders": [
+"StrProperty"
+],
+"DebugDisplay": [
+"NameProperty"
+],
+"DebugEngines": [
+"StructProperty"
+],
+"DebugInfo": [
+"StrProperty"
+],
+"DebugPages": [
+"StrProperty"
+],
+"DebugProperties": [
+"StructProperty"
+],
+"DebugStrs": [
+"StructProperty"
+],
+"DebugText": [
+"StrProperty"
+],
+"DebugTextList": [
+"StructProperty"
+],
+"DecalList": [
+"StructProperty"
+],
+"DecalMaterials": [
+"ObjectProperty"
+],
+"DecalReceivers": [
+"StructProperty"
+],
+"DecalsToReattach": [
+"ComponentProperty"
+],
+"DecoLayers": [
+"StructProperty"
+],
+"Decorations": [
+"StructProperty"
+],
+"DefaultAwarenessZones": [
+"ObjectProperty"
+],
+"DefaultConsoleSettings": [
+"StructProperty"
+],
+"DefaultCrew": [
+"StructProperty"
+],
+"DefaultIncludedLootLists": [
+"ObjectProperty"
+],
+"DefaultItemPoolIncludedLists": [
+"ObjectProperty"
+],
+"DefaultItemPoolList": [
+"StructProperty"
+],
+"DefaultLights": [
+"StructProperty"
+],
+"DefaultLoot": [
+"StructProperty"
+],
+"DefaultMapPrefixes": [
+"StructProperty"
+],
+"DefaultMaterials": [
+"ObjectProperty"
+],
+"DefaultNewCharacterList": [
+"ObjectProperty"
+],
+"DefaultSettings": [
+"StructProperty"
+],
+"DefaultStances": [
+"ByteProperty"
+],
+"DefaultStatusEffectSockets": [
+"NameProperty"
+],
+"DefendMissions": [
+"StructProperty"
+],
+"DeferredCommands": [
+"StrProperty"
+],
+"DeferredExecs": [
+"StrProperty"
+],
+"DeferredSkillActivationList": [
+"StructProperty"
+],
+"DefinitionIconData": [
+"StructProperty"
+],
+"DeformMeshMaterials": [
+"ObjectProperty"
+],
+"DelayedActivatedOps": [
+"StructProperty"
+],
+"DeltaTrackCache": [
+"StructProperty"
+],
+"DemigodHolds": [
+"StructProperty"
+],
+"Dependencies": [
+"ObjectProperty"
+],
+"DependentMissions": [
+"StructProperty"
+],
+"DepthParameters": [
+"StructProperty"
+],
+"Descriptions": [
+"StructProperty"
+],
+"Descriptors": [
+"StrProperty"
+],
+"DesignerAttributes": [
+"ObjectProperty"
+],
+"DesignerFlagStartingValues": [
+"StructProperty"
+],
+"DesiredFOVModifierStack": [
+"ObjectProperty"
+],
+"DestList": [
+"ObjectProperty"
+],
+"Destination": [
+"ObjectProperty"
+],
+"Dests": [
+"StructProperty"
+],
+"DetectionVolumes": [
+"ObjectProperty"
+],
+"DeveloperCustomizationUnlocks": [
+"ObjectProperty"
+],
+"DeveloperInfo": [
+"StructProperty"
+],
+"DeviceLookAxes": [
+"StructProperty"
+],
+"DialogEvents": [
+"StructProperty"
+],
+"DialogGroups": [
+"ObjectProperty"
+],
+"DialogHolds": [
+"StructProperty"
+],
+"Dictionary": [
+"StructProperty"
+],
+"Directions": [
+"StructProperty"
+],
+"DisableIndices": [
+"IntProperty"
+],
+"DisabledTalkers": [
+"ObjectProperty"
+],
+"DiscoveredWorldAreas": [
+"StructProperty"
+],
+"DiscoveryAchievements": [
+"ByteProperty"
+],
+"DisplayList": [
+"StructProperty"
+],
+"DisplayedActiveMissionObjectiveCounts": [
+"IntProperty"
+],
+"DisplayedActiveMissionObjectives": [
+"ObjectProperty"
+],
+"DisplayedBranchedMissionObjectiveCounts": [
+"IntProperty"
+],
+"DisplayedBranchedMissionObjectives": [
+"ObjectProperty"
+],
+"DisplayedCharacterDataList": [
+"StructProperty"
+],
+"DlcExpansions": [
+"ObjectProperty"
+],
+"DlcFullyLoadedPackageReferencers": [
+"ObjectProperty"
+],
+"DlcOffers": [
+"StructProperty"
+],
+"DownloadPatcherFilesCompleteDelegates": [
+"DelegateProperty"
+],
+"DownloadableBalanceModifiers": [
+"ObjectProperty"
+],
+"DryFireSounds": [
+"StructProperty"
+],
+"DuelTeams": [
+"StructProperty"
+],
+"Dummies": [
+"ObjectProperty"
+],
+"DumpInfo": [
+"StrProperty"
+],
+"DupeCriteria": [
+"ByteProperty"
+],
+"DuplicateEvts": [
+"ObjectProperty"
+],
+"DurationModifierStack": [
+"ObjectProperty"
+],
+"DynamicBehaviors": [
+"StructProperty"
+],
+"DynamicFlagDefinitions": [
+"ObjectProperty"
+],
+"DynamicFlags": [
+"StructProperty"
+],
+"DynamicLinkInfos": [
+"StructProperty"
+],
+"DynamicParams": [
+"StructProperty"
+],
+"DynamicProviders": [
+"ObjectProperty"
+],
+"EULAState": [
+"StructProperty"
+],
+"EULAs": [
+"StructProperty"
+],
+"EchoScreenParticleModifiers": [
+"StructProperty"
+],
+"EdgeDirections": [
+"StructProperty"
+],
+"EdgeList": [
+"StructProperty"
+],
+"EdgePathColors": [
+"StructProperty"
+],
+"EditConstArrayOfReferences": [
+"ObjectProperty"
+],
+"EditorAssetLibraries": [
+"StructProperty"
+],
+"EditorStreamingVolumes": [
+"ObjectProperty"
+],
+"EffectModifiers": [
+"StructProperty"
+],
+"EffectPresentations": [
+"StructProperty"
+],
+"Effects": [
+"ObjectProperty"
+],
+"ElementMaterials": [
+"ObjectProperty"
+],
+"ElementProviderTypes": [
+"StructProperty"
+],
+"Elements": [
+"StructProperty"
+],
+"EligibleMissionChains": [
+"StructProperty"
+],
+"EligibleMissions": [
+"ObjectProperty"
+],
+"EligibleUsage": [
+"ClassProperty"
+],
+"EmitterInstances": [
+"StructProperty"
+],
+"Emitters": [
+"ObjectProperty",
+"StructProperty"
+],
+"EmittersToTreatAsSame": [
+"ClassProperty"
+],
+"EmotePortraits": [
+"StructProperty"
+],
+"EmoteStances": [
+"StructProperty"
+],
+"Empty": [
+"ByteProperty"
+],
+"EmptyWidgetObjects": [
+"ObjectProperty"
+],
+"EnableConditions": [
+"ObjectProperty"
+],
+"EnabledBehaviorSets": [
+"NameProperty"
+],
+"EncounterCompletionSaveState": [
+"ByteProperty"
+],
+"EncounterList": [
+"StructProperty"
+],
+"EncounterSaveState": [
+"StructProperty"
+],
+"Encounters": [
+"ObjectProperty"
+],
+"EncumbranceResistanceModifierStack": [
+"ObjectProperty"
+],
+"EnemyPosBreadCrumbs": [
+"StructProperty"
+],
+"EnteredButtons": [
+"NameProperty"
+],
+"EntitlementListJson": [
+"ObjectProperty"
+],
+"Entitlements": [
+"ObjectProperty",
+"StructProperty"
+],
+"EntitlementsToConsume": [
+"ObjectProperty"
+],
+"EntitlementsUpdatedDelegates": [
+"DelegateProperty"
+],
+"EnvironmentVolumes": [
+"ObjectProperty"
+],
+"EnvironmentalEffects": [
+"StructProperty"
+],
+"EquipSounds": [
+"StructProperty"
+],
+"EquipTimeModifierStack": [
+"ObjectProperty"
+],
+"EquippedCellNames": [
+"NameProperty"
+],
+"EquippedLabels": [
+"StrProperty"
+],
+"EulaChain": [
+"StructProperty"
+],
+"EvalActions": [
+"StructProperty"
+],
+"EvaluatorDefinitions": [
+"ObjectProperty"
+],
+"EventConstraints": [
+"StructProperty"
+],
+"EventData": [
+"StructProperty"
+],
+"EventData2": [
+"StructProperty"
+],
+"EventDataPool": [
+"ObjectProperty"
+],
+"EventFilterObjects": [
+"ObjectProperty"
+],
+"EventIDFilter": [
+"IntProperty"
+],
+"EventLinks": [
+"StructProperty"
+],
+"EventList": [
+"ObjectProperty"
+],
+"EventNames": [
+"StrProperty"
+],
+"EventReceiverModules": [
+"ObjectProperty"
+],
+"EventResponses": [
+"ObjectProperty",
+"StructProperty"
+],
+"EventSources": [
+"StructProperty"
+],
+"EventTagPackages": [
+"ObjectProperty"
+],
+"EventTags": [
+"ObjectProperty"
+],
+"EventTrack": [
+"StructProperty"
+],
+"Events": [
+"ObjectProperty",
+"StructProperty"
+],
+"EventsToActivate": [
+"ObjectProperty"
+],
+"ExcludeClassList": [
+"ClassProperty"
+],
+"ExcludeList": [
+"ObjectProperty"
+],
+"ExclusionShapePoses": [
+"StructProperty"
+],
+"ExclusionShapes": [
+"StructProperty"
+],
+"ExistingData": [
+"StructProperty"
+],
+"ExitPoints": [
+"ObjectProperty"
+],
+"ExitPositions": [
+"StructProperty"
+],
+"ExpAllPointsScaleModifierStack": [
+"ObjectProperty"
+],
+"ExpAwardWeights": [
+"StructProperty"
+],
+"ExpCombatPointsScaleModifierStack": [
+"ObjectProperty"
+],
+"ExpMissionPointsScaleModifierStack": [
+"ObjectProperty"
+],
+"ExpPointsNextLevelAtModifierStack": [
+"ObjectProperty"
+],
+"ExpScaleByLevelDifference": [
+"StructProperty"
+],
+"ExpScaleForCriticalHitKillsModifierStack": [
+"ObjectProperty"
+],
+"ExpandedMissions": [
+"StrProperty"
+],
+"ExpansionData": [
+"ByteProperty"
+],
+"ExpansionVolumes": [
+"ObjectProperty"
+],
+"Expansions": [
+"ObjectProperty"
+],
+"ExperiencePointMultiplierModifierStack": [
+"ObjectProperty"
+],
+"ExplosionScale": [
+"StructProperty"
+],
+"Explosions": [
+"StructProperty"
+],
+"ExplosiveImpactDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ExplosiveStatusEffectDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ExposedCoverPackedProperties": [
+"IntProperty"
+],
+"Exposure": [
+"StructProperty"
+],
+"Exposures": [
+"StructProperty"
+],
+"Expressions": [
+"ObjectProperty",
+"StructProperty"
+],
+"ExternalAttributeEffects": [
+"StructProperty"
+],
+"ExternalAttributeModifiers": [
+"StructProperty"
+],
+"ExternalComponents": [
+"ComponentProperty"
+],
+"ExternalComponentsFreeList": [
+"IntProperty"
+],
+"ExternalLikenessConsumers": [
+"ObjectProperty"
+],
+"ExternalTextureMap": [
+"StrProperty"
+],
+"ExtraDeathImpulsesDuringRagdoll": [
+"StructProperty"
+],
+"ExtraDebugItems": [
+"StructProperty"
+],
+"ExtraShotChanceModifierStack": [
+"ObjectProperty"
+],
+"ExtraShotDelayModifierStack": [
+"ObjectProperty"
+],
+"ExtraSlots": [
+"StructProperty"
+],
+"ExtraWeaponSlots": [
+"StructProperty"
+],
+"ExtremeContent": [
+"StructProperty"
+],
+"EyeHeightModifierModifierStack": [
+"ObjectProperty"
+],
+"EyeHeightModifierSpeedModifierStack": [
+"ObjectProperty"
+],
+"FOVModifierSpeedModifierStack": [
+"ObjectProperty"
+],
+"FaceFXAnimSets": [
+"ObjectProperty"
+],
+"FaceFXSeqs": [
+"StructProperty"
+],
+"FaceFXSoundCueKeys": [
+"StructProperty"
+],
+"FaceNormalDirections": [
+"StructProperty"
+],
+"FacePlaneData": [
+"StructProperty"
+],
+"FacePlanes": [
+"StructProperty"
+],
+"FaceTriData": [
+"IntProperty"
+],
+"FacebookRequestCompleteDelegates": [
+"DelegateProperty"
+],
+"FadingDecals": [
+"StructProperty"
+],
+"FailedMoveSpots": [
+"StructProperty"
+],
+"FallbackBehaviors": [
+"ObjectProperty"
+],
+"FastTravelAccessibilityTimes": [
+"ByteProperty"
+],
+"FastTravelLocations": [
+"NameProperty"
+],
+"FastTravelStationLookupList": [
+"ObjectProperty"
+],
+"FastTravelStationOrderList": [
+"ObjectProperty"
+],
+"FieldProviders": [
+"ObjectProperty"
+],
+"FileContents": [
+"ByteProperty"
+],
+"FileData": [
+"ByteProperty"
+],
+"Files": [
+"StructProperty"
+],
+"Filter": [
+"ObjectProperty",
+"StrProperty"
+],
+"FilteredMissions": [
+"ObjectProperty"
+],
+"FindDLCDelegates": [
+"DelegateProperty"
+],
+"FindDlcOfferDelegates": [
+"DelegateProperty"
+],
+"FireIntervalModifierStack": [
+"ObjectProperty"
+],
+"FireLinks": [
+"StructProperty"
+],
+"FireLocationSocketNames": [
+"NameProperty"
+],
+"FireLocationSocketsRemaining": [
+"NameProperty"
+],
+"FireRegenDelayModifierStack": [
+"ObjectProperty"
+],
+"FireSounds": [
+"StructProperty"
+],
+"FireTailSounds": [
+"StructProperty"
+],
+"FireTriggerTags": [
+"NameProperty"
+],
+"FiringPatternLines": [
+"StructProperty"
+],
+"FiringStatesArray": [
+"NameProperty"
+],
+"FirstPersonAltMuzzleFlashes": [
+"ComponentProperty"
+],
+"FirstPersonWeaponHoldDefs": [
+"ObjectProperty"
+],
+"FirstShotInClipBonusModifierModifierStack": [
+"ObjectProperty"
+],
+"FlagChain": [
+"StructProperty"
+],
+"FlagInitialization": [
+"StructProperty"
+],
+"FlagValuesToSetOnBegin": [
+"StructProperty"
+],
+"FlagValuesToSetOnEnd": [
+"StructProperty"
+],
+"Flags": [
+"NameProperty"
+],
+"FlagsOnEntry": [
+"StructProperty"
+],
+"FlagsOnExit": [
+"StructProperty"
+],
+"FlagsToSet": [
+"StructProperty"
+],
+"FlinchOverrides": [
+"ObjectProperty"
+],
+"FloatArray": [
+"FloatProperty"
+],
+"Floors": [
+"NameProperty"
+],
+"FlyDirections": [
+"StructProperty"
+],
+"FlyHits": [
+"StructProperty"
+],
+"FogVolumeActors": [
+"ObjectProperty"
+],
+"FoliageMeshes": [
+"StructProperty"
+],
+"FontParameterValues": [
+"StructProperty"
+],
+"FootstepBones": [
+"NameProperty"
+],
+"ForceMaterials": [
+"ObjectProperty"
+],
+"ForceMeshTranslationBoneNames": [
+"NameProperty"
+],
+"ForceUseMeshTranslation": [
+"ByteProperty"
+],
+"ForcedObjects": [
+"StrProperty"
+],
+"ForcedShotZMomentumModifierStack": [
+"ObjectProperty"
+],
+"ForgottenTargets": [
+"StructProperty"
+],
+"FractureMaterials": [
+"ObjectProperty"
+],
+"FractureParticleEffects": [
+"ObjectProperty"
+],
+"FractureSounds": [
+"ObjectProperty"
+],
+"Frames": [
+"StructProperty"
+],
+"FreeAnims": [
+"ObjectProperty"
+],
+"FreeList": [
+"ObjectProperty"
+],
+"FreeList2D": [
+"ObjectProperty"
+],
+"FreeMatInstConsts": [
+"ObjectProperty"
+],
+"FreeSMComponents": [
+"ComponentProperty"
+],
+"FreeSources": [
+"StructProperty"
+],
+"FriendMessages": [
+"StructProperty"
+],
+"FriendlyFireDamageAcceptedModifierStack": [
+"ObjectProperty"
+],
+"FriendlyFireDamageMultiplierModifierStack": [
+"ObjectProperty"
+],
+"Friends": [
+"StructProperty"
+],
+"FriendsList": [
+"StructProperty"
+],
+"FrontEndMatinees": [
+"ObjectProperty"
+],
+"FullInv": [
+"ObjectProperty"
+],
+"FullItemPoolList": [
+"StructProperty"
+],
+"FullKeyList": [
+"StructProperty"
+],
+"FullTargetableList": [
+"InterfaceProperty"
+],
+"FullyExploredAreas": [
+"NameProperty"
+],
+"FullyLoadedIniPackages": [
+"StrProperty"
+],
+"FuseTimeModifierStack": [
+"ObjectProperty"
+],
+"GameInfoClassAliases": [
+"StructProperty"
+],
+"GamePlayers": [
+"ObjectProperty"
+],
+"GameSearchCfgList": [
+"StructProperty"
+],
+"GameSettingsCfgList": [
+"StructProperty"
+],
+"GameTypesSupportedOnThisMap": [
+"ClassProperty"
+],
+"GameplayVoiceMuteList": [
+"StructProperty"
+],
+"GeneralStock": [
+"ObjectProperty"
+],
+"GeneratedEvents": [
+"ObjectProperty"
+],
+"GeneratedItems": [
+"ObjectProperty"
+],
+"GenericSortConfigurations": [
+"StructProperty"
+],
+"GenericStatusEffectDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"GestaltAccessoryGroupList": [
+"StructProperty"
+],
+"GestaltAccessoryList": [
+"StructProperty"
+],
+"GestaltAccessoryMeshList": [
+"StructProperty"
+],
+"GestaltAccessoryNames": [
+"StructProperty"
+],
+"GestaltAccessoryPartList": [
+"StructProperty"
+],
+"GestaltFragments": [
+"StructProperty"
+],
+"GestaltInfos": [
+"StructProperty"
+],
+"GestaltPartBounds": [
+"StructProperty"
+],
+"GestaltSocketMappings": [
+"StructProperty"
+],
+"GibTriggers": [
+"StructProperty"
+],
+"GiveChallengeWhenPlayerEntersMaps": [
+"NameProperty"
+],
+"GlobalDataStoreClasses": [
+"StrProperty"
+],
+"GlobalDataStores": [
+"ObjectProperty"
+],
+"GlobalInteractions": [
+"ObjectProperty"
+],
+"GoalFilters": [
+"ObjectProperty"
+],
+"GoalList": [
+"StructProperty"
+],
+"GodHolds": [
+"StructProperty"
+],
+"GoldenKeyCollection": [
+"StructProperty"
+],
+"GradeModifierStack": [
+"ObjectProperty"
+],
+"Grades": [
+"StructProperty"
+],
+"GrantedItems": [
+"ObjectProperty"
+],
+"GraphicsIndexIsCloth": [
+"BoolProperty"
+],
+"GrenadeDamageModifierStack": [
+"ObjectProperty"
+],
+"GrenadesSortConfigurations": [
+"StructProperty"
+],
+"GroundEffectIndices": [
+"IntProperty"
+],
+"GroundSpeedModifierStack": [
+"ObjectProperty"
+],
+"GroupAnimSets": [
+"ObjectProperty"
+],
+"GroupFilter": [
+"StructProperty"
+],
+"GroupInst": [
+"ObjectProperty"
+],
+"GroupNames": [
+"StrProperty"
+],
+"Groups": [
+"ObjectProperty",
+"StructProperty"
+],
+"GunPivotPoints": [
+"NameProperty"
+],
+"GunSocket": [
+"NameProperty"
+],
+"HACK_RuleSetsAllowedToFollow": [
+"ObjectProperty"
+],
+"HandbrakeFishtailForces": [
+"StructProperty"
+],
+"HandleRollOverArgs": [
+"StructProperty"
+],
+"HeadCustomizations": [
+"ObjectProperty"
+],
+"HeadLookHolds": [
+"StructProperty"
+],
+"HeadTrackingTrack": [
+"StructProperty"
+],
+"HealingTriggeredReactions": [
+"StructProperty"
+],
+"HealthSortConfigurations": [
+"StructProperty"
+],
+"HearSoundActiveComponents": [
+"ComponentProperty"
+],
+"HearSoundPoolComponents": [
+"ComponentProperty"
+],
+"HearingThresholdModifierStack": [
+"ObjectProperty"
+],
+"HeavyweightArray": [
+"StructProperty"
+],
+"Heights": [
+"StructProperty"
+],
+"HiddenLevels": [
+"StrProperty"
+],
+"HiddenMaterials": [
+"BoolProperty"
+],
+"HiddenOfferIds": [
+"IntProperty"
+],
+"HiddenOffersToEnumerate": [
+"IntProperty"
+],
+"HideLimits": [
+"ObjectProperty"
+],
+"HitActors": [
+"ObjectProperty",
+"StructProperty"
+],
+"HitNodeIndices": [
+"IntProperty"
+],
+"HitRegionDamageList": [
+"StructProperty"
+],
+"HitRegionDefinitions": [
+"ObjectProperty"
+],
+"HitRegionHealthScaleAttributeModifierStack": [
+"ObjectProperty"
+],
+"HitRegionList": [
+"ObjectProperty"
+],
+"HitRegions": [
+"ObjectProperty"
+],
+"HitTargetHistory": [
+"StructProperty"
+],
+"HoldActions": [
+"ObjectProperty"
+],
+"HoldingCellScreenParticleModifiers": [
+"StructProperty"
+],
+"Holds": [
+"StructProperty"
+],
+"HomingThresholds": [
+"StructProperty"
+],
+"IDMappings": [
+"IntProperty"
+],
+"IPPolicies": [
+"StrProperty"
+],
+"Icons_Allies": [
+"StructProperty"
+],
+"Icons_AreaObjective": [
+"StructProperty"
+],
+"Icons_AreaObjectiveSticky": [
+"StructProperty"
+],
+"Icons_CustomObjective": [
+"StructProperty"
+],
+"Icons_CustomizationStations": [
+"StructProperty"
+],
+"Icons_FastTravelStations": [
+"StructProperty"
+],
+"Icons_HealthStations": [
+"StructProperty"
+],
+"Icons_LevelTravelStations": [
+"StructProperty"
+],
+"Icons_MissionEligible": [
+"StructProperty"
+],
+"Icons_MissionRedeemable": [
+"StructProperty"
+],
+"Icons_Objective": [
+"StructProperty"
+],
+"Icons_Shops": [
+"StructProperty"
+],
+"Icons_Threats": [
+"StructProperty"
+],
+"Icons_VSS": [
+"StructProperty"
+],
+"Icons_Vehicles": [
+"StructProperty"
+],
+"IdList": [
+"StructProperty"
+],
+"Ids": [
+"IntProperty"
+],
+"IgniteChanceResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"IgniteDurationResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"IgnoreBasedClasses": [
+"ClassProperty"
+],
+"IgnoreDamageTypeDefinitions": [
+"ObjectProperty"
+],
+"IgnoreDamageTypes": [
+"ClassProperty"
+],
+"IgnoreSimulatedFuncWarnings": [
+"NameProperty"
+],
+"IgnoredClassProximityTypes": [
+"ClassProperty"
+],
+"ImageMontage": [
+"StructProperty"
+],
+"ImpactDamageBonusModifierStack": [
+"ObjectProperty"
+],
+"ImpactList": [
+"StructProperty"
+],
+"ImpactResponses": [
+"StructProperty"
+],
+"ImposterPylons": [
+"ObjectProperty"
+],
+"InAttributeEffects": [
+"StructProperty"
+],
+"InBlob": [
+"ByteProperty"
+],
+"InFilteredMissions": [
+"ObjectProperty"
+],
+"InGoalList": [
+"StructProperty"
+],
+"InHitRegions": [
+"ObjectProperty"
+],
+"InMissionList": [
+"StructProperty"
+],
+"InProgressMissionDefs": [
+"ObjectProperty"
+],
+"InProgressMissionList": [
+"StructProperty"
+],
+"InProgressMissions": [
+"ObjectProperty"
+],
+"InactivePRIArray": [
+"ObjectProperty"
+],
+"InactiveTypes": [
+"ByteProperty"
+],
+"IncendiaryImpactDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"IncendiaryStatusEffectDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"IncludedCustomLootLists": [
+"ObjectProperty"
+],
+"InclusiveSpawnList": [
+"IntProperty"
+],
+"IncompatibleGameVersionsServerIndex": [
+"IntProperty"
+],
+"IndexList": [
+"IntProperty"
+],
+"IndexToEventId": [
+"IntProperty"
+],
+"Indices": [
+"IntProperty"
+],
+"InfoData": [
+"StructProperty"
+],
+"InitialActionDestinations": [
+"ObjectProperty"
+],
+"InitialGunRotations": [
+"StructProperty"
+],
+"InitiallyLoadedSecondaryLevelNames": [
+"NameProperty"
+],
+"InjuredAnimNodes": [
+"ObjectProperty"
+],
+"InjuredAnims": [
+"ObjectProperty"
+],
+"InjuredAnimsCritical": [
+"ObjectProperty"
+],
+"InjuredAnimsLeft": [
+"ObjectProperty"
+],
+"InjuredAnimsRight": [
+"ObjectProperty"
+],
+"InjuredAttributeModifiers": [
+"StructProperty"
+],
+"InjuredBehaviors": [
+"ObjectProperty"
+],
+"InjuredLoopOverrides": [
+"StructProperty"
+],
+"InjuredScreenFadeScreenParticleModifiers": [
+"StructProperty"
+],
+"InjuredStringReplacements": [
+"StructProperty"
+],
+"InputActions": [
+"ObjectProperty"
+],
+"InputAliases": [
+"StructProperty"
+],
+"InputContexts": [
+"StructProperty"
+],
+"InputDeviceHandlers": [
+"StructProperty"
+],
+"InputLinks": [
+"ObjectProperty",
+"StructProperty"
+],
+"InputObjVars": [
+"ObjectProperty"
+],
+"InputRequests": [
+"StructProperty"
+],
+"InputSets": [
+"ObjectProperty"
+],
+"Inputs": [
+"StructProperty"
+],
+"InstalledContent": [
+"StructProperty"
+],
+"InstanceData": [
+"StructProperty"
+],
+"InstanceDataObjects": [
+"ObjectProperty"
+],
+"InstanceParameters": [
+"StructProperty"
+],
+"InstanceVertexWeightBones": [
+"StructProperty"
+],
+"Instances": [
+"StructProperty"
+],
+"InstantHitDamageModifierStack": [
+"ObjectProperty"
+],
+"InstantHitDamageTypeDefinitions": [
+"ObjectProperty"
+],
+"InstantHitDamageTypes": [
+"ClassProperty"
+],
+"InstantHitImpactDefinitions": [
+"ObjectProperty"
+],
+"InstantHitMomentumModifierStack": [
+"ObjectProperty"
+],
+"InstigatedAmpDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedAmpStatusChanceModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedAmpStatusDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedBulletDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"InstigatedBulletDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedBulletHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedBulletShieldRestoreModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedCorrosiveDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedCorrosiveStatusChanceModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedCorrosiveStatusDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedExplosiveDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedGrenadeDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"InstigatedGrenadeDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedGrenadeHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedGrenadeShieldRestoreModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedImpactDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedIncendiaryStatusChanceModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedIncendiaryStatusDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedIncindiaryDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedMeleeDamageAddedModifierStack": [
+"ObjectProperty"
+],
+"InstigatedMeleeDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"InstigatedMeleeDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedMeleeHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedMeleeShieldRestoreModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedRocketDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"InstigatedRocketDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedRocketHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedRocketShieldRestoreModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedShockDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedShockStatusChanceModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedShockStatusDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedSkillDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedSkillHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedSkillShieldRestoreModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedStatusEffectDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"InstigatedStatusEffectDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedStatusEffectHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedStatusEffectShieldRestoreModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedStatusEffectStatusChanceModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatedStatusEffectStatusDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"InstigatorSelfDamageScaleModifierStack": [
+"ObjectProperty"
+],
+"IntValueModifierStack": [
+"ObjectProperty"
+],
+"InteractionDefaultSounds": [
+"StructProperty"
+],
+"InteractionOverrideSounds": [
+"StructProperty"
+],
+"Interactions": [
+"ByteProperty",
+"ObjectProperty",
+"StructProperty"
+],
+"InterpGroupList": [
+"ObjectProperty"
+],
+"InterpGroups": [
+"ObjectProperty"
+],
+"InterpTracks": [
+"ObjectProperty"
+],
+"IntrinsicArmorModifierStack": [
+"ObjectProperty"
+],
+"InvalidCombatZones": [
+"IntProperty"
+],
+"InventoryBalanceDefinitionNames": [
+"StrProperty"
+],
+"InventoryCellsData": [
+"StructProperty"
+],
+"InventoryList": [
+"ClassProperty",
+"StructProperty"
+],
+"InventoryThings": [
+"ObjectProperty"
+],
+"IrrelevantLights": [
+"StructProperty"
+],
+"IsSkillListeningForMeleeOverrideEventModifierStack": [
+"ObjectProperty"
+],
+"IsSkillListeningForThrowGrenadeOverrideEventModifierStack": [
+"ObjectProperty"
+],
+"ItemAttachments": [
+"StructProperty"
+],
+"ItemAttributeEffects": [
+"StructProperty"
+],
+"ItemAttributeModifiers": [
+"StructProperty"
+],
+"ItemBuilder": [
+"StructProperty"
+],
+"ItemBuilderBalanceDefinitions": [
+"StructProperty"
+],
+"ItemCardAttributes": [
+"StructProperty"
+],
+"ItemCardModifierStats": [
+"StructProperty"
+],
+"ItemCards": [
+"StructProperty"
+],
+"ItemData": [
+"StructProperty"
+],
+"ItemInventoryStorage": [
+"ObjectProperty"
+],
+"ItemList": [
+"ObjectProperty"
+],
+"ItemPoolIncludedLists": [
+"ObjectProperty"
+],
+"ItemPoolList": [
+"StructProperty"
+],
+"ItemPools": [
+"ObjectProperty",
+"StructProperty"
+],
+"ItemTabNames": [
+"StrProperty"
+],
+"ItemTossTargetActors": [
+"ObjectProperty"
+],
+"Items": [
+"ObjectProperty",
+"StructProperty"
+],
+"ItemsToAdd": [
+"StructProperty"
+],
+"JumpZModifierStack": [
+"ObjectProperty"
+],
+"KRCache": [
+"ClassProperty"
+],
+"KeyBinds": [
+"StructProperty"
+],
+"KeyCaptionList": [
+"NameProperty"
+],
+"KeyFrames": [
+"StructProperty"
+],
+"KeyRebindings": [
+"StructProperty"
+],
+"KeyTextFieldList": [
+"ObjectProperty"
+],
+"KeyedPoolList": [
+"ObjectProperty"
+],
+"Keys": [
+"NameProperty",
+"StrProperty"
+],
+"Keywords": [
+"StrProperty"
+],
+"KillByDamageTypeStatList": [
+"StructProperty"
+],
+"KillByWeaponDamageStatList": [
+"StructProperty"
+],
+"KillByWeaponStatList": [
+"StructProperty"
+],
+"KillEvents": [
+"StructProperty"
+],
+"KillInstigatorInputs": [
+"ObjectProperty"
+],
+"KillSkillDurationMultiplierModifierStack": [
+"ObjectProperty"
+],
+"KillSkillDurationsPerPlayers": [
+"StructProperty"
+],
+"KilledEnemyBehaviors": [
+"ObjectProperty"
+],
+"KismetEvents": [
+"StructProperty"
+],
+"KismetTextInfo": [
+"StructProperty"
+],
+"Knowledge": [
+"ObjectProperty"
+],
+"KnowledgeDB": [
+"ObjectProperty"
+],
+"KnowledgeRecordList": [
+"StructProperty"
+],
+"KnowledgeRecordTemplates": [
+"ObjectProperty"
+],
+"KnowledgeRecords": [
+"ObjectProperty"
+],
+"KnownCurrencies": [
+"StructProperty"
+],
+"LFMaterials": [
+"ObjectProperty"
+],
+"LODData": [
+"StructProperty"
+],
+"LODDistances": [
+"FloatProperty"
+],
+"LODInfo": [
+"StructProperty"
+],
+"LODLevels": [
+"ObjectProperty"
+],
+"LODMaterialMap": [
+"IntProperty"
+],
+"LODModelData": [
+"StructProperty"
+],
+"LODSettings": [
+"StructProperty"
+],
+"LUTTextures": [
+"ObjectProperty"
+],
+"LUTWeights": [
+"FloatProperty"
+],
+"LandscapeComponents": [
+"ComponentProperty"
+],
+"LangList": [
+"StrProperty"
+],
+"LargeZones": [
+"ObjectProperty"
+],
+"LastEULAText": [
+"StructProperty"
+],
+"LastKillExcessDamageDealtModifierStack": [
+"ObjectProperty"
+],
+"LastLoadedSaveGameData": [
+"ByteProperty"
+],
+"LastPctHealthForRunDamageTriggeredBehaviors": [
+"FloatProperty"
+],
+"LastPctHealthForRunHealingTriggeredBehaviors": [
+"FloatProperty"
+],
+"LastShotInClipBonusModifierModifierStack": [
+"ObjectProperty"
+],
+"LastVisibleTargetLocs": [
+"StructProperty"
+],
+"LatentActions": [
+"ObjectProperty"
+],
+"LatentActors": [
+"ObjectProperty"
+],
+"LatentButtons": [
+"NameProperty"
+],
+"LayerInfos": [
+"StructProperty"
+],
+"LayerNames": [
+"NameProperty"
+],
+"Layers": [
+"StructProperty"
+],
+"Layouts": [
+"StructProperty"
+],
+"LeadInFootstepImpacts": [
+"ObjectProperty"
+],
+"LeftHandIKHolds": [
+"StructProperty"
+],
+"LegacyPlayerClassIdentifiers": [
+"ObjectProperty"
+],
+"LevelChallengeUnlocks": [
+"IntProperty"
+],
+"LevelGridVolumes": [
+"StrProperty"
+],
+"LevelList": [
+"StructProperty"
+],
+"LevelNames": [
+"NameProperty"
+],
+"LevelTransitions": [
+"StructProperty"
+],
+"LevelTravelPairs": [
+"StructProperty"
+],
+"LevelTravelStationLookupList": [
+"ObjectProperty"
+],
+"Levels": [
+"IntProperty",
+"StructProperty"
+],
+"LevelsToLoadForPendingMapChange": [
+"NameProperty"
+],
+"LicenseItems": [
+"ObjectProperty"
+],
+"LicensedSeasonPassIds": [
+"IntProperty"
+],
+"LiftBodyMap": [
+"StructProperty"
+],
+"LightComplexityColors": [
+"StructProperty"
+],
+"LightComponents": [
+"ComponentProperty"
+],
+"LightweightArray": [
+"StructProperty"
+],
+"Limits": [
+"ObjectProperty"
+],
+"LineSegments": [
+"ObjectProperty"
+],
+"Lines": [
+"ObjectProperty"
+],
+"LinkageMappings_Manufacturers": [
+"StructProperty"
+],
+"LinkageMappings_WeaponTypes": [
+"StructProperty"
+],
+"Linkages": [
+"StructProperty"
+],
+"LinkedActions": [
+"StructProperty"
+],
+"LinkedCover": [
+"ObjectProperty"
+],
+"LinkedEvents": [
+"ObjectProperty"
+],
+"LinkedOutputFiredStatus": [
+"BoolProperty"
+],
+"LinkedOutputs": [
+"StructProperty"
+],
+"LinkedVariables": [
+"IntProperty",
+"ObjectProperty",
+"StructProperty"
+],
+"Links": [
+"ObjectProperty",
+"StructProperty"
+],
+"LinksFrom": [
+"ObjectProperty"
+],
+"LinkupCache": [
+"StructProperty"
+],
+"List": [
+"StructProperty"
+],
+"ListItems": [
+"ObjectProperty",
+"StrProperty",
+"StructProperty"
+],
+"ListenerOrientations": [
+"StructProperty"
+],
+"ListenerPositions": [
+"StructProperty"
+],
+"Listeners": [
+"InterfaceProperty",
+"StructProperty"
+],
+"LitInstances": [
+"StructProperty"
+],
+"LoadedLevelsForPendingMapChange": [
+"ObjectProperty"
+],
+"LoadedLevelsList": [
+"StrProperty"
+],
+"LoadedObjects": [
+"ObjectProperty"
+],
+"LoadedOnDemandPackageNames": [
+"NameProperty"
+],
+"LoadedOnDemandPackageReferencers": [
+"ObjectProperty"
+],
+"LoadedPackages": [
+"StrProperty"
+],
+"LoadedProductsCustomizationInfos": [
+"StructProperty"
+],
+"LoadingMovieExceptions": [
+"StructProperty"
+],
+"LoadingMovieLoadedLevelNames": [
+"NameProperty"
+],
+"LocFileProviders": [
+"ObjectProperty"
+],
+"LocalAtoms": [
+"StructProperty"
+],
+"LocalChallengeDataCache": [
+"StructProperty"
+],
+"LocalClientAuthSessions": [
+"StructProperty"
+],
+"LocalPeerAuthSessions": [
+"StructProperty"
+],
+"LocalServerAuthSessions": [
+"StructProperty"
+],
+"LocalToCompReqBones": [
+"ByteProperty"
+],
+"LocalizedSettings": [
+"StructProperty"
+],
+"LocalizedSettingsMappings": [
+"StructProperty"
+],
+"LocalizedStringSettings": [
+"StructProperty"
+],
+"LocalizedSubtitles": [
+"StructProperty"
+],
+"LocationActors": [
+"ObjectProperty"
+],
+"LocationDisplayNames": [
+"StrProperty"
+],
+"LocationDisplayNamesAlphabetical": [
+"StrProperty"
+],
+"LocationIsHeader": [
+"BoolProperty"
+],
+"LocationStationDefinitions": [
+"ObjectProperty"
+],
+"LocationStationNames": [
+"StrProperty"
+],
+"LocationStationStrings": [
+"StrProperty"
+],
+"LockoutList": [
+"StructProperty"
+],
+"LookAtTargets": [
+"ObjectProperty"
+],
+"LookStates": [
+"StructProperty"
+],
+"LoopCountMax": [
+"IntProperty"
+],
+"Loot": [
+"StructProperty"
+],
+"LootData": [
+"StructProperty"
+],
+"LostShieldDamageTriggers": [
+"ByteProperty"
+],
+"MICInfos": [
+"StructProperty"
+],
+"MICResetFloats": [
+"FloatProperty"
+],
+"MICResetVectors": [
+"StructProperty"
+],
+"MICs": [
+"ObjectProperty"
+],
+"MOTDs": [
+"StructProperty"
+],
+"MagazineFullySpunUpSounds": [
+"StructProperty"
+],
+"MagazineSpinDownDurationModifierStack": [
+"ObjectProperty"
+],
+"MagazineSpinUpDurationModifierStack": [
+"ObjectProperty"
+],
+"MagazineStartSpinningUpSounds": [
+"StructProperty"
+],
+"MagazineStopSpinningUpSounds": [
+"StructProperty"
+],
+"ManagedAudio": [
+"ComponentProperty"
+],
+"ManagedAudioFreeList": [
+"IntProperty"
+],
+"ManagedComponents": [
+"ComponentProperty"
+],
+"ManagedParticles": [
+"ComponentProperty"
+],
+"ManagedParticlesFreeList": [
+"IntProperty"
+],
+"ManagerStats": [
+"StructProperty"
+],
+"ManualAutoCompleteList": [
+"StructProperty"
+],
+"Manufacturers": [
+"StructProperty"
+],
+"MapObjects": [
+"StructProperty"
+],
+"MapSpecificBalanceModifiers": [
+"StructProperty"
+],
+"MappingData": [
+"StructProperty"
+],
+"Mappings": [
+"StructProperty"
+],
+"MapsWithDiscoveredChallenges": [
+"NameProperty"
+],
+"MapsWithUndiscoveredChallenges": [
+"NameProperty"
+],
+"MarketingCodesNeedingNotification": [
+"IntProperty"
+],
+"MarketingUnlocks": [
+"ObjectProperty"
+],
+"MarketplaceOffers": [
+"StructProperty"
+],
+"Marks": [
+"IntProperty"
+],
+"MaskList": [
+"StructProperty"
+],
+"MassiveLODOverrideVolumes": [
+"ObjectProperty"
+],
+"MatchmakingStateChangedDelegates": [
+"DelegateProperty"
+],
+"MaterialEffectModifiers": [
+"StructProperty"
+],
+"MaterialExpressions": [
+"ObjectProperty"
+],
+"MaterialMap": [
+"StructProperty"
+],
+"MaterialParameterValues": [
+"StructProperty"
+],
+"MaterialParameters": [
+"NameProperty"
+],
+"MaterialResult": [
+"ObjectProperty"
+],
+"MaterialScalarParameters": [
+"StructProperty"
+],
+"MaterialVectorParameterValues": [
+"StructProperty"
+],
+"MaterialVectorParameters": [
+"StructProperty"
+],
+"Materials": [
+"ObjectProperty",
+"StructProperty"
+],
+"Matrices": [
+"StructProperty"
+],
+"MaxCharHeight": [
+"IntProperty"
+],
+"MaxHealthModifierStack": [
+"ObjectProperty"
+],
+"MaxLungeDistanceModifierStack": [
+"ObjectProperty"
+],
+"MaxUpgradeLevelOverrides": [
+"StructProperty"
+],
+"MaxValueModifierStack": [
+"ObjectProperty"
+],
+"MeleeAttackTargetFromBehindDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"MeleeDamageModifierStack": [
+"ObjectProperty"
+],
+"MeleeHealthStealPercentModifierStack": [
+"ObjectProperty"
+],
+"MeleeSelfChanceModifierStack": [
+"ObjectProperty"
+],
+"MemberOpportunities": [
+"ObjectProperty"
+],
+"MemberOutposts": [
+"ObjectProperty"
+],
+"Members": [
+"ObjectProperty"
+],
+"MenuHeaders": [
+"StructProperty"
+],
+"MenuInputMapArray": [
+"StructProperty"
+],
+"MenuItemCallbacks": [
+"StructProperty"
+],
+"MenuItems": [
+"StructProperty"
+],
+"MenuLinks": [
+"StructProperty"
+],
+"MenuStack": [
+"StrProperty"
+],
+"MeshMaterials": [
+"ObjectProperty"
+],
+"MeshSpacingHullsToDraw": [
+"IntProperty"
+],
+"Meshes": [
+"ObjectProperty",
+"StructProperty"
+],
+"MessageArray": [
+"StructProperty"
+],
+"MessageListJson": [
+"ObjectProperty"
+],
+"MessageQueue": [
+"StructProperty"
+],
+"Messages": [
+"StrProperty",
+"StructProperty"
+],
+"MessagesOfTheDay": [
+"StructProperty"
+],
+"MessagesToSend": [
+"ObjectProperty"
+],
+"MetaData": [
+"ObjectProperty"
+],
+"MetaDataSkelControlList": [
+"ObjectProperty"
+],
+"MetadataItems": [
+"StructProperty"
+],
+"MinValueModifierStack": [
+"ObjectProperty"
+],
+"MissionBlockers": [
+"ObjectProperty"
+],
+"MissionCategories": [
+"StrProperty"
+],
+"MissionChainsEligibleForSlaughterAchievement": [
+"StructProperty"
+],
+"MissionData": [
+"StructProperty"
+],
+"MissionDefs": [
+"ObjectProperty"
+],
+"MissionDependencies": [
+"StructProperty"
+],
+"MissionDirectives": [
+"StructProperty"
+],
+"MissionDirectors": [
+"InterfaceProperty"
+],
+"MissionFilteredChangedDelegates": [
+"DelegateProperty"
+],
+"MissionInventory": [
+"ObjectProperty"
+],
+"MissionList": [
+"StructProperty"
+],
+"MissionNames": [
+"StrProperty"
+],
+"MissionObjectivesChangedDelegates": [
+"DelegateProperty"
+],
+"MissionObservers": [
+"StructProperty"
+],
+"MissionOverrides": [
+"StructProperty"
+],
+"MissionPlaythroughs": [
+"StructProperty"
+],
+"MissionRewards": [
+"StructProperty"
+],
+"MissionSet": [
+"StructProperty"
+],
+"MissionStatusChangedDelegates": [
+"DelegateProperty"
+],
+"MissionType": [
+"IntProperty"
+],
+"MissionTypes": [
+"IntProperty"
+],
+"MissionWaypoints": [
+"StructProperty"
+],
+"Missions": [
+"ObjectProperty"
+],
+"MissionsAcceptedByPrimaryUser": [
+"ObjectProperty"
+],
+"MissionsInProgress": [
+"StructProperty"
+],
+"MissionsWithCompletedDependencies": [
+"ObjectProperty"
+],
+"ModifierList": [
+"ObjectProperty"
+],
+"ModifierStack": [
+"ObjectProperty"
+],
+"Modifiers": [
+"StructProperty"
+],
+"Modules": [
+"ObjectProperty"
+],
+"MomentumTransferModifierStack": [
+"ObjectProperty"
+],
+"MontageTextures": [
+"ObjectProperty"
+],
+"MorphLODModels": [
+"IntProperty"
+],
+"MorphNames": [
+"NameProperty"
+],
+"MorphSets": [
+"ObjectProperty"
+],
+"MortarValues": [
+"StructProperty"
+],
+"MountedFaceFXAnimSets": [
+"ObjectProperty"
+],
+"MoveCellInfo": [
+"StructProperty"
+],
+"MovementDodgeAnims": [
+"ObjectProperty"
+],
+"MovementHolds": [
+"StructProperty"
+],
+"MoviePools": [
+"ObjectProperty"
+],
+"MovieTargets": [
+"InterfaceProperty"
+],
+"Movies": [
+"ObjectProperty"
+],
+"Mus": [
+"StructProperty"
+],
+"MuzzleFlashes": [
+"ComponentProperty"
+],
+"MyBeams": [
+"StructProperty"
+],
+"MyOpinions": [
+"StructProperty"
+],
+"MyPartyList": [
+"StructProperty"
+],
+"MyProjs": [
+"StructProperty"
+],
+"NPCAllyIcons": [
+"StructProperty"
+],
+"NPCDialogGroups": [
+"ObjectProperty"
+],
+"NameList": [
+"ObjectProperty"
+],
+"NameTags": [
+"ObjectProperty"
+],
+"NamedDLCBundles": [
+"StructProperty"
+],
+"NamedDLCCompatibilityBundles": [
+"StructProperty"
+],
+"NamedInterfaceDefs": [
+"StructProperty"
+],
+"NamedInterfaces": [
+"StructProperty"
+],
+"NamedNetDrivers": [
+"StructProperty"
+],
+"NamedProperties": [
+"StructProperty"
+],
+"Names": [
+"StrProperty"
+],
+"NatTypes": [
+"StrProperty"
+],
+"NavAliases": [
+"NameProperty"
+],
+"NavPointsToRepresent": [
+"ObjectProperty"
+],
+"NavigationAreas": [
+"StructProperty"
+],
+"Navs": [
+"ObjectProperty"
+],
+"NestedSequences": [
+"ObjectProperty"
+],
+"NetworkChannels": [
+"StructProperty"
+],
+"NewDefaultInventory": [
+"ObjectProperty",
+"StructProperty"
+],
+"NewEntitlements": [
+"StructProperty"
+],
+"NewItem": [
+"ObjectProperty"
+],
+"NewItemPoolIncludedLists": [
+"ObjectProperty"
+],
+"NewItemPoolList": [
+"StructProperty"
+],
+"NewList": [
+"StructProperty"
+],
+"NewListThings": [
+"ObjectProperty"
+],
+"NewOfferIds": [
+"IntProperty"
+],
+"NewOffers": [
+"StructProperty"
+],
+"NewServices": [
+"StructProperty"
+],
+"NextNodes": [
+"StructProperty"
+],
+"NextPassSeedList": [
+"StructProperty"
+],
+"NextPatrolPoints": [
+"ObjectProperty"
+],
+"NoEnemyBehaviors": [
+"ObjectProperty"
+],
+"NoLevelAllegiances": [
+"ObjectProperty"
+],
+"NodeConns": [
+"StructProperty"
+],
+"NodeList": [
+"StructProperty"
+],
+"Nodes": [
+"IntProperty",
+"ObjectProperty",
+"StructProperty"
+],
+"NonExtremeContent": [
+"StructProperty"
+],
+"NonPackageFilePathMapExtensions": [
+"StrProperty"
+],
+"NormalImpactDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"NormalStatusEffectDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"NormalizedInstantHitDamageModifierStack": [
+"ObjectProperty"
+],
+"NormalizedMeleeDamageModifierStack": [
+"ObjectProperty"
+],
+"Notifies": [
+"StructProperty"
+],
+"NounState": [
+"StructProperty"
+],
+"NovaCorrosiveExplosionDamageModifierStack": [
+"ObjectProperty"
+],
+"NovaCorrosiveExplosionSizeModifierStack": [
+"ObjectProperty"
+],
+"NovaExplosiveExplosionDamageModifierStack": [
+"ObjectProperty"
+],
+"NovaExplosiveExplosionSizeModifierStack": [
+"ObjectProperty"
+],
+"NovaFireExplosionDamageModifierStack": [
+"ObjectProperty"
+],
+"NovaFireExplosionSizeModifierStack": [
+"ObjectProperty"
+],
+"NovaShockExplosionDamageModifierStack": [
+"ObjectProperty"
+],
+"NovaShockExplosionSizeModifierStack": [
+"ObjectProperty"
+],
+"NumSuccessiveInjuriesModifierStack": [
+"ObjectProperty"
+],
+"NumberOfChildProjectilesModifierStack": [
+"ObjectProperty"
+],
+"ObjList": [
+"ObjectProperty"
+],
+"ObjectArray": [
+"ObjectProperty"
+],
+"ObjectKeys": [
+"StructProperty"
+],
+"ObjectList": [
+"ObjectProperty"
+],
+"ObjectReferencers": [
+"ObjectProperty"
+],
+"ObjectVariables": [
+"ObjectProperty"
+],
+"ObjectiveDefinitions": [
+"ObjectProperty"
+],
+"ObjectiveDefs": [
+"ObjectProperty"
+],
+"ObjectiveIcons": [
+"StructProperty"
+],
+"ObjectiveSetDefinitions": [
+"ObjectProperty"
+],
+"ObjectiveSetDefs": [
+"ObjectProperty"
+],
+"ObjectiveSetRestrictions": [
+"ObjectProperty"
+],
+"ObjectiveUpdates": [
+"StructProperty"
+],
+"Objectives": [
+"IntProperty"
+],
+"ObjectivesProgress": [
+"IntProperty"
+],
+"ObjectsToReload": [
+"ObjectProperty"
+],
+"Observers": [
+"InterfaceProperty"
+],
+"ObstaclePoints": [
+"StructProperty"
+],
+"Obstacles": [
+"StructProperty"
+],
+"ObstaclesToIgnore": [
+"ObjectProperty"
+],
+"OccludedVolumes": [
+"StructProperty"
+],
+"OctreeNodes": [
+"IntProperty"
+],
+"OffHandPendingFire": [
+"IntProperty"
+],
+"OfferData": [
+"ObjectProperty"
+],
+"OfferDataProvider": [
+"ObjectProperty"
+],
+"OfferIds": [
+"IntProperty"
+],
+"Offers": [
+"ObjectProperty",
+"StructProperty"
+],
+"OldAttached": [
+"ObjectProperty"
+],
+"OldCompatibilityBundles": [
+"StructProperty"
+],
+"OldLocations": [
+"StructProperty"
+],
+"OldPositions": [
+"StructProperty"
+],
+"OnActorSpawn": [
+"ObjectProperty"
+],
+"OnAnyImpact": [
+"ObjectProperty"
+],
+"OnApplication": [
+"ObjectProperty"
+],
+"OnBegin": [
+"ObjectProperty"
+],
+"OnBuild_DisableCollisionForThese": [
+"ObjectProperty"
+],
+"OnBuild_EnableCollisionForThese": [
+"ObjectProperty"
+],
+"OnBulletTouch": [
+"ObjectProperty"
+],
+"OnChallengeIssued": [
+"ObjectProperty"
+],
+"OnDismissedBehaviors": [
+"ObjectProperty"
+],
+"OnDuelDraw": [
+"ObjectProperty"
+],
+"OnDuelStarted": [
+"ObjectProperty"
+],
+"OnDuelWinLoss": [
+"ObjectProperty"
+],
+"OnDurationBegin": [
+"ObjectProperty"
+],
+"OnDurationEnd": [
+"ObjectProperty"
+],
+"OnEnd": [
+"ObjectProperty"
+],
+"OnHitEnemy": [
+"ObjectProperty"
+],
+"OnHitEnemyHealth": [
+"ObjectProperty"
+],
+"OnHitEnemyOrFriendly": [
+"ObjectProperty"
+],
+"OnHitEnemyShield": [
+"ObjectProperty"
+],
+"OnHitFriendly": [
+"ObjectProperty"
+],
+"OnIdleRegenerationDelayModifierStack": [
+"ObjectProperty"
+],
+"OnIdleRegenerationRateModifierStack": [
+"ObjectProperty"
+],
+"OnInjured": [
+"ObjectProperty"
+],
+"OnKilledEnemy": [
+"ObjectProperty"
+],
+"OnLeftDuelArena": [
+"ObjectProperty"
+],
+"OnLevelUp": [
+"ObjectProperty"
+],
+"OnLevelUpNaturally": [
+"ObjectProperty"
+],
+"OnLingeringBehaviors": [
+"ObjectProperty"
+],
+"OnLowHealth": [
+"ObjectProperty"
+],
+"OnLowHealthRecover": [
+"ObjectProperty"
+],
+"OnProjectileSpawn": [
+"ObjectProperty"
+],
+"OnResourceDepleted": [
+"ObjectProperty"
+],
+"OnResourceNotDepleted": [
+"ObjectProperty"
+],
+"OnResourceNotRegenerated": [
+"ObjectProperty"
+],
+"OnResourceRegenerated": [
+"ObjectProperty"
+],
+"OnSpawnCustomizations": [
+"ObjectProperty"
+],
+"OnSpreadToTarget": [
+"ObjectProperty"
+],
+"OnStart": [
+"ObjectProperty"
+],
+"OnStartEchoCallBehaviors": [
+"ObjectProperty"
+],
+"OnStopEchoCallBehaviors": [
+"ObjectProperty"
+],
+"OnTouch": [
+"ObjectProperty"
+],
+"OnUnTouch": [
+"ObjectProperty"
+],
+"OnUninjured": [
+"ObjectProperty"
+],
+"OnUse": [
+"ObjectProperty"
+],
+"OnUseConstraints": [
+"StructProperty"
+],
+"OnUsed": [
+"ObjectProperty"
+],
+"OnUsedBehaviors": [
+"ObjectProperty"
+],
+"OnUsedBehaviors_NoMission": [
+"ObjectProperty"
+],
+"OneOffLevelChallengeCompletion": [
+"StructProperty"
+],
+"OneTimeArray": [
+"StructProperty"
+],
+"OngoingEffects": [
+"StructProperty"
+],
+"Op": [
+"StrProperty"
+],
+"OperationsRemaining": [
+"ObjectProperty"
+],
+"Opportunities": [
+"ObjectProperty"
+],
+"OpportunityList": [
+"StructProperty"
+],
+"OptionSet": [
+"NameProperty"
+],
+"OrClauses": [
+"StructProperty"
+],
+"OrParams": [
+"StructProperty"
+],
+"OrbitModules": [
+"ObjectProperty"
+],
+"OriginalRouteCache": [
+"StructProperty"
+],
+"OtherOpinions": [
+"StructProperty"
+],
+"OtherPlayers": [
+"ObjectProperty"
+],
+"OtherUsageFlags": [
+"ClassProperty"
+],
+"OutAnimSets": [
+"ObjectProperty"
+],
+"OutAnims": [
+"ObjectProperty"
+],
+"OutBlob": [
+"ByteProperty"
+],
+"OutClassModDefinitions": [
+"ObjectProperty"
+],
+"OutData": [
+"StructProperty"
+],
+"OutModifiers": [
+"StructProperty"
+],
+"OutNodes": [
+"ObjectProperty"
+],
+"OutPlayerNameIdentifiers": [
+"ObjectProperty"
+],
+"OutPoints": [
+"StructProperty"
+],
+"OutProviders": [
+"ObjectProperty"
+],
+"OutRegisteredPlayers": [
+"StructProperty"
+],
+"OutRewindPoints": [
+"IntProperty"
+],
+"OutRoute": [
+"ObjectProperty"
+],
+"OutSet": [
+"ObjectProperty"
+],
+"OutStances": [
+"ObjectProperty"
+],
+"Out_ItemPoolList": [
+"StructProperty"
+],
+"OutputLinks": [
+"StructProperty"
+],
+"OutputLinksToStructs": [
+"StructProperty"
+],
+"OutputObjects": [
+"ObjectProperty"
+],
+"OutputVariables": [
+"StructProperty"
+],
+"Outputs": [
+"ObjectProperty"
+],
+"OverheatRegenDelayModifierStack": [
+"ObjectProperty"
+],
+"OverlapClaimsList": [
+"StructProperty"
+],
+"OverriddenLightComponents": [
+"ComponentProperty"
+],
+"OverrideInvisibleActors": [
+"ObjectProperty"
+],
+"OverrideVisibleActors": [
+"ObjectProperty"
+],
+"OwnerMappings": [
+"StructProperty"
+],
+"P1QuickSlotTextures": [
+"NameProperty"
+],
+"P2QuickSlotTextures": [
+"NameProperty"
+],
+"PCInputDevices": [
+"ObjectProperty"
+],
+"PCKeyBindGroups": [
+"NameProperty"
+],
+"PCsWithLOS": [
+"ObjectProperty"
+],
+"PI_Bytes": [
+"ByteProperty"
+],
+"PI_CompleteObjects": [
+"ObjectProperty"
+],
+"PI_ReferencedObjects": [
+"ObjectProperty"
+],
+"PI_SavedNames": [
+"StrProperty"
+],
+"PRIArray": [
+"ObjectProperty"
+],
+"PS3InputDevices": [
+"ObjectProperty"
+],
+"PackageNames": [
+"StrProperty"
+],
+"PackagesToFullyLoad": [
+"StructProperty"
+],
+"PackagesToLoad": [
+"NameProperty"
+],
+"PackagesUnloadedDuringGC": [
+"StrProperty"
+],
+"PainBehaviors": [
+"ObjectProperty"
+],
+"PainDialogLines": [
+"StructProperty"
+],
+"Panels": [
+"StructProperty"
+],
+"ParamNames": [
+"StrProperty"
+],
+"ParameterListJson": [
+"ObjectProperty"
+],
+"Parameters": [
+"StructProperty"
+],
+"ParentBoneMap": [
+"IntProperty"
+],
+"ParentNodes": [
+"ObjectProperty"
+],
+"PartExternalAttributeModifiers": [
+"StructProperty"
+],
+"PartMeshNames": [
+"NameProperty"
+],
+"PartMeshes": [
+"ObjectProperty"
+],
+"Participants": [
+"ObjectProperty"
+],
+"ParticleEffects": [
+"StructProperty"
+],
+"ParticleModuleEventsToSendToGame": [
+"ObjectProperty"
+],
+"ParticleParameters": [
+"StructProperty"
+],
+"Parts": [
+"StructProperty"
+],
+"PartyMembers": [
+"StructProperty"
+],
+"PartyMembersList": [
+"StructProperty"
+],
+"PassiveRegenerationRateModifierStack": [
+"ObjectProperty"
+],
+"PassiveSkills": [
+"ObjectProperty"
+],
+"PatchedPerkInfo": [
+"StructProperty"
+],
+"PathDistances": [
+"FloatProperty"
+],
+"PathList": [
+"ObjectProperty"
+],
+"PathModifiers": [
+"ObjectProperty"
+],
+"PathPoints": [
+"StructProperty"
+],
+"PathSizes": [
+"StructProperty"
+],
+"Pausers": [
+"DelegateProperty"
+],
+"PawnArray": [
+"StructProperty"
+],
+"PawnClassArray": [
+"StructProperty"
+],
+"PawnItems": [
+"StructProperty"
+],
+"PawnWeapons": [
+"StructProperty"
+],
+"PawnsToKill": [
+"ObjectProperty"
+],
+"PawnsUsingMe": [
+"ObjectProperty"
+],
+"Payload": [
+"ByteProperty"
+],
+"PeerAuthSessions": [
+"StructProperty"
+],
+"PendingArbitrationPCs": [
+"ObjectProperty"
+],
+"PendingClientTrainingMessages": [
+"StructProperty"
+],
+"PendingCustomizations": [
+"StructProperty"
+],
+"PendingDroppedNotes": [
+"StructProperty"
+],
+"PendingFire": [
+"IntProperty"
+],
+"PendingKillHoverComponents": [
+"StructProperty"
+],
+"PendingLevelStreamingStatusUpdates": [
+"StructProperty"
+],
+"PendingMapChangeLevelNames": [
+"NameProperty"
+],
+"PendingMissionRewards": [
+"StructProperty"
+],
+"PendingMissionRewardsForOtherPlaythroughs": [
+"StructProperty"
+],
+"PendingQueuedTrainingMessages": [
+"ObjectProperty"
+],
+"PerBoneWeights": [
+"FloatProperty"
+],
+"PerInstanceData": [
+"StructProperty"
+],
+"PerInstanceSMData": [
+"StructProperty"
+],
+"PerPolyBoneKDOPs": [
+"IntProperty"
+],
+"PerPolyCollisionBones": [
+"NameProperty"
+],
+"PerShotAccuracyImpulseModifierStack": [
+"ObjectProperty"
+],
+"PercentChanceInstigatedBulletDmgIgnoresShieldsModifierStack": [
+"ObjectProperty"
+],
+"PercentChanceToAbsorbAmmoModifierStack": [
+"ObjectProperty"
+],
+"PercentChanceToSpawnBoosterItemModifierStack": [
+"ObjectProperty"
+],
+"PercentDamageToNegateWhenAmmoAbsorbedModifierStack": [
+"ObjectProperty"
+],
+"PercentShieldToConsumeOnImpactProcModifierStack": [
+"ObjectProperty"
+],
+"Perches": [
+"ObjectProperty"
+],
+"PeripheralVisionModifierStack": [
+"ObjectProperty"
+],
+"PerkInfo": [
+"StructProperty"
+],
+"PermadeathBehaviors": [
+"ObjectProperty"
+],
+"PermutationConfiguration": [
+"StructProperty"
+],
+"PermutedVertexData": [
+"StructProperty"
+],
+"PersistentDataFields": [
+"StructProperty"
+],
+"PhaseLockHolds": [
+"StructProperty"
+],
+"PhaselockedAttributeEffects": [
+"StructProperty"
+],
+"PhysicalMaterialTireModels": [
+"StructProperty"
+],
+"PhysicalMaterials": [
+"ObjectProperty"
+],
+"PickupAndEquipSounds": [
+"StructProperty"
+],
+"PickupList": [
+"ObjectProperty"
+],
+"PickupSounds": [
+"StructProperty"
+],
+"PickupsHiddenWhileInStatusMenu": [
+"ObjectProperty"
+],
+"Planes": [
+"StructProperty"
+],
+"PlatformStates": [
+"StructProperty"
+],
+"PlayThroughBasedBalanceModifiers": [
+"ObjectProperty"
+],
+"PlayThroughThree": [
+"StructProperty"
+],
+"PlayThroughs": [
+"StructProperty"
+],
+"PlayedInitFrames": [
+"StrProperty"
+],
+"PlayerAvertDeathChanceModifierStack": [
+"ObjectProperty"
+],
+"PlayerChallenges": [
+"ObjectProperty"
+],
+"PlayerCharacterClassUpdatedDelegates": [
+"DelegateProperty"
+],
+"PlayerClassAchievementData": [
+"StructProperty"
+],
+"PlayerClassIdentifiers": [
+"ObjectProperty"
+],
+"PlayerDamageScaleByLevelDifference": [
+"StructProperty"
+],
+"PlayerData": [
+"StructProperty"
+],
+"PlayerDataStoreClassNames": [
+"StrProperty"
+],
+"PlayerDataStoreClasses": [
+"ClassProperty"
+],
+"PlayerDataStores": [
+"StructProperty"
+],
+"PlayerDetailsIdMap": [
+"IntProperty"
+],
+"PlayerExpLevelUpdatedDelegates": [
+"DelegateProperty"
+],
+"PlayerIcons": [
+"StructProperty"
+],
+"PlayerInfo": [
+"StructProperty"
+],
+"PlayerInventory": [
+"ObjectProperty"
+],
+"PlayerLevelForEachUpgrade": [
+"IntProperty"
+],
+"PlayerLines": [
+"StructProperty"
+],
+"PlayerList": [
+"ObjectProperty",
+"StructProperty"
+],
+"PlayerListIds": [
+"StructProperty"
+],
+"PlayerNameDefs": [
+"ObjectProperty"
+],
+"PlayerNameIdentifiers": [
+"ObjectProperty"
+],
+"PlayerNameUpdatedDelegates": [
+"DelegateProperty"
+],
+"PlayerObservers": [
+"InterfaceProperty"
+],
+"PlayerOwnedComponents": [
+"StructProperty"
+],
+"PlayerOwners": [
+"ObjectProperty"
+],
+"PlayerPostProcessChains": [
+"ObjectProperty"
+],
+"PlayerRemovedDelegates": [
+"DelegateProperty"
+],
+"PlayerScores": [
+"StructProperty"
+],
+"PlayerStandIns": [
+"ObjectProperty"
+],
+"PlayerStorageArrayProviders": [
+"StructProperty"
+],
+"PlayerUidUpdatedDelegates": [
+"DelegateProperty"
+],
+"PlayerUsageFlags": [
+"ClassProperty"
+],
+"Players": [
+"ObjectProperty",
+"StructProperty"
+],
+"PlayersDetected": [
+"ObjectProperty"
+],
+"PlayersInWarnZone": [
+"ObjectProperty"
+],
+"PlayersThatHaveReceivedAPawn": [
+"ObjectProperty"
+],
+"PlayersThatHaveSeenTheCharacterSelect": [
+"ObjectProperty"
+],
+"PlayersThatHaveSelectedACharacter": [
+"ObjectProperty"
+],
+"PlayersToKick": [
+"ObjectProperty"
+],
+"PlayersToSave": [
+"ObjectProperty"
+],
+"PlayersWithoutDlc": [
+"ObjectProperty"
+],
+"PointData": [
+"StructProperty"
+],
+"Points": [
+"StructProperty"
+],
+"PointsThatConnectToMe": [
+"ObjectProperty"
+],
+"PolyData": [
+"StructProperty"
+],
+"Polys": [
+"StructProperty"
+],
+"PoolComponents": [
+"ComponentProperty"
+],
+"PoolDebugText": [
+"StrProperty"
+],
+"PoolDecals": [
+"ComponentProperty"
+],
+"PooledVehicles": [
+"StructProperty"
+],
+"Pools": [
+"StructProperty"
+],
+"PopulationDefinitions": [
+"StructProperty"
+],
+"PopulationMasterStats": [
+"StructProperty"
+],
+"PortalVolumes": [
+"ObjectProperty"
+],
+"Portals": [
+"ObjectProperty"
+],
+"PosKeys": [
+"StructProperty"
+],
+"Possibilities": [
+"ByteProperty",
+"FloatProperty",
+"StructProperty"
+],
+"PostPhysSkelControlIndex": [
+"ByteProperty"
+],
+"PostProcessChainRecords": [
+"StructProperty"
+],
+"PostProcessOverlayList": [
+"StructProperty"
+],
+"PostProcessProxies": [
+"StructProperty"
+],
+"PostRenderedActors": [
+"ObjectProperty"
+],
+"PotentialCustomizationUsagesToFilterBy": [
+"ClassProperty"
+],
+"PreCachedPhysData": [
+"StructProperty"
+],
+"PreCachedPhysScale": [
+"StructProperty"
+],
+"PreSwitchAvailableActions": [
+"ObjectProperty"
+],
+"PredefinedValues": [
+"StructProperty"
+],
+"PrefabArchetypes": [
+"ObjectProperty"
+],
+"PrefixList": [
+"ObjectProperty"
+],
+"PremiumClassList": [
+"StructProperty"
+],
+"PremiumCustomizationList": [
+"StructProperty"
+],
+"PreparingLevelNames": [
+"NameProperty"
+],
+"Presence": [
+"StrProperty"
+],
+"PressActions": [
+"ObjectProperty"
+],
+"PressedKeys": [
+"NameProperty"
+],
+"PreviewAnimSets": [
+"ObjectProperty"
+],
+"PreviewMorphSets": [
+"ObjectProperty"
+],
+"PreviousNodes": [
+"ObjectProperty"
+],
+"PrimaryPlayerHeadCustomizations": [
+"ObjectProperty"
+],
+"PrimaryPlayerSkinCustomizations": [
+"ObjectProperty"
+],
+"Priorities": [
+"ObjectProperty"
+],
+"Prioritization": [
+"ObjectProperty"
+],
+"PrioritizedSkelBranches": [
+"NameProperty"
+],
+"PriorityData": [
+"StructProperty"
+],
+"PriorityDebugRecords": [
+"StructProperty"
+],
+"PriorityScreenMessages": [
+"StructProperty"
+],
+"PrismData": [
+"StructProperty"
+],
+"ProcessedMessageQueue": [
+"StructProperty"
+],
+"Processes": [
+"StructProperty"
+],
+"ProfileMappings": [
+"StructProperty"
+],
+"ProfileSettingIds": [
+"IntProperty"
+],
+"ProfileSettings": [
+"StructProperty"
+],
+"Profiles": [
+"StructProperty"
+],
+"ProgressNotificationOverride": [
+"FloatProperty"
+],
+"ProjectileBaseValues": [
+"StructProperty"
+],
+"ProjectileClassArray": [
+"StructProperty"
+],
+"ProjectileSpeedMultiplierModifierStack": [
+"ObjectProperty"
+],
+"ProjectilesPerShotModifierStack": [
+"ObjectProperty"
+],
+"Properties": [
+"StructProperty"
+],
+"PropertyMappings": [
+"StructProperty"
+],
+"Props": [
+"StructProperty"
+],
+"ProviderChangedNotifies": [
+"DelegateProperty"
+],
+"ProviderFieldTags": [
+"NameProperty"
+],
+"ProviderInstances": [
+"ObjectProperty"
+],
+"Providers": [
+"ObjectProperty",
+"StructProperty"
+],
+"ProvidersToBroadcast": [
+"ObjectProperty"
+],
+"ProvokedAnims": [
+"ObjectProperty"
+],
+"PseudoRandomPoints": [
+"StructProperty"
+],
+"PureEchoActors": [
+"ObjectProperty"
+],
+"PursuitGrids": [
+"ObjectProperty"
+],
+"PursuitNodes": [
+"StructProperty"
+],
+"PutDownSounds": [
+"StructProperty"
+],
+"PutDownTimeModifierStack": [
+"ObjectProperty"
+],
+"QoSProps": [
+"StructProperty"
+],
+"QoSSettings": [
+"StructProperty"
+],
+"Query": [
+"StructProperty"
+],
+"QueuedActivations": [
+"StructProperty"
+],
+"QueuedChallengeNotifications": [
+"StructProperty"
+],
+"QueuedRuleEvents": [
+"StructProperty"
+],
+"QueuedTrainingMessages": [
+"ObjectProperty"
+],
+"RBCollisionListeners": [
+"InterfaceProperty"
+],
+"RBCollisionListenersToRemove": [
+"InterfaceProperty"
+],
+"RTPCs": [
+"StructProperty"
+],
+"RagdollContactReportBones": [
+"NameProperty"
+],
+"RagdollDeathExtraImpulses": [
+"StructProperty"
+],
+"RagdollSpringBones": [
+"NameProperty"
+],
+"RainbowCell": [
+"IntProperty"
+],
+"RainbowObjects": [
+"ObjectProperty"
+],
+"RallyPoints": [
+"ObjectProperty"
+],
+"RandomInfo": [
+"StructProperty"
+],
+"RandomList": [
+"StructProperty"
+],
+"RandomSeeds": [
+"IntProperty"
+],
+"RangeModifierStack": [
+"ObjectProperty"
+],
+"RangeStates": [
+"StructProperty"
+],
+"RarityLevelColors": [
+"StructProperty"
+],
+"RawAnimData": [
+"StructProperty"
+],
+"RawAnimationData": [
+"StructProperty"
+],
+"RawData": [
+"ByteProperty"
+],
+"RawFaceFXActorBytes": [
+"ByteProperty"
+],
+"RawFaceFXAnimSetBytes": [
+"ByteProperty"
+],
+"RawFaceFXMiniSessionBytes": [
+"ByteProperty"
+],
+"RawFaceFXSessionBytes": [
+"ByteProperty"
+],
+"RawList": [
+"StrProperty"
+],
+"ReactionBehaviors": [
+"ObjectProperty"
+],
+"ReadiedWeapons": [
+"ObjectProperty"
+],
+"ReceivedAmplifyDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedBulletDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"ReceivedBulletDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedBulletHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedGrenadeDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"ReceivedGrenadeDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedGrenadeHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedMeleeDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"ReceivedMeleeDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedMeleeHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedRocketDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"ReceivedRocketDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedRocketHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedSkillDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedSkillHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedStatusEffectDamageAmmoTheftAmountModifierStack": [
+"ObjectProperty"
+],
+"ReceivedStatusEffectDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceivedStatusEffectHealingModifierModifierStack": [
+"ObjectProperty"
+],
+"ReceiverImages": [
+"ComponentProperty"
+],
+"RecentExplosionTracker": [
+"StructProperty"
+],
+"RecentKillHistory": [
+"StructProperty"
+],
+"RecentParties": [
+"StructProperty"
+],
+"RecentPlayers": [
+"StructProperty"
+],
+"Recipients": [
+"StructProperty"
+],
+"RecordedDialogEvents": [
+"StrProperty"
+],
+"RecordingMaps": [
+"NameProperty"
+],
+"RecordingObjectives": [
+"ObjectProperty"
+],
+"RecoveredBehaviors": [
+"ObjectProperty"
+],
+"RedeemableMissions": [
+"ObjectProperty"
+],
+"RedundantClipArray": [
+"ObjectProperty"
+],
+"RefBasesInvMatrix": [
+"StructProperty"
+],
+"RefSkeleton": [
+"IntProperty"
+],
+"ReferencedObjects": [
+"ObjectProperty"
+],
+"ReferencedTextures": [
+"ObjectProperty"
+],
+"References": [
+"StructProperty"
+],
+"ReferencesSpeeds": [
+"FloatProperty"
+],
+"Reflections": [
+"StructProperty"
+],
+"RefreshCompleteDelegates": [
+"DelegateProperty"
+],
+"RefreshSubscriberNotifies": [
+"DelegateProperty"
+],
+"RegenRateModifierStack": [
+"ObjectProperty"
+],
+"RegenerationDisabledModifierStack": [
+"ObjectProperty"
+],
+"RegionBalanceData": [
+"StructProperty"
+],
+"RegionBoneNames": [
+"NameProperty"
+],
+"RegionData": [
+"StructProperty"
+],
+"RegionDeathBehaviors": [
+"ObjectProperty"
+],
+"RegionGameStages": [
+"StructProperty"
+],
+"Regions": [
+"ObjectProperty"
+],
+"RegisteredHandlers": [
+"ObjectProperty"
+],
+"RegisteredPlayers": [
+"StructProperty"
+],
+"Registrants": [
+"StructProperty"
+],
+"RejectedContent": [
+"StructProperty"
+],
+"RejectedFireLinks": [
+"StructProperty"
+],
+"RelativePSCs": [
+"StructProperty"
+],
+"Relevance": [
+"StructProperty"
+],
+"ReloadTimeModifierStack": [
+"ObjectProperty"
+],
+"RemainingTypes": [
+"ByteProperty"
+],
+"RemappedAxes": [
+"StructProperty"
+],
+"RemappedButtons": [
+"StructProperty"
+],
+"RemappedHoldActions": [
+"ObjectProperty"
+],
+"RemappedPressActions": [
+"ObjectProperty"
+],
+"RemappedTapActions": [
+"ObjectProperty"
+],
+"RemovedArchetypes": [
+"ObjectProperty"
+],
+"RemovedData": [
+"StructProperty"
+],
+"RemovedInstanceData": [
+"StructProperty"
+],
+"RemovedProjs": [
+"StructProperty"
+],
+"ReplacementProviders": [
+"ObjectProperty"
+],
+"ReplayClips": [
+"ObjectProperty"
+],
+"ReplicatedClientFlags": [
+"NameProperty"
+],
+"ReplicationViewers": [
+"StructProperty"
+],
+"RequestData": [
+"ByteProperty"
+],
+"Requests": [
+"StructProperty"
+],
+"RequiredBones": [
+"ByteProperty"
+],
+"RequiredModules": [
+"NameProperty"
+],
+"RequiredSkills": [
+"ObjectProperty"
+],
+"RequiredSublevelNames": [
+"NameProperty"
+],
+"RequiredTags": [
+"ByteProperty"
+],
+"RequiredUsageClasses": [
+"ClassProperty"
+],
+"Res": [
+"NameProperty"
+],
+"ResolutionTestTable": [
+"FloatProperty"
+],
+"ResolvedContexts": [
+"ObjectProperty"
+],
+"ResourceData": [
+"StructProperty"
+],
+"ResourcePools": [
+"ObjectProperty"
+],
+"ResourceProviderDefinitions": [
+"StructProperty"
+],
+"ResourceRestrictions": [
+"StructProperty"
+],
+"ResourceUpgrades": [
+"StructProperty"
+],
+"Resources": [
+"StructProperty"
+],
+"ResourcesInUse": [
+"ClassProperty",
+"NameProperty"
+],
+"ResourcesUsed": [
+"ClassProperty"
+],
+"ResponseBody": [
+"ByteProperty"
+],
+"RestartSettingInitialValues": [
+"StructProperty"
+],
+"RestoreAnimSets": [
+"ObjectProperty"
+],
+"Result": [
+"ObjectProperty",
+"StrProperty"
+],
+"Results": [
+"StructProperty"
+],
+"ResurrectedBehaviors": [
+"ObjectProperty"
+],
+"ReturnValue": [
+"ByteProperty",
+"IntProperty",
+"NameProperty",
+"ObjectProperty",
+"StrProperty",
+"StructProperty"
+],
+"RevivalHealthMultiplierModifierStack": [
+"ObjectProperty"
+],
+"RevivedBehaviors": [
+"ObjectProperty"
+],
+"RewardItemPools": [
+"ObjectProperty"
+],
+"RewardItems": [
+"ObjectProperty"
+],
+"RewardPresentations": [
+"StructProperty"
+],
+"RightSideCellOrderNames": [
+"NameProperty"
+],
+"RoidMeleeDamageModifierStack": [
+"ObjectProperty"
+],
+"RootMorphNodes": [
+"ObjectProperty"
+],
+"RotKeys": [
+"StructProperty"
+],
+"RotateBone": [
+"StructProperty"
+],
+"RotateBoneTranslation": [
+"StructProperty"
+],
+"RotateRefBone": [
+"StructProperty"
+],
+"RotationData": [
+"StructProperty"
+],
+"RotationRateModifierModifierStack": [
+"ObjectProperty"
+],
+"RouteCache": [
+"ObjectProperty",
+"StructProperty"
+],
+"RouteList": [
+"StructProperty"
+],
+"Rows": [
+"StructProperty"
+],
+"RtpcParameterValues": [
+"StructProperty"
+],
+"RuleSetReferences": [
+"StructProperty"
+],
+"RuleSetStack": [
+"ObjectProperty"
+],
+"RuleSets": [
+"StructProperty"
+],
+"RuleTemplateRefs": [
+"ObjectProperty"
+],
+"Rules": [
+"ObjectProperty",
+"StructProperty"
+],
+"Running": [
+"StructProperty"
+],
+"RunningRules": [
+"ObjectProperty"
+],
+"RuntimeAssetLibraries": [
+"StructProperty"
+],
+"RuntimeDataFields": [
+"StructProperty"
+],
+"SMBehaviors": [
+"StructProperty"
+],
+"SMComponents": [
+"ComponentProperty"
+],
+"SMDQueue": [
+"StructProperty"
+],
+"SMMaterialInterfaces": [
+"ObjectProperty"
+],
+"SMNotifies": [
+"StructProperty"
+],
+"Samples": [
+"StructProperty"
+],
+"SaveDataLoadedFromList": [
+"StructProperty"
+],
+"SaveGameData": [
+"ByteProperty"
+],
+"SaveGameList": [
+"StrProperty",
+"StructProperty"
+],
+"SaveGameLoadedDelegates": [
+"DelegateProperty"
+],
+"SaveGames": [
+"StructProperty"
+],
+"SaveGamesList": [
+"StructProperty"
+],
+"SavedActorsDebugInfo": [
+"StrProperty"
+],
+"SavedInjuredModifiers": [
+"StructProperty"
+],
+"SavedLevels": [
+"NameProperty"
+],
+"SavedPhaselockAttributeModifiers": [
+"StructProperty"
+],
+"SavedPose": [
+"StructProperty"
+],
+"SavedRandomValues": [
+"StructProperty"
+],
+"SavedSelections": [
+"StructProperty"
+],
+"ScalarParameterInterpArray": [
+"StructProperty"
+],
+"ScalarParameterValues": [
+"StructProperty"
+],
+"ScalarParams": [
+"StructProperty"
+],
+"ScaledElements": [
+"StructProperty"
+],
+"SchemaCellFields": [
+"NameProperty"
+],
+"ScoringInfo": [
+"StructProperty"
+],
+"ScorpioDamageTypeSelectorModifierStack": [
+"ObjectProperty"
+],
+"ScrapedStances": [
+"ObjectProperty"
+],
+"ScreenMovies": [
+"ObjectProperty"
+],
+"ScreenParticleModifiers": [
+"StructProperty"
+],
+"ScreenParticleRecords": [
+"StructProperty"
+],
+"ScreenStack": [
+"StrProperty"
+],
+"Scrollback": [
+"StrProperty"
+],
+"SearchResults": [
+"ObjectProperty"
+],
+"SeasonPassOfferIds": [
+"StructProperty"
+],
+"SeasonPassPackageCounts": [
+"StructProperty"
+],
+"SeasonalMissionList": [
+"ObjectProperty"
+],
+"Seats": [
+"StructProperty"
+],
+"SeatsToForceExitOn": [
+"IntProperty"
+],
+"SecondaryCylinders": [
+"ComponentProperty"
+],
+"SecondaryMaps": [
+"NameProperty"
+],
+"Sections": [
+"ObjectProperty"
+],
+"SeenHeadCustomizations": [
+"ObjectProperty"
+],
+"SeenSkinCustomizations": [
+"ObjectProperty"
+],
+"SeenVehicleSkinDefinitions": [
+"ObjectProperty"
+],
+"SelectableCharacters": [
+"ObjectProperty"
+],
+"SelectedVertices": [
+"StructProperty"
+],
+"Sensors": [
+"StructProperty"
+],
+"SentinelTravelArray": [
+"StructProperty"
+],
+"SeqActions": [
+"ObjectProperty"
+],
+"SeqNodes": [
+"ObjectProperty"
+],
+"SeqStack": [
+"NameProperty"
+],
+"SequenceObjects": [
+"ObjectProperty"
+],
+"Sequences": [
+"NameProperty",
+"ObjectProperty"
+],
+"SequencesWithPersistentData": [
+"ObjectProperty"
+],
+"ServerActors": [
+"StrProperty"
+],
+"ServerAuthRetries": [
+"StructProperty"
+],
+"ServerAuthSessions": [
+"StructProperty"
+],
+"ServerInfo": [
+"StructProperty"
+],
+"ServiceListJson": [
+"ObjectProperty"
+],
+"Services": [
+"ObjectProperty",
+"StructProperty"
+],
+"SessionList": [
+"StrProperty"
+],
+"Sessions": [
+"StructProperty"
+],
+"SetProjectileSequenceState": [
+"StructProperty"
+],
+"Settings": [
+"StructProperty"
+],
+"SettingsArrayProviders": [
+"StructProperty"
+],
+"ShaderComplexityColors": [
+"StructProperty"
+],
+"ShadowMaps": [
+"ObjectProperty"
+],
+"ShadowRelevanceList": [
+"StructProperty"
+],
+"ShadowVertexBuffers": [
+"ObjectProperty"
+],
+"Shape": [
+"StructProperty"
+],
+"SharedThreatDens": [
+"ObjectProperty"
+],
+"ShellCasingImpacts": [
+"StructProperty"
+],
+"ShieldCapacitySlotGradeMinusRarityModifierStack": [
+"ObjectProperty"
+],
+"ShieldRechargeDelaySlotGradeMinusRarityModifierStack": [
+"ObjectProperty"
+],
+"ShieldRechargeRateSlotGradeMinusRarityModifierStack": [
+"ObjectProperty"
+],
+"ShieldSpecialSlotGradeMinusRarityModifierStack": [
+"ObjectProperty"
+],
+"ShiftAuthorizedCustomizations": [
+"ObjectProperty"
+],
+"ShockChanceResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"ShockDurationResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"ShockImpactDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ShockStatusEffectDamageModifierModifierStack": [
+"ObjectProperty"
+],
+"ShopItems": [
+"StructProperty"
+],
+"ShopTimerRateModifierStack": [
+"ObjectProperty"
+],
+"ShotCostModifierStack": [
+"ObjectProperty"
+],
+"ShouldFireOnRelease": [
+"ByteProperty"
+],
+"ShouldGetResurrectedModifierStack": [
+"ObjectProperty"
+],
+"ShouldStopConditionals": [
+"StructProperty"
+],
+"SightRadiusModifierStack": [
+"ObjectProperty"
+],
+"Sigmas": [
+"StructProperty"
+],
+"SimpleAnimInfo": [
+"StructProperty"
+],
+"SimpleAnimNames": [
+"NameProperty"
+],
+"SkelControlIndex": [
+"ByteProperty"
+],
+"SkelControlLists": [
+"StructProperty"
+],
+"SkelControlNameList": [
+"NameProperty"
+],
+"SkelControlTickArray": [
+"ObjectProperty"
+],
+"SkelMeshComponents": [
+"ComponentProperty"
+],
+"SkelMirrorTable": [
+"StructProperty"
+],
+"SkillActivationActions": [
+"StructProperty"
+],
+"SkillConstraints": [
+"StructProperty"
+],
+"SkillData": [
+"StructProperty"
+],
+"SkillDeactivationActions": [
+"StructProperty"
+],
+"SkillDebugPages": [
+"ObjectProperty"
+],
+"SkillEffectDefinitions": [
+"StructProperty"
+],
+"SkillEffectPresentations": [
+"ObjectProperty"
+],
+"SkillEffects": [
+"StructProperty"
+],
+"SkillIndices": [
+"IntProperty"
+],
+"SkillPointsChangedDelegates": [
+"DelegateProperty"
+],
+"SkillTreeListeners": [
+"InterfaceProperty"
+],
+"Skills": [
+"NameProperty",
+"ObjectProperty",
+"StructProperty"
+],
+"SkinCustomizations": [
+"ObjectProperty"
+],
+"SkinNames": [
+"StrProperty"
+],
+"SlaughterMissions": [
+"ObjectProperty"
+],
+"SlidingObjectMetrics": [
+"ObjectProperty"
+],
+"SlidingObjectOrigins": [
+"StructProperty"
+],
+"SlidingObjects": [
+"ObjectProperty"
+],
+"SlipRefs": [
+"StructProperty"
+],
+"SlotIndices": [
+"IntProperty"
+],
+"SlotInfos": [
+"StructProperty"
+],
+"SlotNodes": [
+"ObjectProperty"
+],
+"Slots": [
+"IntProperty",
+"StructProperty"
+],
+"SlotsAdjusted": [
+"ByteProperty"
+],
+"SlotsCoverTypeChanged": [
+"StructProperty"
+],
+"SlotsDisabled": [
+"ByteProperty"
+],
+"SlotsEnabled": [
+"ByteProperty"
+],
+"SlowChanceResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"SlowDurationResistanceModifierModifierStack": [
+"ObjectProperty"
+],
+"SmallZones": [
+"ObjectProperty"
+],
+"SocketMappings": [
+"StructProperty"
+],
+"SocketNames": [
+"NameProperty"
+],
+"Sockets": [
+"ObjectProperty"
+],
+"SoftBodyBones": [
+"NameProperty"
+],
+"SoftBodySpecialBones": [
+"StructProperty"
+],
+"SoftBodySurfaceIndices": [
+"IntProperty"
+],
+"SoftBodySurfaceToGraphicsVertMap": [
+"IntProperty"
+],
+"SoftBodyTetraIndexData": [
+"IntProperty"
+],
+"SoftBodyTetraIndices": [
+"IntProperty"
+],
+"SoftBodyTetraLinks": [
+"StructProperty"
+],
+"SoftBodyTetraPosData": [
+"StructProperty"
+],
+"SoftBodyTetraVertsUnscaled": [
+"StructProperty"
+],
+"SoloEnableSetting": [
+"ByteProperty"
+],
+"SortClauses": [
+"StructProperty"
+],
+"SortConfigurations": [
+"StructProperty"
+],
+"SortableArray": [
+"StructProperty"
+],
+"SortedPCList": [
+"ObjectProperty"
+],
+"SortedPlotMissions": [
+"ObjectProperty"
+],
+"SortedResults": [
+"StructProperty"
+],
+"SortedTravelStationList": [
+"NameProperty"
+],
+"SoundClassEffects": [
+"StructProperty"
+],
+"SoundCueArray": [
+"StrProperty"
+],
+"SoundEventBindings": [
+"StructProperty"
+],
+"SoundList": [
+"StructProperty"
+],
+"SoundNodeData": [
+"ByteProperty"
+],
+"SoundNodeWaveToGroupAndAnimNameArray": [
+"StructProperty"
+],
+"SoundSourceLocations": [
+"StructProperty"
+],
+"Sounds": [
+"StructProperty"
+],
+"SoundsToAlwaysReference": [
+"ObjectProperty"
+],
+"SourceLocations": [
+"StructProperty"
+],
+"SourceObjects": [
+"StructProperty"
+],
+"SourceOffsetDefaults": [
+"StructProperty"
+],
+"SourceRegions": [
+"StructProperty"
+],
+"SourceRequiredBones": [
+"ByteProperty"
+],
+"Sources": [
+"ObjectProperty",
+"StructProperty"
+],
+"SpaceBases": [
+"StructProperty"
+],
+"SparkInitializedDelegates": [
+"DelegateProperty"
+],
+"SpawnChildren": [
+"ObjectProperty"
+],
+"SpawnCustomizations": [
+"ObjectProperty"
+],
+"SpawnData": [
+"StructProperty"
+],
+"SpawnEvents": [
+"StructProperty"
+],
+"SpawnLimits": [
+"StructProperty"
+],
+"SpawnList": [
+"IntProperty"
+],
+"SpawnLocations": [
+"StructProperty"
+],
+"SpawnModules": [
+"ObjectProperty"
+],
+"SpawnOptions": [
+"StructProperty"
+],
+"SpawnOrientations": [
+"StructProperty"
+],
+"SpawnPoints": [
+"ObjectProperty",
+"StructProperty"
+],
+"SpawnedActors": [
+"StructProperty"
+],
+"SpawnedDenMembers": [
+"ObjectProperty"
+],
+"SpawnedInventory": [
+"ObjectProperty"
+],
+"SpawnedItems": [
+"ObjectProperty"
+],
+"SpawnedLoot": [
+"StructProperty"
+],
+"SpawnedMembers": [
+"ObjectProperty"
+],
+"SpawningModules": [
+"ObjectProperty"
+],
+"SpecialMoveList": [
+"StructProperty"
+],
+"SpecialMovers": [
+"ObjectProperty"
+],
+"SpecialMoves": [
+"ObjectProperty",
+"StructProperty"
+],
+"SpecializationForOtherNameTags": [
+"ObjectProperty"
+],
+"Specs": [
+"ObjectProperty"
+],
+"SpectatorPointList": [
+"ObjectProperty"
+],
+"SpeedMultiplierAIOnlyModifierStack": [
+"ObjectProperty"
+],
+"SpeedMultiplierAllModifierStack": [
+"ObjectProperty"
+],
+"SpeedMultiplierModifierStack": [
+"ObjectProperty"
+],
+"SpeedTravelInfo": [
+"StructProperty"
+],
+"SphereElems": [
+"StructProperty"
+],
+"SphylElems": [
+"StructProperty"
+],
+"SpikeCorrosiveDamageModifierStack": [
+"ObjectProperty"
+],
+"SpikeExplosiveDamageModifierStack": [
+"ObjectProperty"
+],
+"SpikeFireDamageModifierStack": [
+"ObjectProperty"
+],
+"SpikeShockDamageModifierStack": [
+"ObjectProperty"
+],
+"SpinnerChoices": [
+"StrProperty"
+],
+"SplineMeshComps": [
+"ComponentProperty"
+],
+"SplitId": [
+"StrProperty"
+],
+"SplitPlayerHeadCustomizations": [
+"ObjectProperty"
+],
+"SplitPlayerSkinCustomizations": [
+"ObjectProperty"
+],
+"SplitscreenInfo": [
+"StructProperty"
+],
+"SplitscreenJoinCompleteDelegates": [
+"DelegateProperty"
+],
+"SpreadModifierStack": [
+"ObjectProperty"
+],
+"SprintModifiers": [
+"StructProperty"
+],
+"StartBehaviors": [
+"StructProperty"
+],
+"StatColorMappings": [
+"StructProperty"
+],
+"StatMappings": [
+"StructProperty"
+],
+"StatProperties": [
+"StructProperty"
+],
+"StateAttributeMap": [
+"StructProperty"
+],
+"StateRecords": [
+"StructProperty"
+],
+"StateRules": [
+"ObjectProperty"
+],
+"States": [
+"NameProperty"
+],
+"StaticMeshComponents": [
+"ComponentProperty"
+],
+"StaticReceivers": [
+"StructProperty"
+],
+"StaticallyIrrelevantLights": [
+"StructProperty"
+],
+"StaticallyRelevantLights": [
+"StructProperty"
+],
+"StationDefinitionNames": [
+"NameProperty"
+],
+"StationNameList": [
+"NameProperty"
+],
+"Stats": [
+"StructProperty"
+],
+"StatsData": [
+"ByteProperty"
+],
+"StatsReadClasses": [
+"ClassProperty"
+],
+"StatsReadObjects": [
+"ObjectProperty"
+],
+"StatusEffectChanceModifierModifierStack": [
+"ObjectProperty"
+],
+"StatusEffectChanceScales": [
+"StructProperty"
+],
+"StatusEffectCommonProperties": [
+"StructProperty"
+],
+"StatusEffectDamageModifierStack": [
+"ObjectProperty"
+],
+"StatusEffectSockets": [
+"NameProperty"
+],
+"StatusEffectSpreadTimeIntervalModifierModifierStack": [
+"ObjectProperty"
+],
+"StatusEffects": [
+"StructProperty"
+],
+"StopBehaviors": [
+"StructProperty"
+],
+"StorageList": [
+"ObjectProperty"
+],
+"StreamedSubtitleData": [
+"ByteProperty"
+],
+"StreamingLevels": [
+"ObjectProperty"
+],
+"StrengthAnimNodeNameList": [
+"NameProperty"
+],
+"SubBrushes": [
+"ObjectProperty"
+],
+"SubMenuHeaders": [
+"StructProperty"
+],
+"SubObjectiveSets": [
+"ObjectProperty"
+],
+"SubObjectiveSetsIndices": [
+"IntProperty"
+],
+"SubTracks": [
+"ObjectProperty"
+],
+"Sublibraries": [
+"StrProperty"
+],
+"SublibraryLinks": [
+"ObjectProperty"
+],
+"SubscriberArrayCopy": [
+"DelegateProperty"
+],
+"Subscribers": [
+"ObjectProperty"
+],
+"Subtitles": [
+"StructProperty"
+],
+"SubtitlesPendingKill": [
+"StructProperty"
+],
+"SuppliedUsageClasses": [
+"ClassProperty"
+],
+"SupportedDoubleClickKeys": [
+"NameProperty"
+],
+"SupportedEffects": [
+"NameProperty"
+],
+"SupportedEvents": [
+"StructProperty"
+],
+"SupportedResolutions": [
+"StructProperty"
+],
+"SupportedTags": [
+"ByteProperty"
+],
+"SupportedValues": [
+"StructProperty"
+],
+"SuppressedEnvironments": [
+"ObjectProperty"
+],
+"Surfaces": [
+"IntProperty"
+],
+"SuspensionSounds": [
+"StructProperty"
+],
+"SwapList": [
+"StructProperty"
+],
+"SwitchData": [
+"StructProperty"
+],
+"SwoopAttackDistances": [
+"StructProperty"
+],
+"SystemMemoryData": [
+"ByteProperty"
+],
+"SystemOptions": [
+"StructProperty"
+],
+"TabViews": [
+"StructProperty"
+],
+"Tabs": [
+"StructProperty"
+],
+"TaggedDLC": [
+"StructProperty"
+],
+"TaggedGFxMovies": [
+"StructProperty"
+],
+"Tags": [
+"NameProperty"
+],
+"TagsToUseWithConstraint": [
+"ObjectProperty"
+],
+"TakingRadiusDamageOnHitRegions": [
+"ObjectProperty"
+],
+"TalkActs": [
+"StructProperty"
+],
+"TalkData": [
+"StructProperty"
+],
+"Talkers": [
+"ObjectProperty"
+],
+"TapActions": [
+"ObjectProperty"
+],
+"TargetActors": [
+"ObjectProperty"
+],
+"TargetBoneNames": [
+"NameProperty"
+],
+"TargetContext": [
+"StructProperty"
+],
+"TargetData": [
+"StructProperty"
+],
+"TargetHolds": [
+"StructProperty"
+],
+"TargetLocs": [
+"StructProperty"
+],
+"TargetMinHealthDamageBoostPercentModifierStack": [
+"ObjectProperty"
+],
+"TargetOffsets": [
+"StructProperty"
+],
+"TargetOverMinHealthGunDamageMultiplierModifierStack": [
+"ObjectProperty"
+],
+"TargetPerBoneWeight": [
+"FloatProperty"
+],
+"TargetPriorityModifierStack": [
+"ObjectProperty"
+],
+"TargetRecords": [
+"StructProperty"
+],
+"TargetRequiredBones": [
+"ByteProperty"
+],
+"TargetVehiclePursuitPoints": [
+"StructProperty"
+],
+"TargetViewCones": [
+"StructProperty"
+],
+"TargetVolumes": [
+"ObjectProperty"
+],
+"TargetWeight": [
+"FloatProperty"
+],
+"TargetedBehaviors": [
+"ObjectProperty"
+],
+"TargetedPlayerStates": [
+"StructProperty"
+],
+"Targets": [
+"InterfaceProperty",
+"ObjectProperty"
+],
+"TeamColorForMeshMaterialInstances": [
+"ObjectProperty"
+],
+"TeamList": [
+"StructProperty"
+],
+"Teams": [
+"ObjectProperty"
+],
+"TechDeaths": [
+"StructProperty"
+],
+"TeleportKeys": [
+"StructProperty"
+],
+"TeleportVolumes": [
+"ObjectProperty"
+],
+"TeleportedPlayers": [
+"ObjectProperty"
+],
+"TempArray": [
+"ObjectProperty"
+],
+"TempDestinations": [
+"ObjectProperty"
+],
+"TempHitRegions": [
+"ObjectProperty"
+],
+"TempMembers": [
+"ObjectProperty"
+],
+"TempOutEffectData": [
+"StructProperty"
+],
+"TempOutModifiers": [
+"StructProperty"
+],
+"TempStatModifierModifierStack": [
+"ObjectProperty"
+],
+"TempTargets": [
+"ObjectProperty"
+],
+"TemporarySavedAnimSets": [
+"ObjectProperty"
+],
+"TerrainComponents": [
+"ComponentProperty"
+],
+"TerritoryZones": [
+"StructProperty"
+],
+"TextEntries": [
+"StructProperty"
+],
+"TextListContent": [
+"StructProperty"
+],
+"TextureMovies": [
+"ObjectProperty"
+],
+"TextureNames": [
+"NameProperty"
+],
+"TextureParameterValues": [
+"StructProperty"
+],
+"Textures": [
+"ObjectProperty"
+],
+"TheChest": [
+"StructProperty"
+],
+"TheFactories": [
+"ObjectProperty"
+],
+"TheList": [
+"StructProperty"
+],
+"Things": [
+"ObjectProperty"
+],
+"ThirdPersonAltMuzzleFlashes": [
+"ComponentProperty"
+],
+"Threads": [
+"StructProperty"
+],
+"Thumbnails": [
+"StructProperty"
+],
+"TierIndices": [
+"IntProperty"
+],
+"Tiers": [
+"StructProperty"
+],
+"TilePossibilities": [
+"NameProperty"
+],
+"TimeShift": [
+"StructProperty"
+],
+"TimeToBeRevivedMultiplierModifierStack": [
+"ObjectProperty"
+],
+"TimedBehaviorEvents": [
+"StructProperty"
+],
+"TimerEvents": [
+"StructProperty"
+],
+"Timers": [
+"StructProperty"
+],
+"Times": [
+"FloatProperty"
+],
+"TitleFileCache": [
+"ByteProperty"
+],
+"TitleIdList": [
+"IntProperty"
+],
+"TitleIds": [
+"IntProperty"
+],
+"TitleList": [
+"ObjectProperty"
+],
+"ToDiscard": [
+"ObjectProperty"
+],
+"ToggleTrack": [
+"StructProperty"
+],
+"TombstoneList": [
+"StructProperty"
+],
+"TopStats": [
+"StructProperty"
+],
+"TossTargets": [
+"ObjectProperty"
+],
+"TotalEncumbranceModifierStack": [
+"ObjectProperty"
+],
+"TouchEvents": [
+"ObjectProperty"
+],
+"TouchVolumes": [
+"ObjectProperty"
+],
+"TouchedList": [
+"ObjectProperty"
+],
+"Touching": [
+"ObjectProperty"
+],
+"TouchingActors": [
+"ObjectProperty"
+],
+"TouchingPlayers": [
+"StructProperty"
+],
+"TouchingVehicles": [
+"StructProperty"
+],
+"TraceEvents": [
+"StructProperty"
+],
+"TrackBoneNames": [
+"NameProperty"
+],
+"TrackControllerName": [
+"NameProperty"
+],
+"TrackControls": [
+"ObjectProperty"
+],
+"TrackIndices": [
+"IntProperty"
+],
+"TrackInst": [
+"ObjectProperty"
+],
+"TrackKeys": [
+"StructProperty"
+],
+"TrackedActiveSkills": [
+"ObjectProperty"
+],
+"TrackedChallenges": [
+"ObjectProperty"
+],
+"Trackers": [
+"ObjectProperty"
+],
+"TrailBoneLocations": [
+"StructProperty"
+],
+"TrailSampleData": [
+"StructProperty"
+],
+"TrailSampledData": [
+"StructProperty"
+],
+"TrainingEventSeq": [
+"ObjectProperty"
+],
+"TrainingMessages": [
+"ObjectProperty"
+],
+"TransformReqBone": [
+"ByteProperty"
+],
+"TransformedNames": [
+"StructProperty"
+],
+"TransitionAnims": [
+"StructProperty"
+],
+"TranslationData": [
+"StructProperty"
+],
+"TranslatorTags": [
+"ObjectProperty"
+],
+"TravelPoints": [
+"StructProperty"
+],
+"TravelledRegions": [
+"ObjectProperty"
+],
+"TravelledTargets": [
+"InterfaceProperty"
+],
+"TriangleSortSettings": [
+"StructProperty"
+],
+"TriangleSorting": [
+"ByteProperty"
+],
+"Triangles": [
+"IntProperty",
+"StructProperty"
+],
+"TriggeredOps": [
+"StructProperty"
+],
+"TurretControllers": [
+"ObjectProperty"
+],
+"TurretControls": [
+"NameProperty"
+],
+"TurretEffects": [
+"StructProperty"
+],
+"UIStatList": [
+"StructProperty"
+],
+"UIStatModifiers": [
+"StructProperty"
+],
+"UIStats": [
+"StructProperty"
+],
+"UnReadiedWeapons": [
+"ObjectProperty"
+],
+"UnauthorizedCustomizations": [
+"ObjectProperty"
+],
+"UnauthorizedHeadCustomizations": [
+"ObjectProperty"
+],
+"UnauthorizedSkinCustomizations": [
+"ObjectProperty"
+],
+"UnclaimedRewards": [
+"StructProperty"
+],
+"UndiscoveredCategoriesShown": [
+"StrProperty"
+],
+"UndiscoveredLevelChallengeSamples": [
+"ObjectProperty"
+],
+"UndiscoveredMissions": [
+"ObjectProperty"
+],
+"UnequipSounds": [
+"StructProperty"
+],
+"Unions": [
+"StructProperty"
+],
+"UniqueNetIdList": [
+"StructProperty"
+],
+"UnloadableDlcChallengeList": [
+"StructProperty"
+],
+"UnloadableDlcItemData": [
+"StructProperty"
+],
+"UnloadableDlcLockoutList": [
+"StructProperty"
+],
+"UnloadableDlcMissionData": [
+"StructProperty"
+],
+"UnloadableDlcMissionList": [
+"StructProperty"
+],
+"UnloadableDlcPendingMissionRewards": [
+"StructProperty"
+],
+"UnloadableDlcRegionGameStages": [
+"StructProperty"
+],
+"UnloadableDlcWeaponData": [
+"StructProperty"
+],
+"UnloadableInventory": [
+"StructProperty"
+],
+"UnlockItemPools": [
+"ObjectProperty"
+],
+"UnlockItems": [
+"ObjectProperty",
+"StructProperty"
+],
+"UnlockedMask": [
+"ByteProperty"
+],
+"UnlockedOfferListJson": [
+"ObjectProperty"
+],
+"UnlocksGamerpics": [
+"ByteProperty"
+],
+"UnnavigableIndices": [
+"IntProperty"
+],
+"UnnotifiedOffers": [
+"ObjectProperty"
+],
+"UnpackedArray": [
+"IntProperty"
+],
+"UnprovokedAnims": [
+"ObjectProperty"
+],
+"UnregisteredEvents": [
+"ObjectProperty"
+],
+"UpdateModules": [
+"ObjectProperty"
+],
+"UsabilityStates": [
+"StructProperty"
+],
+"UsableFadeAllegiances": [
+"ObjectProperty"
+],
+"UsageFlags": [
+"ClassProperty"
+],
+"UseTranslationBoneNames": [
+"NameProperty"
+],
+"UsedInvTypes": [
+"StrProperty"
+],
+"UsedManufacturers": [
+"StrProperty"
+],
+"UsedMarketingCodes": [
+"IntProperty"
+],
+"UsedWeaponTypes": [
+"StrProperty"
+],
+"UserData": [
+"ByteProperty"
+],
+"VSSVehicleUIDefinitions": [
+"ObjectProperty"
+],
+"ValidAssociatedBones": [
+"NameProperty"
+],
+"ValidMaterialIndices": [
+"IntProperty"
+],
+"ValidNameList": [
+"StructProperty"
+],
+"Value": [
+"ByteProperty",
+"FloatProperty",
+"IntProperty"
+],
+"ValueArray": [
+"StrProperty"
+],
+"ValueMappings": [
+"StructProperty"
+],
+"ValueModifierStack": [
+"ObjectProperty"
+],
+"ValueResolverChain": [
+"ObjectProperty"
+],
+"ValueStrings": [
+"StrProperty"
+],
+"Values": [
+"FloatProperty",
+"NameProperty",
+"StrProperty",
+"StructProperty"
+],
+"Vantage": [
+"StructProperty"
+],
+"VantageOnAreas": [
+"NameProperty"
+],
+"VantageTagNames": [
+"NameProperty"
+],
+"VariableData": [
+"StructProperty"
+],
+"VariableLinks": [
+"StructProperty"
+],
+"VectorParameterValues": [
+"StructProperty"
+],
+"VectorParameters": [
+"StructProperty"
+],
+"VectorParams": [
+"StructProperty"
+],
+"VehicleEffects": [
+"StructProperty"
+],
+"VehicleFamilyDefinitions": [
+"ObjectProperty"
+],
+"VehicleUIDefinitions": [
+"ObjectProperty"
+],
+"VehicleUnRegisterList": [
+"ObjectProperty"
+],
+"VehicleUsageFlags": [
+"ClassProperty"
+],
+"Vehicles": [
+"ObjectProperty"
+],
+"VertexData": [
+"StructProperty"
+],
+"Vertices": [
+"StructProperty"
+],
+"Verts": [
+"ObjectProperty",
+"StructProperty"
+],
+"ViewIdMappings": [
+"StructProperty"
+],
+"ViewIds": [
+"IntProperty"
+],
+"ViewMBInfoArray": [
+"StructProperty"
+],
+"ViewWanderingIndex": [
+"ByteProperty"
+],
+"ViewWanderingPercent": [
+"FloatProperty"
+],
+"VirtualSeats": [
+"StructProperty"
+],
+"VisibilityFactors": [
+"ByteProperty"
+],
+"VisibilityTrack": [
+"StructProperty"
+],
+"VisibleAmmoBoneIndices": [
+"ByteProperty"
+],
+"VisibleAmmoBoneNames": [
+"NameProperty"
+],
+"VisiblePortals": [
+"StructProperty"
+],
+"VisionModeEffect": [
+"ObjectProperty"
+],
+"VisitedTeleporters": [
+"NameProperty"
+],
+"VisualizationVertsByNavPoint": [
+"StructProperty"
+],
+"VocabData": [
+"ByteProperty"
+],
+"Vocabularies": [
+"StructProperty"
+],
+"VoiceData": [
+"ByteProperty"
+],
+"VoiceMuteList": [
+"StructProperty"
+],
+"VoicePacketFilter": [
+"StructProperty"
+],
+"Volumes": [
+"ObjectProperty"
+],
+"WaitingEngines": [
+"StructProperty"
+],
+"WantsMissedShotNotificationsModifierStack": [
+"ObjectProperty"
+],
+"WatchedSkills": [
+"ObjectProperty"
+],
+"WaveInstances": [
+"StructProperty"
+],
+"WaveLabels": [
+"StrProperty"
+],
+"Waves": [
+"StructProperty"
+],
+"WaypointExceptions": [
+"ObjectProperty"
+],
+"WaypointObjectiveSetRestrictions": [
+"ObjectProperty"
+],
+"Waypoints": [
+"ComponentProperty"
+],
+"WeaponActions": [
+"StructProperty"
+],
+"WeaponAnimSets": [
+"ObjectProperty"
+],
+"WeaponAttributeEffects": [
+"StructProperty"
+],
+"WeaponAttributeModifiers": [
+"StructProperty"
+],
+"WeaponBalanceDefinitions": [
+"StrProperty"
+],
+"WeaponCardAttributes": [
+"StructProperty"
+],
+"WeaponCardModifierStats": [
+"StructProperty"
+],
+"WeaponCardPresentations": [
+"ObjectProperty"
+],
+"WeaponClassArray": [
+"StructProperty"
+],
+"WeaponData": [
+"StructProperty"
+],
+"WeaponEquipAnimations": [
+"StructProperty"
+],
+"WeaponFireAnimations": [
+"StructProperty"
+],
+"WeaponFireTypes": [
+"ByteProperty"
+],
+"WeaponHoldDefs": [
+"ObjectProperty"
+],
+"WeaponIdleAnimations": [
+"StructProperty"
+],
+"WeaponInventoryStorage": [
+"ObjectProperty"
+],
+"WeaponList": [
+"ObjectProperty"
+],
+"WeaponPartBoneControllers": [
+"StructProperty"
+],
+"WeaponProficiencySkills": [
+"ObjectProperty"
+],
+"WeaponProjectiles": [
+"ClassProperty"
+],
+"WeaponPutDownAnimations": [
+"StructProperty"
+],
+"WeaponRangeModifierStack": [
+"ObjectProperty"
+],
+"WeaponReadyMaxModifierStack": [
+"ObjectProperty"
+],
+"WeaponReloadAnimations": [
+"StructProperty"
+],
+"WeaponSelect": [
+"StructProperty"
+],
+"WeaponShotDebugHistory": [
+"ObjectProperty"
+],
+"WeaponSwapTimeMultiplierModifierStack": [
+"ObjectProperty"
+],
+"WeaponTypeFilters": [
+"NameProperty"
+],
+"WeaponTypes": [
+"StructProperty"
+],
+"Weapons": [
+"ObjectProperty",
+"StructProperty"
+],
+"WeaponsSortConfigurations": [
+"StructProperty"
+],
+"WebRequestCompleteDelegates": [
+"DelegateProperty"
+],
+"WeightArray": [
+"StructProperty"
+],
+"WeightRuleList": [
+"StructProperty"
+],
+"WeightedMaterials": [
+"StructProperty"
+],
+"WeightedPartList": [
+"StructProperty"
+],
+"WeightedParts": [
+"StructProperty"
+],
+"WeightedTextureMaps": [
+"ObjectProperty"
+],
+"WeightmapLayerAllocations": [
+"StructProperty"
+],
+"WeightmapTextures": [
+"ObjectProperty"
+],
+"Weights": [
+"FloatProperty"
+],
+"WhatDictionary": [
+"StructProperty"
+],
+"Wheels": [
+"ComponentProperty",
+"StructProperty"
+],
+"WhereDictionary": [
+"StructProperty"
+],
+"WhoDictionary": [
+"StructProperty"
+],
+"WillowContexts": [
+"StructProperty"
+],
+"WillowMenu": [
+"StructProperty"
+],
+"WillowPlayerControllersAwaitingPackages": [
+"ObjectProperty"
+],
+"WillowProperties": [
+"StructProperty"
+],
+"Words": [
+"StructProperty"
+],
+"WorkingVocabData": [
+"ByteProperty"
+],
+"WorkingVoiceData": [
+"ByteProperty"
+],
+"WorldDiscoveryList": [
+"StructProperty"
+],
+"WorldLightingOverrides": [
+"StructProperty"
+],
+"WorldMissions": [
+"StructProperty"
+],
+"XboxInputDevices": [
+"ObjectProperty"
+],
+"Zones": [
+"ObjectProperty"
+],
+"ZoomExternalAttributeEffects": [
+"StructProperty"
+],
+"ZoomExternalAttributeModifiers": [
+"StructProperty"
+],
+"ZoomTimeModifierModifierStack": [
+"ObjectProperty"
+],
+"ZoomWeaponAttributeEffects": [
+"StructProperty"
+],
+"ZoomWeaponAttributeModifiers": [
+"StructProperty"
+],
+"ZoomedEndFOVModifierStack": [
+"ObjectProperty"
+],
+"ZoomedRateModifierStack": [
+"ObjectProperty"
+],
+"args": [
+"StructProperty"
+],
+"bCellIsOccupied": [
+"BoolProperty"
+],
+"bEnableShadowCasting": [
+"BoolProperty"
+],
+"bEnableWeaponFireSkillEventModifierStack": [
+"ObjectProperty"
+],
+"bIsSprintingModifierStack": [
+"ObjectProperty"
+],
+"bOverchargedModifierStack": [
+"ObjectProperty"
+],
+"boolVars": [
+"ByteProperty"
+],
+"currentFriendsList": [
+"StructProperty"
+],
+"dataArray": [
+"ObjectProperty"
+],
+"filenames": [
+"StrProperty"
+],
+"inputBytes": [
+"ByteProperty"
+],
+"losEvents": [
+"ObjectProperty"
+],
+"objVars": [
+"ObjectProperty"
+],
+"outIData": [
+"ObjectProperty"
+],
+"out_Bones": [
+"NameProperty"
+],
+"out_BoundDataStores": [
+"ObjectProperty"
+],
+"out_CellTagArray": [
+"NameProperty"
+],
+"out_CoverList": [
+"StructProperty"
+],
+"out_DataStoreClasses": [
+"ClassProperty"
+],
+"out_DataValueArray": [
+"StrProperty"
+],
+"out_Elements": [
+"IntProperty"
+],
+"out_EventList": [
+"ObjectProperty"
+],
+"out_Fields": [
+"StructProperty"
+],
+"out_Hits": [
+"StructProperty"
+],
+"out_Items": [
+"IntProperty"
+],
+"out_List": [
+"StructProperty"
+],
+"out_NavList": [
+"ObjectProperty"
+],
+"out_Objects": [
+"ObjectProperty"
+],
+"out_PetActorList": [
+"ObjectProperty"
+],
+"out_PolyCtrs": [
+"StructProperty"
+],
+"out_Providers": [
+"ObjectProperty"
+],
+"out_UndiscoveredMissions": [
+"ObjectProperty"
+],
+"out_ValidPositions": [
+"StructProperty"
+],
+"out_WorldMissions": [
+"StructProperty"
+],
+"out_useList": [
+"ObjectProperty"
+],
+"saveList": [
+"StructProperty"
+],
+"sortedList": [
+"ObjectProperty"
+],
+"useList": [
+"ObjectProperty"
+],
+"weightList": [
+"FloatProperty"
+]
+}

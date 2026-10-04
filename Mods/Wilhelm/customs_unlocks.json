@@ -1,0 +1,932 @@
+{
+ "pools": {
+  "Head_Enf002": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head7",
+   "key": 372,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head7"
+  },
+  "Head_Enf003": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head6",
+   "key": 371,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head6"
+  },
+  "Head_Enf005": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head1",
+   "key": 373,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head1"
+  },
+  "Head_Enf006": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head9",
+   "key": 374,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head9"
+  },
+  "Head_Enf007": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head8",
+   "key": 377,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head8"
+  },
+  "Head_Enf008": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head2",
+   "key": 375,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head2"
+  },
+  "Head_Enf009": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Handsome",
+   "key": 380,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Handsome"
+  },
+  "Head_Enf011": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head3",
+   "key": 376,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head3"
+  },
+  "Head_Enf012": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head5",
+   "key": 370,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head5"
+  },
+  "Head_EnfPet": {
+   "pool": "GD_CustomItemPools_Lobelia.Rewards.LobeliaHead",
+   "key": 1400,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.LobeliaHead"
+  },
+  "Head_Ma_Enf01": {
+   "pool": "GD_CustomItemPools_Orchid.Rewards.OrchidHeads",
+   "key": 600,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.OrchidHeads"
+  },
+  "Head_Ma_Enf02": {
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterHead",
+   "key": 1200,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AsterHead"
+  },
+  "Head_Ma_Enf03": {
+   "pool": "GD_CustomItemPools_Iris.Rewards.IrisHeads",
+   "key": 700,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.IrisHeads"
+  },
+  "Head_Ma_Enf04": {
+   "pool": "GD_CustomItemPools_Sage.Rewards.SageHead",
+   "key": 800,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.SageHead"
+  },
+  "Head_Ma_Enf07": {
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumTGHeads",
+   "key": 1701,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AlliumTGHeads"
+  },
+  "Head_Ma_Enf08": {
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumXmasHeads",
+   "key": 1703,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AlliumXmasHeads"
+  },
+  "Skin_BHarvest": {
+   "pool": "GD_CustomItemPools_Flax.Rewards.FlaxSkins",
+   "key": 1600,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.FlaxSkins"
+  },
+  "Skin_BL1": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Borderlands1Skin",
+   "key": 367,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Borderlands1Skin"
+  },
+  "Skin_BanditA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.BanditCommon",
+   "key": 300,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.BanditCommon"
+  },
+  "Skin_BanditB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.BanditUncommon",
+   "key": 301,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.BanditUncommon"
+  },
+  "Skin_BanditC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.BanditEpic",
+   "key": 302,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.BanditEpic"
+  },
+  "Skin_BlackA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Black",
+   "key": 303,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Black"
+  },
+  "Skin_BlueA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.BluePattern",
+   "key": 304,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.BluePattern"
+  },
+  "Skin_BlueB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.BlueBoldAccent",
+   "key": 305,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.BlueBoldAccent"
+  },
+  "Skin_BlueC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.BlueNinja",
+   "key": 306,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.BlueNinja"
+  },
+  "Skin_BlueD": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.BluePale",
+   "key": 307,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.BluePale"
+  },
+  "Skin_BlueE": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.BlueBold",
+   "key": 308,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.BlueBold"
+  },
+  "Skin_Cricket": {
+   "pool": "GD_CustomItemPools_Sage.Rewards.SageSkin",
+   "key": 801,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.SageSkin"
+  },
+  "Skin_CyanA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.CyanPattern",
+   "key": 309,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.CyanPattern"
+  },
+  "Skin_CyanB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.CyanBoldAccent",
+   "key": 310,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.CyanBoldAccent"
+  },
+  "Skin_CyanC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.CyanNinja",
+   "key": 311,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.CyanNinja"
+  },
+  "Skin_CyanD": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.CyanPale",
+   "key": 312,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.CyanPale"
+  },
+  "Skin_CyanE": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.CyanBold",
+   "key": 313,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.CyanBold"
+  },
+  "Skin_DahlA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.DahlCommon",
+   "key": 314,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.DahlCommon"
+  },
+  "Skin_DahlB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.DahlUncommon",
+   "key": 315,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.DahlUncommon"
+  },
+  "Skin_DahlC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.DahlEpic",
+   "key": 316,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.DahlEpic"
+  },
+  "Skin_DigitalEd": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.MinecraftSkins",
+   "key": 366,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.MinecraftSkins"
+  },
+  "Skin_EnfPet": {
+   "pool": "GD_CustomItemPools_Lobelia.Rewards.LobeliaSkin",
+   "key": 1401,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.LobeliaSkin"
+  },
+  "Skin_GrayA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Gray",
+   "key": 318,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Gray"
+  },
+  "Skin_GreenA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.GreenPattern",
+   "key": 319,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.GreenPattern"
+  },
+  "Skin_GreenB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.GreenBoldAccent",
+   "key": 320,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.GreenBoldAccent"
+  },
+  "Skin_GreenC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.GreenNinja",
+   "key": 321,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.GreenNinja"
+  },
+  "Skin_GreenD": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.GreenPale",
+   "key": 322,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.GreenPale"
+  },
+  "Skin_GreenE": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.GreenBold",
+   "key": 323,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.GreenBold"
+  },
+  "Skin_HyperionA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.HyperionCommon",
+   "key": 324,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.HyperionCommon"
+  },
+  "Skin_HyperionB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.HyperionUncommon",
+   "key": 325,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.HyperionUncommon"
+  },
+  "Skin_HyperionC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.HyperionEpic",
+   "key": 326,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.HyperionEpic"
+  },
+  "Skin_JakobsA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.JakobsCommon",
+   "key": 327,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.JakobsCommon"
+  },
+  "Skin_JakobsB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.JakobsUncommon",
+   "key": 328,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.JakobsUncommon"
+  },
+  "Skin_JakobsC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.JakobsEpic",
+   "key": 329,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.JakobsEpic"
+  },
+  "Skin_Ma_Enf04": {
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AsterSkin"
+  },
+  "Skin_Ma_Enf05": {
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumEasterSkins",
+   "key": 1800,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.NasturtiumEasterSkins"
+  },
+  "Skin_Ma_Enf06": {
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumTGSkins",
+   "key": 1700,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AlliumTGSkins"
+  },
+  "Skin_Ma_Enf07": {
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumTGSkins",
+   "key": 1700,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AlliumTGSkins"
+  },
+  "Skin_Ma_Enf08": {
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AsterSkin"
+  },
+  "Skin_Ma_Enf09": {
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumEasterSkins",
+   "key": 1800,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.NasturtiumEasterSkins"
+  },
+  "Skin_Ma_Enf10": {
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AsterSkin"
+  },
+  "Skin_Ma_Enf11": {
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumVdaySkins",
+   "key": 1801,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.NasturtiumVdaySkins"
+  },
+  "Skin_Ma_Enf12": {
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AsterSkin"
+  },
+  "Skin_Ma_Enf13": {
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumXmasSkins",
+   "key": 1702,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AlliumXmasSkins"
+  },
+  "Skin_Ma_Enf15": {
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumVdaySkins",
+   "key": 1801,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.NasturtiumVdaySkins"
+  },
+  "Skin_Ma_Enf16": {
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumEasterSkins",
+   "key": 1800,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.NasturtiumEasterSkins"
+  },
+  "Skin_Ma_Enf17": {
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumEasterSkins",
+   "key": 1800,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.NasturtiumEasterSkins"
+  },
+  "Skin_Ma_Enf18": {
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumTGSkins",
+   "key": 1700,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AlliumTGSkins"
+  },
+  "Skin_Ma_Enf19": {
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumXmasSkins",
+   "key": 1702,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AlliumXmasSkins"
+  },
+  "Skin_Ma_Enf20": {
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumVdaySkins",
+   "key": 1801,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.NasturtiumVdaySkins"
+  },
+  "Skin_MaliwanA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.MaliwanCommon",
+   "key": 330,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.MaliwanCommon"
+  },
+  "Skin_MaliwanB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.MaliwanUncommon",
+   "key": 331,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.MaliwanUncommon"
+  },
+  "Skin_MaliwanC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.MaliwanEpic",
+   "key": 332,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.MaliwanEpic"
+  },
+  "Skin_MercDay": {
+   "pool": "GD_CustomItemPools_Allium.Rewards.AlliumXmasSkins",
+   "key": 1702,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AlliumXmasSkins"
+  },
+  "Skin_MfrUnity": {
+   "pool": "GD_CustomItemPools_Aster.Rewards.AsterSkin",
+   "key": 1201,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.AsterSkin"
+  },
+  "Skin_OrangeA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.OrangePattern",
+   "key": 333,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.OrangePattern"
+  },
+  "Skin_OrangeB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.OrangeBoldAccent",
+   "key": 334,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.OrangeBoldAccent"
+  },
+  "Skin_OrangeC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.OrangeNinja",
+   "key": 335,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.OrangeNinja"
+  },
+  "Skin_OrangeD": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.OrangePale",
+   "key": 336,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.OrangePale"
+  },
+  "Skin_OrangeE": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.OrangeBold",
+   "key": 337,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.OrangeBold"
+  },
+  "Skin_Pcorn": {
+   "pool": "GD_CustomItemPools_Nasturtium.Rewards.NasturtiumVdaySkins",
+   "key": 1801,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.NasturtiumVdaySkins"
+  },
+  "Skin_PinkA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.PinkPandoracorn",
+   "key": 338,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.PinkPandoracorn"
+  },
+  "Skin_PinkB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.PinkPale",
+   "key": 339,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.PinkPale"
+  },
+  "Skin_PinkC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.PinkNinja",
+   "key": 340,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.PinkNinja"
+  },
+  "Skin_PinkD": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.PinkBold",
+   "key": 341,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.PinkBold"
+  },
+  "Skin_PurpleA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.PurplePale",
+   "key": 342,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.PurplePale"
+  },
+  "Skin_PurpleB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.PurpleBold",
+   "key": 343,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.PurpleBold"
+  },
+  "Skin_PurpleC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.PurpleNinja",
+   "key": 344,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.PurpleNinja"
+  },
+  "Skin_PurpleD": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.PurpleDark",
+   "key": 345,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.PurpleDark"
+  },
+  "Skin_RedA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.RedPattern",
+   "key": 346,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.RedPattern"
+  },
+  "Skin_RedB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.RedBoldAccent",
+   "key": 347,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.RedBoldAccent"
+  },
+  "Skin_RedC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.RedNinja",
+   "key": 348,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.RedNinja"
+  },
+  "Skin_RedD": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.RedPale",
+   "key": 349,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.RedPale"
+  },
+  "Skin_RedE": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.RedBold",
+   "key": 350,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.RedBold"
+  },
+  "Skin_TedioreA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.TedioreCommon",
+   "key": 351,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.TedioreCommon"
+  },
+  "Skin_TedioreB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.TedioreUncommon",
+   "key": 352,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.TedioreUncommon"
+  },
+  "Skin_TedioreC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.TedioreEpic",
+   "key": 353,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.TedioreEpic"
+  },
+  "Skin_TorgueA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.TorgueCommon",
+   "key": 354,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.TorgueCommon"
+  },
+  "Skin_TorgueB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.TorgueUncommon",
+   "key": 355,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.TorgueUncommon"
+  },
+  "Skin_TorgueC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.TorgueEpic",
+   "key": 356,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.TorgueEpic"
+  },
+  "Skin_VladofA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.VladofCommon",
+   "key": 357,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.VladofCommon"
+  },
+  "Skin_VladofB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.VladofUncommon",
+   "key": 358,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.VladofUncommon"
+  },
+  "Skin_VladofC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.VladofEpic",
+   "key": 359,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.VladofEpic"
+  },
+  "Skin_WhiteA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.White",
+   "key": 360,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.White"
+  },
+  "Skin_YellowA": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.YellowPattern",
+   "key": 361,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.YellowPattern"
+  },
+  "Skin_YellowB": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.YellowBoldAccent",
+   "key": 362,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.YellowBoldAccent"
+  },
+  "Skin_YellowC": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.YellowNinja",
+   "key": 363,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.YellowNinja"
+  },
+  "Skin_YellowD": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.YellowPale",
+   "key": 364,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.YellowPale"
+  },
+  "Skin_YellowE": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.YellowBold",
+   "key": 365,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.YellowBold"
+  },
+  "BL2_Head4": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head4",
+   "key": 369,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head5"
+  },
+  "BL2_Head10": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Head10",
+   "key": 378,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head9"
+  },
+  "BL2_MinecraftHeads": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.MinecraftHeads",
+   "key": 379,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head9"
+  },
+  "BL2_Gearbox": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Gearbox",
+   "key": 317,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Gray"
+  },
+  "BL2_DigitalEdHeads": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.DigitalEdHeads",
+   "key": 381,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head1"
+  },
+  "BL2_Borderlands1Head": {
+   "pool": "GD_CustomItemPools_MainGame.Rewards.Borderlands1Head",
+   "key": 382,
+   "ours": "GD_CustomItemPools_Wilhelm.Wilhelm.Head1"
+  }
+ },
+ "items": {
+  "Head_Enf002": "GD_Wilhelm_Items.Wilhelm.Head_Enf002",
+  "Head_Enf003": "GD_Wilhelm_Items.Wilhelm.Head_Enf003",
+  "Head_Enf005": "GD_Wilhelm_Items.Wilhelm.Head_Enf005",
+  "Head_Enf006": "GD_Wilhelm_Items.Wilhelm.Head_Enf006",
+  "Head_Enf007": "GD_Wilhelm_Items.Wilhelm.Head_Enf007",
+  "Head_Enf008": "GD_Wilhelm_Items.Wilhelm.Head_Enf008",
+  "Head_Enf009": "GD_Wilhelm_Items.Wilhelm.Head_Enf009",
+  "Head_Enf011": "GD_Wilhelm_Items.Wilhelm.Head_Enf011",
+  "Head_Enf012": "GD_Wilhelm_Items.Wilhelm.Head_Enf012",
+  "Head_EnfPet": "GD_Wilhelm_Items.Wilhelm.Head_EnfPet",
+  "Head_Ma_Enf01": "GD_Wilhelm_Items.Wilhelm.Head_Ma_Enf01",
+  "Head_Ma_Enf02": "GD_Wilhelm_Items.Wilhelm.Head_Ma_Enf02",
+  "Head_Ma_Enf03": "GD_Wilhelm_Items.Wilhelm.Head_Ma_Enf03",
+  "Head_Ma_Enf04": "GD_Wilhelm_Items.Wilhelm.Head_Ma_Enf04",
+  "Head_Ma_Enf07": "GD_Wilhelm_Items.Wilhelm.Head_Ma_Enf07",
+  "Head_Ma_Enf08": "GD_Wilhelm_Items.Wilhelm.Head_Ma_Enf08",
+  "Skin_BHarvest": "GD_Wilhelm_Items.Wilhelm.Skin_BHarvest",
+  "Skin_BL1": "GD_Wilhelm_Items.Wilhelm.Skin_BL1",
+  "Skin_BanditA": "GD_Wilhelm_Items.Wilhelm.Skin_BanditA",
+  "Skin_BanditB": "GD_Wilhelm_Items.Wilhelm.Skin_BanditB",
+  "Skin_BanditC": "GD_Wilhelm_Items.Wilhelm.Skin_BanditC",
+  "Skin_BlackA": "GD_Wilhelm_Items.Wilhelm.Skin_BlackA",
+  "Skin_BlueA": "GD_Wilhelm_Items.Wilhelm.Skin_BlueA",
+  "Skin_BlueB": "GD_Wilhelm_Items.Wilhelm.Skin_BlueB",
+  "Skin_BlueC": "GD_Wilhelm_Items.Wilhelm.Skin_BlueC",
+  "Skin_BlueD": "GD_Wilhelm_Items.Wilhelm.Skin_BlueD",
+  "Skin_BlueE": "GD_Wilhelm_Items.Wilhelm.Skin_BlueE",
+  "Skin_Cricket": "GD_Wilhelm_Items.Wilhelm.Skin_Cricket",
+  "Skin_CyanA": "GD_Wilhelm_Items.Wilhelm.Skin_CyanA",
+  "Skin_CyanB": "GD_Wilhelm_Items.Wilhelm.Skin_CyanB",
+  "Skin_CyanC": "GD_Wilhelm_Items.Wilhelm.Skin_CyanC",
+  "Skin_CyanD": "GD_Wilhelm_Items.Wilhelm.Skin_CyanD",
+  "Skin_CyanE": "GD_Wilhelm_Items.Wilhelm.Skin_CyanE",
+  "Skin_DahlA": "GD_Wilhelm_Items.Wilhelm.Skin_DahlA",
+  "Skin_DahlB": "GD_Wilhelm_Items.Wilhelm.Skin_DahlB",
+  "Skin_DahlC": "GD_Wilhelm_Items.Wilhelm.Skin_DahlC",
+  "Skin_DigitalEd": "GD_Wilhelm_Items.Wilhelm.Skin_DigitalEd",
+  "Skin_EnfPet": "GD_Wilhelm_Items.Wilhelm.Skin_EnfPet",
+  "Skin_GrayA": "GD_Wilhelm_Items.Wilhelm.Skin_GrayA",
+  "Skin_GreenA": "GD_Wilhelm_Items.Wilhelm.Skin_GreenA",
+  "Skin_GreenB": "GD_Wilhelm_Items.Wilhelm.Skin_GreenB",
+  "Skin_GreenC": "GD_Wilhelm_Items.Wilhelm.Skin_GreenC",
+  "Skin_GreenD": "GD_Wilhelm_Items.Wilhelm.Skin_GreenD",
+  "Skin_GreenE": "GD_Wilhelm_Items.Wilhelm.Skin_GreenE",
+  "Skin_HyperionA": "GD_Wilhelm_Items.Wilhelm.Skin_HyperionA",
+  "Skin_HyperionB": "GD_Wilhelm_Items.Wilhelm.Skin_HyperionB",
+  "Skin_HyperionC": "GD_Wilhelm_Items.Wilhelm.Skin_HyperionC",
+  "Skin_JakobsA": "GD_Wilhelm_Items.Wilhelm.Skin_JakobsA",
+  "Skin_JakobsB": "GD_Wilhelm_Items.Wilhelm.Skin_JakobsB",
+  "Skin_JakobsC": "GD_Wilhelm_Items.Wilhelm.Skin_JakobsC",
+  "Skin_Ma_Enf04": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf04",
+  "Skin_Ma_Enf05": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf05",
+  "Skin_Ma_Enf06": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf06",
+  "Skin_Ma_Enf07": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf07",
+  "Skin_Ma_Enf08": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf08",
+  "Skin_Ma_Enf09": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf09",
+  "Skin_Ma_Enf10": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf10",
+  "Skin_Ma_Enf11": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf11",
+  "Skin_Ma_Enf12": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf12",
+  "Skin_Ma_Enf13": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf13",
+  "Skin_Ma_Enf15": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf15",
+  "Skin_Ma_Enf16": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf16",
+  "Skin_Ma_Enf17": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf17",
+  "Skin_Ma_Enf18": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf18",
+  "Skin_Ma_Enf19": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf19",
+  "Skin_Ma_Enf20": "GD_Wilhelm_Items.Wilhelm.Skin_Ma_Enf20",
+  "Skin_MaliwanA": "GD_Wilhelm_Items.Wilhelm.Skin_MaliwanA",
+  "Skin_MaliwanB": "GD_Wilhelm_Items.Wilhelm.Skin_MaliwanB",
+  "Skin_MaliwanC": "GD_Wilhelm_Items.Wilhelm.Skin_MaliwanC",
+  "Skin_MercDay": "GD_Wilhelm_Items.Wilhelm.Skin_MercDay",
+  "Skin_MfrUnity": "GD_Wilhelm_Items.Wilhelm.Skin_MfrUnity",
+  "Skin_OrangeA": "GD_Wilhelm_Items.Wilhelm.Skin_OrangeA",
+  "Skin_OrangeB": "GD_Wilhelm_Items.Wilhelm.Skin_OrangeB",
+  "Skin_OrangeC": "GD_Wilhelm_Items.Wilhelm.Skin_OrangeC",
+  "Skin_OrangeD": "GD_Wilhelm_Items.Wilhelm.Skin_OrangeD",
+  "Skin_OrangeE": "GD_Wilhelm_Items.Wilhelm.Skin_OrangeE",
+  "Skin_Pcorn": "GD_Wilhelm_Items.Wilhelm.Skin_Pcorn",
+  "Skin_PinkA": "GD_Wilhelm_Items.Wilhelm.Skin_PinkA",
+  "Skin_PinkB": "GD_Wilhelm_Items.Wilhelm.Skin_PinkB",
+  "Skin_PinkC": "GD_Wilhelm_Items.Wilhelm.Skin_PinkC",
+  "Skin_PinkD": "GD_Wilhelm_Items.Wilhelm.Skin_PinkD",
+  "Skin_PurpleA": "GD_Wilhelm_Items.Wilhelm.Skin_PurpleA",
+  "Skin_PurpleB": "GD_Wilhelm_Items.Wilhelm.Skin_PurpleB",
+  "Skin_PurpleC": "GD_Wilhelm_Items.Wilhelm.Skin_PurpleC",
+  "Skin_PurpleD": "GD_Wilhelm_Items.Wilhelm.Skin_PurpleD",
+  "Skin_RedA": "GD_Wilhelm_Items.Wilhelm.Skin_RedA",
+  "Skin_RedB": "GD_Wilhelm_Items.Wilhelm.Skin_RedB",
+  "Skin_RedC": "GD_Wilhelm_Items.Wilhelm.Skin_RedC",
+  "Skin_RedD": "GD_Wilhelm_Items.Wilhelm.Skin_RedD",
+  "Skin_RedE": "GD_Wilhelm_Items.Wilhelm.Skin_RedE",
+  "Skin_TedioreA": "GD_Wilhelm_Items.Wilhelm.Skin_TedioreA",
+  "Skin_TedioreB": "GD_Wilhelm_Items.Wilhelm.Skin_TedioreB",
+  "Skin_TedioreC": "GD_Wilhelm_Items.Wilhelm.Skin_TedioreC",
+  "Skin_TorgueA": "GD_Wilhelm_Items.Wilhelm.Skin_TorgueA",
+  "Skin_TorgueB": "GD_Wilhelm_Items.Wilhelm.Skin_TorgueB",
+  "Skin_TorgueC": "GD_Wilhelm_Items.Wilhelm.Skin_TorgueC",
+  "Skin_VladofA": "GD_Wilhelm_Items.Wilhelm.Skin_VladofA",
+  "Skin_VladofB": "GD_Wilhelm_Items.Wilhelm.Skin_VladofB",
+  "Skin_VladofC": "GD_Wilhelm_Items.Wilhelm.Skin_VladofC",
+  "Skin_WhiteA": "GD_Wilhelm_Items.Wilhelm.Skin_WhiteA",
+  "Skin_YellowA": "GD_Wilhelm_Items.Wilhelm.Skin_YellowA",
+  "Skin_YellowB": "GD_Wilhelm_Items.Wilhelm.Skin_YellowB",
+  "Skin_YellowC": "GD_Wilhelm_Items.Wilhelm.Skin_YellowC",
+  "Skin_YellowD": "GD_Wilhelm_Items.Wilhelm.Skin_YellowD",
+  "Skin_YellowE": "GD_Wilhelm_Items.Wilhelm.Skin_YellowE"
+ },
+ "balances": {
+  "Head_Enf002": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Enf002",
+  "Head_Enf003": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Enf003",
+  "Head_Enf005": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Enf005",
+  "Head_Enf006": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Enf006",
+  "Head_Enf007": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Enf007",
+  "Head_Enf008": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Enf008",
+  "Head_Enf009": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Enf009",
+  "Head_Enf011": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Enf011",
+  "Head_Enf012": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Enf012",
+  "Head_EnfPet": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_EnfPet",
+  "Head_Ma_Enf01": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Ma_Enf01",
+  "Head_Ma_Enf02": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Ma_Enf02",
+  "Head_Ma_Enf03": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Ma_Enf03",
+  "Head_Ma_Enf04": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Ma_Enf04",
+  "Head_Ma_Enf07": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Ma_Enf07",
+  "Head_Ma_Enf08": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Head_Ma_Enf08",
+  "Skin_BHarvest": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BHarvest",
+  "Skin_BL1": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BL1",
+  "Skin_BanditA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BanditA",
+  "Skin_BanditB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BanditB",
+  "Skin_BanditC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BanditC",
+  "Skin_BlackA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BlackA",
+  "Skin_BlueA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BlueA",
+  "Skin_BlueB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BlueB",
+  "Skin_BlueC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BlueC",
+  "Skin_BlueD": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BlueD",
+  "Skin_BlueE": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_BlueE",
+  "Skin_Cricket": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Cricket",
+  "Skin_CyanA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_CyanA",
+  "Skin_CyanB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_CyanB",
+  "Skin_CyanC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_CyanC",
+  "Skin_CyanD": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_CyanD",
+  "Skin_CyanE": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_CyanE",
+  "Skin_DahlA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_DahlA",
+  "Skin_DahlB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_DahlB",
+  "Skin_DahlC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_DahlC",
+  "Skin_DigitalEd": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_DigitalEd",
+  "Skin_EnfPet": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_EnfPet",
+  "Skin_GrayA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_GrayA",
+  "Skin_GreenA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_GreenA",
+  "Skin_GreenB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_GreenB",
+  "Skin_GreenC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_GreenC",
+  "Skin_GreenD": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_GreenD",
+  "Skin_GreenE": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_GreenE",
+  "Skin_HyperionA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_HyperionA",
+  "Skin_HyperionB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_HyperionB",
+  "Skin_HyperionC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_HyperionC",
+  "Skin_JakobsA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_JakobsA",
+  "Skin_JakobsB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_JakobsB",
+  "Skin_JakobsC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_JakobsC",
+  "Skin_Ma_Enf04": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf04",
+  "Skin_Ma_Enf05": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf05",
+  "Skin_Ma_Enf06": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf06",
+  "Skin_Ma_Enf07": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf07",
+  "Skin_Ma_Enf08": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf08",
+  "Skin_Ma_Enf09": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf09",
+  "Skin_Ma_Enf10": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf10",
+  "Skin_Ma_Enf11": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf11",
+  "Skin_Ma_Enf12": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf12",
+  "Skin_Ma_Enf13": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf13",
+  "Skin_Ma_Enf15": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf15",
+  "Skin_Ma_Enf16": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf16",
+  "Skin_Ma_Enf17": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf17",
+  "Skin_Ma_Enf18": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf18",
+  "Skin_Ma_Enf19": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf19",
+  "Skin_Ma_Enf20": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Ma_Enf20",
+  "Skin_MaliwanA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_MaliwanA",
+  "Skin_MaliwanB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_MaliwanB",
+  "Skin_MaliwanC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_MaliwanC",
+  "Skin_MercDay": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_MercDay",
+  "Skin_MfrUnity": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_MfrUnity",
+  "Skin_OrangeA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_OrangeA",
+  "Skin_OrangeB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_OrangeB",
+  "Skin_OrangeC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_OrangeC",
+  "Skin_OrangeD": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_OrangeD",
+  "Skin_OrangeE": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_OrangeE",
+  "Skin_Pcorn": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_Pcorn",
+  "Skin_PinkA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_PinkA",
+  "Skin_PinkB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_PinkB",
+  "Skin_PinkC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_PinkC",
+  "Skin_PinkD": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_PinkD",
+  "Skin_PurpleA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_PurpleA",
+  "Skin_PurpleB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_PurpleB",
+  "Skin_PurpleC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_PurpleC",
+  "Skin_PurpleD": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_PurpleD",
+  "Skin_RedA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_RedA",
+  "Skin_RedB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_RedB",
+  "Skin_RedC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_RedC",
+  "Skin_RedD": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_RedD",
+  "Skin_RedE": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_RedE",
+  "Skin_TedioreA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_TedioreA",
+  "Skin_TedioreB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_TedioreB",
+  "Skin_TedioreC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_TedioreC",
+  "Skin_TorgueA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_TorgueA",
+  "Skin_TorgueB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_TorgueB",
+  "Skin_TorgueC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_TorgueC",
+  "Skin_VladofA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_VladofA",
+  "Skin_VladofB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_VladofB",
+  "Skin_VladofC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_VladofC",
+  "Skin_WhiteA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_WhiteA",
+  "Skin_YellowA": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_YellowA",
+  "Skin_YellowB": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_YellowB",
+  "Skin_YellowC": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_YellowC",
+  "Skin_YellowD": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_YellowD",
+  "Skin_YellowE": "GD_Wilhelm_Items.BalanceDefs.Wilhelm_Skin_YellowE"
+ },
+ "slot_machine": [
+  "GD_CustomItemPools_Wilhelm.Wilhelm.CyanBoldAccent",
+  "GD_CustomItemPools_Wilhelm.Wilhelm.DahlUncommon",
+  "GD_CustomItemPools_Wilhelm.Wilhelm.GreenNinja",
+  "GD_CustomItemPools_Wilhelm.Wilhelm.MaliwanUncommon",
+  "GD_CustomItemPools_Wilhelm.Wilhelm.PinkPale"
+ ],
+ "default_unlocked": [
+  "Head_Enf001",
+  "Head_Enf004",
+  "Skin_BlueF",
+  "Skin_BlueG",
+  "Skin_BlueH",
+  "Skin_CyanF",
+  "Skin_CyanG",
+  "Skin_CyanH",
+  "Skin_Gearbox",
+  "Skin_GreenF",
+  "Skin_GreenG",
+  "Skin_GreenH",
+  "Skin_OrangeF",
+  "Skin_OrangeG",
+  "Skin_OrangeH",
+  "Skin_RedF",
+  "Skin_RedG",
+  "Skin_RedH",
+  "Skin_YellowF",
+  "Skin_YellowG",
+  "Skin_YellowH"
+ ],
+ "definitions": {
+  "Head_Enf001": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf001",
+  "Head_Enf002": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf002",
+  "Head_Enf003": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf003",
+  "Head_Enf004": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf004",
+  "Head_Enf005": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf005",
+  "Head_Enf006": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf006",
+  "Head_Enf007": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf007",
+  "Head_Enf008": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf008",
+  "Head_Enf009": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf009",
+  "Head_Enf011": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf011",
+  "Head_Enf012": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Enf012",
+  "Head_EnfPet": "GD_AllCustoms_Wilhelm.Wilhelm.Head_EnfPet",
+  "Head_Ma_Enf01": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf01",
+  "Head_Ma_Enf02": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf02",
+  "Head_Ma_Enf03": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf03",
+  "Head_Ma_Enf04": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf04",
+  "Head_Ma_Enf07": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf07",
+  "Head_Ma_Enf08": "GD_AllCustoms_Wilhelm.Wilhelm.Head_Ma_Enf08",
+  "Skin_BHarvest": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BHarvest",
+  "Skin_BL1": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BL1",
+  "Skin_BanditA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BanditA",
+  "Skin_BanditB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BanditB",
+  "Skin_BanditC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BanditC",
+  "Skin_BlackA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlackA",
+  "Skin_BlueA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueA",
+  "Skin_BlueB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueB",
+  "Skin_BlueC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueC",
+  "Skin_BlueD": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueD",
+  "Skin_BlueE": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueE",
+  "Skin_BlueF": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueF",
+  "Skin_BlueG": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueG",
+  "Skin_BlueH": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_BlueH",
+  "Skin_Cricket": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Cricket",
+  "Skin_CyanA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanA",
+  "Skin_CyanB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanB",
+  "Skin_CyanC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanC",
+  "Skin_CyanD": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanD",
+  "Skin_CyanE": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanE",
+  "Skin_CyanF": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanF",
+  "Skin_CyanG": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanG",
+  "Skin_CyanH": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_CyanH",
+  "Skin_DahlA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_DahlA",
+  "Skin_DahlB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_DahlB",
+  "Skin_DahlC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_DahlC",
+  "Skin_DigitalEd": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_DigitalEd",
+  "Skin_EnfPet": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_EnfPet",
+  "Skin_Gearbox": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Gearbox",
+  "Skin_GrayA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GrayA",
+  "Skin_GreenA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenA",
+  "Skin_GreenB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenB",
+  "Skin_GreenC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenC",
+  "Skin_GreenD": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenD",
+  "Skin_GreenE": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenE",
+  "Skin_GreenF": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenF",
+  "Skin_GreenG": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenG",
+  "Skin_GreenH": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_GreenH",
+  "Skin_HyperionA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_HyperionA",
+  "Skin_HyperionB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_HyperionB",
+  "Skin_HyperionC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_HyperionC",
+  "Skin_JakobsA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_JakobsA",
+  "Skin_JakobsB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_JakobsB",
+  "Skin_JakobsC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_JakobsC",
+  "Skin_Ma_Enf04": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf04",
+  "Skin_Ma_Enf05": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf05",
+  "Skin_Ma_Enf06": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf06",
+  "Skin_Ma_Enf07": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf07",
+  "Skin_Ma_Enf08": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf08",
+  "Skin_Ma_Enf09": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf09",
+  "Skin_Ma_Enf10": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf10",
+  "Skin_Ma_Enf11": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf11",
+  "Skin_Ma_Enf12": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf12",
+  "Skin_Ma_Enf13": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf13",
+  "Skin_Ma_Enf15": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf15",
+  "Skin_Ma_Enf16": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf16",
+  "Skin_Ma_Enf17": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf17",
+  "Skin_Ma_Enf18": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf18",
+  "Skin_Ma_Enf19": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf19",
+  "Skin_Ma_Enf20": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Ma_Enf20",
+  "Skin_MaliwanA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MaliwanA",
+  "Skin_MaliwanB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MaliwanB",
+  "Skin_MaliwanC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MaliwanC",
+  "Skin_MercDay": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MercDay",
+  "Skin_MfrUnity": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_MfrUnity",
+  "Skin_OrangeA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeA",
+  "Skin_OrangeB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeB",
+  "Skin_OrangeC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeC",
+  "Skin_OrangeD": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeD",
+  "Skin_OrangeE": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeE",
+  "Skin_OrangeF": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeF",
+  "Skin_OrangeG": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeG",
+  "Skin_OrangeH": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_OrangeH",
+  "Skin_Pcorn": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_Pcorn",
+  "Skin_PinkA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PinkA",
+  "Skin_PinkB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PinkB",
+  "Skin_PinkC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PinkC",
+  "Skin_PinkD": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PinkD",
+  "Skin_PurpleA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PurpleA",
+  "Skin_PurpleB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PurpleB",
+  "Skin_PurpleC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PurpleC",
+  "Skin_PurpleD": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_PurpleD",
+  "Skin_RedA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedA",
+  "Skin_RedB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedB",
+  "Skin_RedC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedC",
+  "Skin_RedD": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedD",
+  "Skin_RedE": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedE",
+  "Skin_RedF": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedF",
+  "Skin_RedG": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedG",
+  "Skin_RedH": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_RedH",
+  "Skin_TedioreA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TedioreA",
+  "Skin_TedioreB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TedioreB",
+  "Skin_TedioreC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TedioreC",
+  "Skin_TorgueA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TorgueA",
+  "Skin_TorgueB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TorgueB",
+  "Skin_TorgueC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_TorgueC",
+  "Skin_VladofA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_VladofA",
+  "Skin_VladofB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_VladofB",
+  "Skin_VladofC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_VladofC",
+  "Skin_WhiteA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_WhiteA",
+  "Skin_YellowA": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowA",
+  "Skin_YellowB": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowB",
+  "Skin_YellowC": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowC",
+  "Skin_YellowD": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowD",
+  "Skin_YellowE": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowE",
+  "Skin_YellowF": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowF",
+  "Skin_YellowG": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowG",
+  "Skin_YellowH": "GD_AllCustoms_Wilhelm.Wilhelm.Skin_YellowH"
+ },
+ "presentation": "GD_Wilhelm_Items.AttributePresentation_Wilhelm"
+}
