@@ -1,5 +1,5 @@
 """
-Wilhelm's roster art: GD_Wilhelm_UI.upk (package UI_Wilhelm) with his character-screen icon, co-op icon and
+Wilhelm's roster art and skill-tree icons: GD_Wilhelm_UI.upk (package UI_Wilhelm) with his character-screen icon, co-op icon and
 status-menu portrait for his PlayerNameIdentifierDefinition (CharacterIconSwfMovie, CoopCharacterIconSwfMovie,
 StatusMenuGFxPortrait; Gaige's stood in until 2026-10-03, user: "his icon is gaige's").
 
@@ -33,6 +33,7 @@ import gfx_bl2 as g  # noqa: E402
 import upk_reinline_from_tps as rt  # noqa: E402
 import wilhelm_customs as wc  # noqa: E402
 import wilhelm_inventory as wi  # noqa: E402
+import wilhelm_skills as ws  # noqa: E402
 from upk_dump_props import Pkg  # noqa: E402
 from upk_import_shadercache import Package  # noqa: E402
 
@@ -51,19 +52,19 @@ DECODE = {"PF_DXT1": texture2ddecoder.decode_bc1, "PF_DXT5": texture2ddecoder.de
 RECOLOUR = {"WilhelmCoopIcon"}
 
 
-def gaige_movie(path: str) -> bytes:
-    p = Package(wc.decompressed(wc.BL2_TULIP, wc.TULIP_STARTUP))
+def gaige_movie(path: str, package: str = wc.TULIP_STARTUP) -> bytes:
+    p = Package(wc.decompressed(wc.BL2_TULIP, package))
     for i, e in enumerate(p.exports):
         if p.obj_path(i + 1) == path and (p.obj_path(e["class"]) or "").endswith("SwfMovie"):
             data = bytes(p.buf[e["off"]:e["off"] + e["size"]])
             k = min(x for x in (data.find(b"GFX"), data.find(b"CFX")) if x >= 0)
             return data[k:k + struct.unpack_from("<I", data, k + 4)[0]]
-    raise SystemExit(f"{path} not in Tulip_Startup_SF")
+    raise SystemExit(f"{path} not in {package}")
 
 
-def tps_image(path: str) -> Image.Image:
+def tps_image(path: str, package: str = "Startup") -> Image.Image:
     """TPS's texture, top mip, as RGBA."""
-    src = wc.decompressed(wc.TPS_SOURCES["main"], "Startup")
+    src = wc.decompressed(wc.TPS_SOURCES["main"], package)
     pkg = Pkg(src)
     i = pkg.find(path, "Texture2D")
     fmt = wi.export_props(pkg, i).get("Format")
@@ -150,9 +151,33 @@ def retarget(swf: bytes, texture: str) -> tuple:
     return g.join(ver, head, out, compress=swf[:3] == b"CFX"), size
 
 
+def skill_icons() -> list:
+    """(our movie, Gaige's template movie, her package, our texture, TPS image, TPS package) for every icon of his
+    skill tree (tools/wilhelm_skills.py): 64x64 skill icons and the action skill's."""
+    tps = Pkg(wc.decompressed(wc.TPS_SOURCES["main"], ws.TPS_STREAMING))
+    out = [(icon, ws.GAIGE_SKILL_MOVIE, ws.GAIGE_STREAMING, icon + "_I1", f"{ws.TPS_ICON_GROUP}.{icon}", ws.TPS_STREAMING)
+           for icon in sorted(set(ws.skills(tps).values()))]
+    out.append((ws.AA_MOVIE, ws.GAIGE_AA_MOVIE, ws.GAIGE_STREAMING, ws.AA_MOVIE + "_I1", ws.TPS_AA_ICON,
+                ws.TPS_STREAMING))
+    return out
+
+
 def build() -> str:
     os.makedirs(WORK, exist_ok=True)
     movies = []
+    for obj, gaige, gpkg, texture, tps, tpkg in skill_icons():
+        swf, size = retarget(gaige_movie(gaige, gpkg), texture)
+        src = tps_image(tps, tpkg)
+        if obj == ws.AA_MOVIE:
+            x0, y0, x1, y1 = ws.AA_WINDOW
+            inner = fit(src, (x1 - x0, y1 - y0))
+            img = Image.new("RGBA", size, (0, 0, 0, 0))
+            img.alpha_composite(inner, (x0, y0))
+        else:
+            img = fit(src, size)
+        img.save(os.path.join(WORK, f"{obj}.png"))
+        movies.append((obj, swf, [(texture, size[0], size[1], img.tobytes())]))
+    print(f"{len(movies)} skill-tree icons (64x64 skills + the action skill) from TPS's {ws.TPS_ICON_GROUP}")
     for obj, (gaige, texture, tps) in ICONS.items():
         swf, size = retarget(gaige_movie(gaige), texture)
         src = tps_image(tps)

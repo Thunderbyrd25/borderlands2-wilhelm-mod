@@ -56,6 +56,10 @@ def _find(cls: str, path: str):
         return None
 
 
+UI_PACKAGE = "GD_Wilhelm_UI"
+UI_SENTINEL = "UI_Wilhelm.AAIcon-WilhelmAA"
+
+
 def loaded() -> bool:
     return _find(*SENTINEL) is not None
 
@@ -71,6 +75,14 @@ def ensure_loaded(why: str, may_load: bool = True) -> bool:
             _log(f"{path} missing: Wilhelm is not installed (python tools/install.py)")
             return False
         t0 = time.perf_counter()
+        # GD_Wilhelm_UI first: his skills import their icon movies from it (UI_Wilhelm.*), and an import whose object
+        # is not resident when GD_Wilhelm_SF loads stays None (black skill icons, 2026-10-04)
+        ui = os.path.join(CONTENT, UI_PACKAGE + ".upk")
+        if os.path.exists(ui) and _find("SwfMovie", UI_SENTINEL) is None:
+            try:
+                unrealsdk.load_package(ui)
+            except Exception as e:  # noqa: BLE001
+                _log(f"loading {UI_PACKAGE} failed: {e} (skill icons will be blank)")
         try:
             unrealsdk.load_package(path)
         except Exception as e:  # noqa: BLE001

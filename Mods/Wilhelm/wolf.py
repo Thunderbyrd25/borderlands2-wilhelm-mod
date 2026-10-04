@@ -1,15 +1,13 @@
 """
 Gate 2: Wolf in the action skill's native pet slot.
 
-His action skill is still Gaige's: her real ActionSkill_DeathTrap (a DeathtrapActionSkill), from her streaming package,
-which loads on demand through the SkillTreePath his class copied from hers. Its graph spawns the pet through
-Behavior_SpawnFromPopulationSystem_8.PopulationFactoryBalancedAIPawn_0.PawnBalanceDefinition (Pawn_Balance_DeathTrap)
-and keeps the pawn in the skill's DeathTrap slot. The Jack mod repointed that one reference in its own copy of the
-graph (docs/DEVLOG "Clone combat"). For the gate, while the local player is Wilhelm, the mod points Gaige's own factory
-at Wolf's balance (GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant, copied from TPS into
-GD_Wilhelm_SF by tools/wilhelm_gate.py), and back at hers otherwise: it is a shared object, and a Gaige in the same
-game run needs her Deathtrap. Known gate limit: co-op with a Gaige (one factory for both). His own action skill (the
-skills port) removes it.
+His action skill is OUR copy of Gaige's ActionSkill_DeathTrap (a DeathtrapActionSkill; WilhelmCopy_ in GD_Wilhelm_SF),
+the root of his own skill tree (tools/wilhelm_skills.py, 2026-10-04). Its graph spawns the pet through
+Behavior_SpawnFromPopulationSystem_8.PopulationFactoryBalancedAIPawn_0.PawnBalanceDefinition and keeps the pawn in the
+skill's DeathTrap slot; the gate build already sets that factory on Wolf's balance
+(GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant), so Gaige's own skill is never touched (the
+gate-2a runtime patch of her shared factory, and its co-op limit, are gone). `wilhelm wolf off` still puts her
+Deathtrap's balance on our copy, for a comparison run.
 
 Every Wolf seen is logged once when he appears and again 5 s later (archetype, AI class, physics, health, distance
 to Wilhelm, ownership), so a test run reports what he does. `wilhelm wolf` logs the same on demand.
@@ -25,7 +23,7 @@ from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 from . import character
 
 FACTORY = ("PopulationFactoryBalancedAIPawn",
-           "GD_Tulip_Mechromancer_Skills.Action.ActionSkill_DeathTrap.BehaviorProviderDefinition_15."
+           "WilhelmCopy_GD_Tulip_Mechromancer_Skills.Action.ActionSkill_DeathTrap.BehaviorProviderDefinition_15."
            "Behavior_SpawnFromPopulationSystem_8.PopulationFactoryBalancedAIPawn_0")
 DEATHTRAP_BALANCE = ("AIPawnBalanceDefinition", "GD_Tulip_Balance_SkillActors.DeathTrap.Pawn_Balance_DeathTrap")
 WOLF_BALANCE = ("AIPawnBalanceDefinition", "GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant")
@@ -55,10 +53,10 @@ def _path(obj) -> str:
 
 
 def point_factory(his: bool) -> str:
-    """Gaige's spawn factory on Wolf's balance (his=True) or back on her Deathtrap's; returns what changed."""
+    """Our action skill's spawn factory on Wolf's balance (his=True) or on Gaige's Deathtrap's; returns what changed."""
     factory = _find(*FACTORY)
     if factory is None:
-        return ""                       # her skill package is not loaded yet (it loads with the skill tree)
+        return ""                       # GD_Wilhelm_SF not loaded yet
     want = _find(*(WOLF_BALANCE if his else DEATHTRAP_BALANCE))
     if want is None:
         if his and "no-balance" not in _state["logged"]:
@@ -119,7 +117,7 @@ def set_enabled(on: bool) -> None:
 
 def tick(pc) -> None:
     """From body's 1 s PlayerTick: the factory for whoever plays, and a look at every Wolf."""
-    note = point_factory(character.is_wilhelm(pc) and _state.get("enabled", True))
+    note = point_factory(_state.get("enabled", True))
     if note:
         _log(note)
     now = time.monotonic()

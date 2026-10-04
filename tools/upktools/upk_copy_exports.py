@@ -91,6 +91,9 @@ class Copier:
         # copied object hangs under our IMPORT package (BL2's Mati_Dirtkick2 under the FX_Shared_Dirt.Materials
         # import Gaige's file has) and a later namespace rename cannot move it (Wilhelm gate 2b, 2026-10-04)
         self.export_outers = False
+        # source path -> our path, for a reference that must land on one of OUR objects instead (Wilhelm's tree root:
+        # TPS's PersonalAssistActionSkill, a TPS-only class, -> our copy of Gaige's DeathtrapActionSkill)
+        self.aliases = {}
 
     #; resolution ---------------------------------------------------------
     def src_import_entry(self, i):
@@ -107,6 +110,7 @@ class Copier:
         """Our index for a source object path (copied, ours, our import, or an import copied from the source)."""
         if path in ("None", ""):
             return 0
+        path = self.aliases.get(path, path)
         if path in self.new_index:
             return self.new_index[path]
         mapped = self.remap(path)

@@ -43,6 +43,9 @@ CLASS_DEF = "CharClass_Wilhelm"
 SAVE_GAME = "Profile_Wilhelm"
 CHARACTER_NAME = "Wilhelm"
 PAWN_ARCHETYPE = "GD_Enforcer_Streaming.Pawn_Enforcer"
+# his skill tree (TPS's, copied into GD_Wilhelm_SF by tools/wilhelm_gate.py; tools/wilhelm_skills.py): a path STRING the
+# engine resolves when the skill screen opens (the Jack mod's characterslot.py); Gaige's was inherited until 2026-10-04
+SKILL_TREE = "GD_Enforcer_Streaming.SkillTree.SkillTree_Enforcer"
 GAIGE_CLASS = "GD_Tulip_Mechromancer.Character.CharClass_Mechromancer"
 GAIGE_PROFILE = "GD_TulipPackageDef.Profiles.Profile_Mechromancer"
 GAIGE_PACKAGES = {GAIGE_CLASS: "GD_Tulip_Mechromancer", GAIGE_PROFILE: "GD_TulipPackageDef"}
@@ -211,7 +214,7 @@ def register(why: str = "") -> None:
     name_id.LocalizedCharacterName = CHARACTER_NAME
     name_id.LocalizedCharacterDescription = ("Wilhelm, the Enforcer: a mercenary who keeps upgrading himself with "
                                              "cybernetics, flanked by his drones Wolf and Saint. (In development: "
-                                             "plays with Gaige's skills for now.)")
+                                             "his skill tree is in, most skills not working yet.)")
     name_id.LocalizedPreferredWeaponDescription = "Whatever hits hardest."
     name_id.XlastCharacterIdOffset = 8
     name_id.UISortOrder = 8
@@ -251,6 +254,10 @@ def _keep_class(cd) -> None:
         old = cd.PawnArchetypePath
         cd.PawnArchetypePath = PAWN_ARCHETYPE
         _log(f"{CLASS_DEF}.PawnArchetypePath -> {PAWN_ARCHETYPE} (was {old})")
+    if cd is not None and cd.SkillTreePath != SKILL_TREE:
+        old = cd.SkillTreePath
+        cd.SkillTreePath = SKILL_TREE
+        _log(f"{CLASS_DEF}.SkillTreePath -> {SKILL_TREE} (was {old})")
 
 
 def safe_register(why: str) -> None:

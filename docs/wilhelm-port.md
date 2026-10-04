@@ -488,6 +488,25 @@ Two traps on the way:
 Not yet: his jets (`FX_CREA_Drone` Part_Drone_Jet / Part_Probe_HoverJet_Loop), the muzzle blast
 (`Part_EXPLoader_Plasma_Blast`), digistruct in / out, the Loader rocket sounds (`Ake_Mon_Loader`), gibs.
 
+## His skill tree, visible (2026-10-04)
+
+`tools/wilhelm_skills.py`: TPS's SkillTree_Enforcer, its four branches, three layouts, the 33 skills with their
+helpers and `GD_Enforcer_Skills.Misc` (their attributes) are copied by the gate; `Mods/Wilhelm/character.py` points
+his class's `SkillTreePath` (a path string) at `GD_Enforcer_Streaming.SkillTree.SkillTree_Enforcer`.
+- Root: TPS's Skill_AirPower is a PersonalAssistActionSkill (TPS-only). The copier aliases it to our copy of Gaige's
+  Skill_DeathTrap (`Copier.aliases`; a SkillDefinition whose ActionSkillArchetype is the ActionSkill_DeathTrap actor),
+  and the gate writes TPS's name, text and his action icon into it. First try aliased the actor itself: crash at
+  load, "Failed to find function DoesSkillPassMinGradeTest in DeathtrapActionSkill" (BL2's ActionSkill is an Actor).
+  The actor's factory is set on Wolf's balance at build time: Gaige's own skill is never touched now (the runtime
+  patch of her shared factory and its co-op limit are gone; `wolf.py` patches only our copy for `wilhelm wolf off`).
+- Icons: one movie per TPS icon name in GD_Wilhelm_UI (`UI_Wilhelm.<icon>`, Gaige's SkillIcon-Mechro01 /
+  AAIcon-MechroAA as templates, TPS's pixels fitted; `tools/wilhelm_ui.py`), imported by the main package; every
+  skill's SkillIcon points at its movie.
+- 21 TPS-only behaviours (Vengeance Cannon's weapon slot, Hazmat's spread, Wilhelm 2.0's voice flags) are
+  Behavior_DebugMessage stubs; DivertPower / VengeanceCannon DamageEvents lose TPS's `SDE_DamagedByUnknown` entry.
+- Branch names upper-cased (BL2 style).
+- Skills are not working yet (gate 4); points spent in Gaige's skills on a Wilhelm save do not carry over.
+
 ## Open questions
 
 - Which BL2 anim node `OzWillowAnimNode_OptimizeCondition` can become (it sits under `WillowAnimNode_Condition` in

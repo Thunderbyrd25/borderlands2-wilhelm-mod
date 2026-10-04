@@ -1,0 +1,92 @@
+"""
+Wilhelm's skill tree as BL2 shows it (the visible part of the skills port; the skills' own behaviour is gate 4).
+
+Shared by tools/wilhelm_gate.py (copies the tree) and tools/wilhelm_ui.py (builds the icons):
+
+- TPS's SkillTree_Enforcer, its four branches and three layouts and the 33 pickable skills with their helper skills
+  (`_Active`, `_Feedback` ...) are copied as they are. The root branch's action skill, TPS's Skill_AirPower, is a
+  PersonalAssistActionSkill (TPS-only): the copy points at our copy of Gaige's Skill_DeathTrap instead (ACTION_SKILL, a
+  SkillDefinition whose ActionSkillArchetype is the ActionSkill_DeathTrap actor; the actor itself in a tree slot
+  crashed at load, "Failed to find function DoesSkillPassMinGradeTest": BL2's ActionSkill is an Actor, not a
+  SkillDefinition). The gate gives it TPS's Skill_AirPower name, text and icon and sets the actor's spawn factory on
+  Wolf's balance.
+- Icons: BL2's SkillDefinition plays the SwfMovie in SkillIcon and has no SkillIconTextureName (TPS's shared movie
+  places none of its images: blank icons, the Jack mod's v30). Each TPS icon name gets its own movie in GD_Wilhelm_UI
+  (UI_Wilhelm.<icon name>), made from one of Gaige's single-icon movies with TPS's pixels, and every skill naming
+  that icon points at it.
+- Branch names upper-cased, as BL2 shows every character's (the Jack mod's v31).
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "upktools"))
+import wilhelm_inventory as wi                      # noqa: E402
+
+ROOTS = ("GD_Enforcer_Streaming.SkillTree",          # SkillTree_Enforcer (the class's SkillTreePath)
+         "GD_Enforcer_Skills.SkillTree",              # the four branches and three layouts
+         "GD_Enforcer_Skills.HunterKiller",
+         "GD_Enforcer_Skills.CyberCommando",
+         "GD_Enforcer_Skills.Dreadnought",
+         "GD_Enforcer_Skills.Misc")                  # the skills' attributes and inits (BL2 classes only)
+TREE = "GD_Enforcer_Streaming.SkillTree.SkillTree_Enforcer"
+TPS_ACTION_SKILL = "GD_Enforcer_Skills.ActionSkill.Skill_AirPower"
+# our copy of Gaige's action skill, by its path in the gate file (tools/wilhelm_package.py moves it under WilhelmCopy_)
+ACTION_SKILL = "GD_Tulip_Mechromancer_Skills.Action.Skill_DeathTrap"
+ACTION_FACTORY = ("GD_Tulip_Mechromancer_Skills.Action.ActionSkill_DeathTrap.BehaviorProviderDefinition_15."
+                  "Behavior_SpawnFromPopulationSystem_8.PopulationFactoryBalancedAIPawn_0")
+ACTION_NAME = "Wolf and Saint"
+ACTION_DESCRIPTION = (
+    "[skill]Action Skill[-skill]. Press <StringAliasMap:Action.ActionSkill> to summon [skill]Wolf[-skill] and "
+    "[skill]Saint[-skill], your trusty combat drones. [skill]Wolf[-skill] will roam and attack enemies, while "
+    "[skill]Saint[-skill] will stay close to you and replenish your [skill]Health[-skill]. [skill]Saint[-skill] has a "
+    "protective shield, but [skill]Wolf[-skill] can be damaged by enemies. Press and hold "
+    "<StringAliasMap:Action.ActionSkill> to recall [skill]Wolf[-skill] and [skill]Saint[-skill] and have some of your "
+    "[skill]Cooldown[-skill] refunded.")
+WOLF_BALANCE = "GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant"
+BRANCH_NAMES = {"GD_Enforcer_Skills.SkillTree.Branch_HunterKiller": "HUNTER-KILLER",
+                "GD_Enforcer_Skills.SkillTree.Branch_CyberCommando": "CYBER COMMANDO",
+                "GD_Enforcer_Skills.SkillTree.Branch_Dreadnought": "DREADNOUGHT"}
+# TPS-only behaviours in the copied graphs: retyped to Behavior_DebugMessage stubs (Vengeance Cannon's weapon slot,
+# Hazmat Containment's spread, Wilhelm 2.0's voice filter); gate 4 replaces them
+TPS_ONLY_CLASSES = ("WillowGame.Behavior_ClearWeaponSlot", "WillowGame.Behavior_SpawnWeaponAndEquip",
+                    "WillowGame.Behavior_UnequipWeaponSlot", "WillowGame.OzBehavior_ForceSpreadStatusEffect",
+                    "WillowGame.OzBehavior_GetRandomEnemyInRange", "WillowGame.OzBehavior_HasPlayerFlag",
+                    "WillowGame.OzBehavior_SetPlayerFlag", "WillowGame.OzBehavior_SetPlayerVoiceFilter")
+# TPS added SDE_DamagedByUnknown to ESkillDamageEvents (BL2 has DamagedByEnemy / DamagedByFriendly / ...): it is the
+# last of these skills' three DamageEvents, so the arrays keep BL2's two (enum_audit flagged it, 2026-10-04)
+TRUNCATE = (("GD_Enforcer_Skills.CyberCommando.DivertPower", "DamageEvents", 2),
+            ("GD_Enforcer_Skills.CyberCommando.VengeanceCannon", "DamageEvents", 2))
+# TPS's text markup BL2's skill cards lack -> BL2's (Power Fist's "[useful]Cyborg Augmentation:[-useful]" showed raw)
+MARKUP = (("[useful]", "[skill]"), ("[-useful]", "[-skill]"))
+UI_PACKAGE = "UI_Wilhelm"
+TPS_ICON_GROUP = "SharedSkillIcons_Wilhelm"
+TPS_AA_ICON = "SharedSkillIcons_Wilhelm.AAIcon-WilhelmAA_I1"
+AA_MOVIE = "AAIcon-WilhelmAA"
+# the part of the 256x64 action-skill texture BL2's skill screen shows inside the box's frame (x0, y0, x1, y1; measured
+# in game, 2026-10-04): his TPS image (212x72) is fitted inside it, not to the whole texture, or it spills over the frame
+AA_WINDOW = (31, 8, 224, 62)
+# Gaige's single-icon movies (her streaming package) used as templates: a skill icon and the action skill's
+GAIGE_SKILL_MOVIE = "UI_Tulip_SharedSkillIcons_Mech.SkillIcon-Mechro01"
+GAIGE_AA_MOVIE = "UI_Tulip_SharedSkillIcons_Mech.AAIcon-MechroAA"
+GAIGE_STREAMING = "GD_Tulip_Mechro_Streaming_SF"
+TPS_STREAMING = "GD_Enforcer_Streaming_SF"
+
+
+def skills(src):
+    """{skill path: TPS icon name} of every SkillDefinition under ROOTS that names an icon."""
+    out = {}
+    for j in range(1, len(src.exports) + 1):
+        p = src.obj_path(j)
+        if p.startswith(ROOTS) and p.count(".") == 2 and src.class_of(j).endswith("SkillDefinition"):
+            icon = wi.export_props(src, j).get("SkillIconTextureName")
+            if icon and icon != "None":
+                out[p] = icon
+    return out
+
+
+def tps_only(src):
+    """Exports under ROOTS whose class BL2 lacks (to retype)."""
+    return [src.obj_path(j) for j in range(1, len(src.exports) + 1)
+            if src.obj_path(j).startswith(ROOTS) and src.class_of(j) in TPS_ONLY_CLASSES]

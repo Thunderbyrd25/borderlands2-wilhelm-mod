@@ -43,6 +43,7 @@ from upk_dump_props import Pkg                      # noqa: E402
 from upk_fix_archetypes import Table, tps_export_entry_pos  # noqa: E402
 import upk_copy_exports                             # noqa: E402
 import wilhelm_fx                                   # noqa: E402
+import wilhelm_skills as ws                         # noqa: E402
 
 TPS_DEFAULT = wi.TPS_DEFAULT
 BL2_DEFAULT = wi.BL2_DEFAULT
@@ -114,7 +115,7 @@ ROOTS = (
     "GD_Enforcer_Skills.Misc.Att_RollingThunder_StackDamage",
     "GD_Enforcer_Skills.Misc.Init_RollingThunder",
     "D_Attributes.HealthResourcePool.HealthMinValue",
-)
+) + ws.ROOTS                                        # his skill tree (tools/wilhelm_skills.py)
 # gate 2b: the effects of Wolf's rockets (the Loader's: TPS's AirPower_Projectile shoots BL2's Loader RPG look).
 # tools/wilhelm_fx.py adds every material, texture and mesh these reach that BL2 does not load at startup.
 FX_ROOTS = (
@@ -203,7 +204,8 @@ EMPTY_ARRAYS = (("GD_Enforcer_Streaming.Pawn_Enforcer", "AttributeStartingValues
 # class imports nothing uses once the nodes are retyped; their entries are overwritten with a copy of a resolvable
 # import (the upk_dedupe_packages way) so the table names no class BL2 lacks
 STALE_IMPORTS = {"WillowGame.OzWillowAnimNode_OptimizeCondition": "Engine.AnimNodeBlend",
-                 "WillowGame.OzBehavior_TeleportDoppel": "WillowGame.Behavior_DebugMessage"}
+                 "WillowGame.OzBehavior_TeleportDoppel": "WillowGame.Behavior_DebugMessage",
+                 **{c: "WillowGame.Behavior_DebugMessage" for c in ws.TPS_ONLY_CLASSES}}
 
 
 def log(msg):
@@ -255,10 +257,11 @@ def copy_targets(src):
 upk_copy_exports.OBJECT_ARRAYS.add("Constraints")
 
 
-def copy(ours, source, out, paths, renames=None, export_outers=False):
+def copy(ours, source, out, paths, renames=None, export_outers=False, aliases=None):
     c = upk_copy_exports.Copier(ours, source)
     c.renames = dict(renames or {})
     c.export_outers = export_outers
+    c.aliases = dict(aliases or {})
     data = c.copy(paths, children=False)
     with open(out, "wb") as fh:
         fh.write(data)
@@ -395,6 +398,37 @@ def overwrite_stale_imports(src_path, out_path):
         log(f"  import #{si + 1} {stale} -> copy of {good}")
     with open(out_path, "wb") as fh:
         fh.write(bytes(data))
+
+
+def skill_icons(src_path, out_path, tps):
+    """Every copied skill's SkillIcon -> its movie in GD_Wilhelm_UI (UI_Wilhelm.<TPS icon name>, tools/wilhelm_ui.py),
+    imported here; same-size edits. Tables must sit at EOF."""
+    from upk_set_prop import find_prop
+    icons = ws.skills(tps)
+    tab = Table(open(src_path, "rb").read())
+    pk = Pkg(src_path)
+    have = {pk.full_path(-(i + 1)): -(i + 1) for i in range(len(pk.imports))}
+    pkg_idx = have.get(ws.UI_PACKAGE) or tab.add_import("Core", "Package", 0, ws.UI_PACKAGE)
+    movie = {}
+    for icon in sorted(set(icons.values())) + [ws.AA_MOVIE]:
+        movie[icon] = have.get(f"{ws.UI_PACKAGE}.{icon}") or tab.add_import("GFxUI", "SwfMovie", pkg_idx, icon)
+    icons[ws.ACTION_SKILL] = ws.AA_MOVIE                 # the tree's action skill (our copy of Gaige's Skill_DeathTrap)
+    tab.write_header()
+    with open(out_path, "wb") as fh:
+        fh.write(bytes(tab.t))
+    pk = Pkg(out_path)
+    data = bytearray(pk.t)
+    done = 0
+    for skill, icon in icons.items():
+        at = find_prop(pk, pk.find(skill), "SkillIcon")
+        if at is None:
+            log(f"  {skill}: no SkillIcon tag; skipped")
+            continue
+        struct.pack_into("<i", data, at, movie[icon])
+        done += 1
+    with open(out_path, "wb") as fh:
+        fh.write(bytes(data))
+    log(f"  {done} skills -> {len(movie)} icon movies in {ws.UI_PACKAGE}")
 
 
 def parse_audit(path, prefixes):
@@ -538,7 +572,7 @@ def main():
     log(f"  {len(targets)} exports under {len(ROOTS)} roots; not copied (TPS-only class): {skipped}; "
         f"{len(fx_tps)} effect exports")
     targets += [p for p in fx_tps if p not in targets]
-    copy(cur, tps, step(2, "streaming"), targets, RENAMES)
+    copy(cur, tps, step(2, "streaming"), targets, RENAMES, aliases={ws.TPS_ACTION_SKILL: ws.ACTION_SKILL})
 
     log("3. his default head from CD_Enforcer_Head_Default_SF")
     tool("upk_relayout", step(2, "streaming"), step(2, "streaming_eof"))       # the copier appends after the tables
@@ -586,10 +620,16 @@ def main():
         tool("upk_truncate_array", cur, out, export, tag, 0)
         log(f"  {export}.{tag} emptied")
         cur = out
-    if NEUTRALIZE:
+    for k, (export, tag, keep) in enumerate(ws.TRUNCATE):
+        out = step(9, f"trunc{k}")
+        tool("upk_truncate_array", cur, out, export, tag, keep)
+        log(f"  {export}.{tag} cut to {keep}")
+        cur = out
+    neutralize = NEUTRALIZE + tuple(ws.tps_only(src))
+    if neutralize:
         out = step(9, "neutralized")
-        tool("upk_neutralize", cur, out, "--retype=WillowGame.Behavior_DebugMessage", "--exact", *NEUTRALIZE)
-        log(f"  retyped to Behavior_DebugMessage, emptied: {list(NEUTRALIZE)}")
+        tool("upk_neutralize", cur, out, "--retype=WillowGame.Behavior_DebugMessage", "--exact", *neutralize)
+        log(f"  retyped to Behavior_DebugMessage, emptied: {list(neutralize)}")
         cur = out
     overwrite_stale_imports(cur, step(9, "animnodes"))
 
@@ -633,6 +673,29 @@ def main():
         tool("upk_graft_tail", cur, out, mic, MIC_DONOR, *(["--map=" + ",".join(pairs)] if pairs else []))
         log(f"  {mic} <- {MIC_DONOR} tail; textures {pairs}")
         cur, n = out, n + 1
+
+    log("9b. his skill tree: Wolf on the action skill's factory, branch names, icons (tools/wilhelm_skills.py)")
+    tool("upk_relayout", cur, step(30, "tree_eof"))
+    skill_icons(step(30, "tree_eof"), step(31, "tree_icons"), Pkg(tps))
+    tool("upk_set_tag", step(31, "tree_icons"), step(32, "tree_factory"), ws.ACTION_FACTORY, "PawnBalanceDefinition",
+         ws.WOLF_BALANCE)
+    cur = step(32, "tree_factory")
+    for k, (branch, name) in enumerate(ws.BRANCH_NAMES.items()):
+        tool("upk_set_str", cur, step(33 + k, "branch"), branch, "BranchName", name)
+        cur = step(33 + k, "branch")
+    for k, (prop, text) in enumerate((("SkillName", ws.ACTION_NAME), ("SkillDescription", ws.ACTION_DESCRIPTION))):
+        tool("upk_set_str", cur, step(36 + k, "action"), ws.ACTION_SKILL, prop, text)
+        cur = step(36 + k, "action")
+    tp = Pkg(tps)
+    marked = [p for p in ws.skills(tp)
+              if any(old in (wi.export_props(tp, tp.find(p)).get("SkillDescription") or "") for old, _ in ws.MARKUP)]
+    n = 40
+    for skill in marked:
+        for old, new in ws.MARKUP:
+            tool("upk_set_str", cur, step(n, "markup"), skill, "SkillDescription", "--sub", old, new)
+            cur, n = step(n, "markup"), n + 1
+    log(f"  TPS markup -> BL2's in {marked}")
+    log(f"  action skill factory -> {ws.WOLF_BALANCE}; branch names {list(ws.BRANCH_NAMES.values())}")
 
     log("10. tables to EOF")
     final = os.path.join(WORK, OUT_NAME)
