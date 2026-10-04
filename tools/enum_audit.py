@@ -10,7 +10,8 @@ fixes(path) -> [(export path, property, BL2 value)] for the values this port rep
 audit(path) -> every TPS-only value left (run on the built file: anything there is a problem).
 Known: the body atlas group -> BL2's character group of the texture's role; TPS's artifact gear likeness ->
 LOOKLIKE_OffhandWeapon (always empty on a player without an offhand gun: hidden, as BL2 has no artifact likeness).
-WillowAnimNode_WeaponRecoil.WeaponSlot (EWeaponSlotType) is not a BL2 property at all: the tag is skipped on load.
+WillowAnimNode_WeaponRecoil.WeaponSlot (EWeaponSlotType) and ParticleSystem.MinimumPhysXLevelOverride are not BL2
+properties at all: the tags are skipped on load.
 """
 import os
 import struct
@@ -25,7 +26,10 @@ from upk_dump_props import Pkg, is_component_class  # noqa: E402
 REPO = os.path.dirname(HERE)
 SCRIPT_PACKAGES = ("Core", "Engine", "GameFramework", "GearboxFramework", "WillowGame", "GFxUI", "AkAudio", "IpDrv")
 SKIP_PREFIX = "WilhelmCopy_"
-IGNORED = {("WeaponSlot", "EWeaponSlotType")}       # property BL2's class does not have: skipped on load
+# properties BL2's class does not have: the tag is skipped on load (by its size), its value never read.
+# MinimumPhysXLevelOverride: TPS's ParticleSystem PhysX-level gate (Wolf's rocket particles); BL2's script has
+# neither the property nor its enum
+IGNORED = {("WeaponSlot", "EWeaponSlotType"), ("MinimumPhysXLevelOverride", "EParticleSystemOveridePhysXLevel")}
 _names = None
 
 

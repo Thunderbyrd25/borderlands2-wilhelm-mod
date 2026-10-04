@@ -87,6 +87,10 @@ class Copier:
         self.import_remap = {}     # leading package -> replacement, for import paths
         self.notes = []
         self.added_imports = []
+        # copy a source export's missing outers as exports even where we hold that path as an import: without it a
+        # copied object hangs under our IMPORT package (BL2's Mati_Dirtkick2 under the FX_Shared_Dirt.Materials
+        # import Gaige's file has) and a later namespace rename cannot move it (Wilhelm gate 2b, 2026-10-04)
+        self.export_outers = False
 
     #; resolution ---------------------------------------------------------
     def src_import_entry(self, i):
@@ -175,6 +179,47 @@ class Copier:
         for k in range(n):
             v, = struct.unpack_from("<i", data, q + 4 * k)
             struct.pack_into("<i", data, q + 4 * k, self.map_obj(v, f"{where}.UniformExpressionTextures[{k}]"))
+        if cls.split(".")[-1] == "MaterialInstanceConstant":
+            self.remap_static_set(data, q + 4 * n, end, where)
+
+    # FStaticParameterSet: base material id, then switch / component-mask / normal / terrain-weight arrays, each
+    # entry an FName + this many bytes (the CV port's cv_shadercache.STATIC_ARRAYS); it ends a static MIC's export
+    STATIC_ARRAYS = (24, 36, 21, 24)
+
+    def remap_static_set(self, data, start, end, where):
+        """A static-permutation MIC's parameter names (sw_SingleGP_or_DXT5 ...) are FNames of the SOURCE table: left
+        raw, BL2 died loading the package with "Bad name index 5304/4925" (BL2's Mati_Dirtkick2, Wilhelm gate 2b,
+        2026-10-04). The set is found as the one parse that ends exactly at the export's end."""
+        nn = len(self.src.names)
+        for p in range(end - 32, start - 1, -1):
+            q, entries, ok = p + 16, [], True
+            for extra in self.STATIC_ARRAYS:
+                if q + 4 > end:
+                    ok = False
+                    break
+                c, = struct.unpack_from("<i", data, q)
+                q += 4
+                if not 0 <= c <= 64:
+                    ok = False
+                    break
+                for _ in range(c):
+                    if q + 8 + extra > end:
+                        ok = False
+                        break
+                    i, num = struct.unpack_from("<ii", data, q)
+                    if not (0 <= i < nn and 0 <= num < 1000):
+                        ok = False
+                        break
+                    entries.append(q)
+                    q += 8 + extra
+                if not ok:
+                    break
+            if ok and q == end:
+                for at in entries:
+                    self.map_name(at, data)
+                if entries:
+                    self.notes.append(f"{where}: {len(entries)} static parameter name(s) remapped")
+                return
 
     #; tagged block remap (in place, same size) ---------------------------
     def remap_block(self, data, p, end, where):
@@ -267,7 +312,8 @@ class Copier:
             parts = path.split(".")
             for k in range(1, len(parts)):
                 outer_path = ".".join(parts[:k])
-                if outer_path not in self.our_paths and outer_path not in self.our_imports and outer_path in self.src_paths and outer_path not in targets and outer_path not in extra:
+                if (outer_path not in self.our_paths and (self.export_outers or outer_path not in self.our_imports)
+                        and outer_path in self.src_paths and outer_path not in targets and outer_path not in extra):
                     extra.append(outer_path)
         targets = sorted(set(targets + extra), key=lambda p: (p.count("."), p))
         skipped = [p for p in targets if p in self.our_paths]

@@ -42,6 +42,7 @@ import wilhelm_inventory as wi                      # noqa: E402
 from upk_dump_props import Pkg                      # noqa: E402
 from upk_fix_archetypes import Table, tps_export_entry_pos  # noqa: E402
 import upk_copy_exports                             # noqa: E402
+import wilhelm_fx                                   # noqa: E402
 
 TPS_DEFAULT = wi.TPS_DEFAULT
 BL2_DEFAULT = wi.BL2_DEFAULT
@@ -114,6 +115,17 @@ ROOTS = (
     "GD_Enforcer_Skills.Misc.Init_RollingThunder",
     "D_Attributes.HealthResourcePool.HealthMinValue",
 )
+# gate 2b: the effects of Wolf's rockets (the Loader's: TPS's AirPower_Projectile shoots BL2's Loader RPG look).
+# tools/wilhelm_fx.py adds every material, texture and mesh these reach that BL2 does not load at startup.
+FX_ROOTS = (
+    "GD_Enforcer_Skills.Particles.Part_Airpower_Projectile",
+    "GD_Enforcer_Skills.Particles.Part_VenomBolt",
+    "GD_Enforcer_Skills.Particles.Part_VenomBolt_Impact",
+    "FX_CREA_EXPLoader.Particles.Part_EXPLoader_Plasma_Impact",
+    "FX_CREA_EXPLoader.Particles.Part_XPLoader_PowerCore_Glint",
+)
+# BL2 packages that cook the Loader's effects (his boss arena) and the one smoke texture it lacks, searched in order
+BL2_FX_SOURCES = ("Boss_Cliffs_CombatLoader", "Grass_P")
 # exports under the roots that are not copied by path: the drone instances of TPS's Master_CreatureEthereal (BL2
 # has no such master and no shaders for it; the drones draw their _Menu instances of BL2's Master_Player until
 # the ethereal look is ported) and the digistruct-out one (gate 2b)
@@ -243,9 +255,10 @@ def copy_targets(src):
 upk_copy_exports.OBJECT_ARRAYS.add("Constraints")
 
 
-def copy(ours, source, out, paths, renames=None):
+def copy(ours, source, out, paths, renames=None, export_outers=False):
     c = upk_copy_exports.Copier(ours, source)
     c.renames = dict(renames or {})
+    c.export_outers = export_outers
     data = c.copy(paths, children=False)
     with open(out, "wb") as fh:
         fh.write(data)
@@ -510,11 +523,22 @@ def main():
     log("1. Gaige's streaming package, tables to EOF")
     tool("upk_relayout", gaige, step(1, "base"))
 
-    log("2. Wilhelm's pawn, body, meshes, animations from GD_Enforcer_Streaming_SF")
+    log("1b. effects BL2 cooks into map packages (BL2's own copies; tools/wilhelm_fx.py)")
+    fx_plan = wilhelm_fx.plan(tps, FX_ROOTS, args.bl2, BL2_FX_SOURCES)
+    cur = step(1, "base")
+    for k, (fx_src, take) in enumerate(fx_plan[:-1]):
+        copy(cur, fx_src, step(1, f"fx{k}_copy"), take, export_outers=True)   # never under Gaige's FX imports
+        tool("upk_relayout", step(1, f"fx{k}_copy"), step(1, f"fx{k}"))
+        cur = step(1, f"fx{k}")
+    fx_tps = fx_plan[-1][1]
+
+    log("2. Wilhelm's pawn, body, meshes, animations from GD_Enforcer_Streaming_SF; Wolf's own effects")
     src = Pkg(tps)
     targets, skipped = copy_targets(src)
-    log(f"  {len(targets)} exports under {len(ROOTS)} roots; not copied (TPS-only class): {skipped}")
-    copy(step(1, "base"), tps, step(2, "streaming"), targets, RENAMES)
+    log(f"  {len(targets)} exports under {len(ROOTS)} roots; not copied (TPS-only class): {skipped}; "
+        f"{len(fx_tps)} effect exports")
+    targets += [p for p in fx_tps if p not in targets]
+    copy(cur, tps, step(2, "streaming"), targets, RENAMES)
 
     log("3. his default head from CD_Enforcer_Head_Default_SF")
     tool("upk_relayout", step(2, "streaming"), step(2, "streaming_eof"))       # the copier appends after the tables
@@ -580,9 +604,23 @@ def main():
     head_tex = [p for p in HEAD_PATHS if ".Textures." in p]
     tool("upk_reinline_from_tps", step(10, "bodytex"), step(11, "headtex"), head, tfc_dir, *[f"{p}={p}" for p in head_tex])
     log(f"  inlined {body_tex + head_tex}")
+    # effect textures: TPS's from TPS, BL2's from the map package they came from and BL2's own .tfc files (a copy
+    # renamed under WilhelmCopy_ must never stream: memory "shadow copies of streamed textures")
+    cur = step(11, "headtex")
+    bl2_tfc = os.path.join(args.bl2, "WillowGame", "CookedPCConsole")
+    for k, (fx_src, take) in enumerate(fx_plan):
+        sp = Pkg(fx_src)
+        tex = [p for p in take if sp.class_of(sp.find(p)).split(".")[-1] == "Texture2D"]
+        if not tex:
+            continue
+        out = step(11, f"fxtex{k}")
+        tool("upk_reinline_from_tps", cur, out, fx_src, tfc_dir if fx_src == tps else bl2_tfc, *[f"{p}={p}" for p in tex])
+        log(f"  inlined from {os.path.basename(fx_src)}: {tex}")
+        cur = out
+    fx_tail = cur
 
     log("9. BL2-compiled permutation tails on the material instances")
-    cur = step(11, "headtex")
+    cur = fx_tail
     ours = Pkg(cur)
     have = {ours.full_path(j + 1) for j in range(len(ours.exports))}
     n = 12
@@ -602,7 +640,14 @@ def main():
 
     log("11. audits -> audit.txt")
     with open(os.path.join(WORK, "audit.txt"), "w", encoding="utf-8") as fh:
+        def tops(take):
+            """the copied objects whose outer was not copied with them (prefixes for the audits)"""
+            s = set(take)
+            return [p for p in take if p.rpartition(".")[0] not in s]
+        fx_checks = tuple(("upk_verify_copy", (final, p, "--prefix=" + ",".join(tops(t)))) for p, t in fx_plan[:-1])
         for name, a in (("upk_verify_copy", (final, tps, "--prefix=" + ",".join(r for r in ROOTS if r not in RENAMES))),
+                        ("upk_verify_copy", (final, tps, "--prefix=" + ",".join(tops(fx_tps)))),
+                        *fx_checks,
                         ("upk_verify_copy", (final, head, "--prefix=CD_Heads_Enforcer_MainGame.Skel_Enf000,Char_Co_Enforcer.Material.Mati_Enforcer_Head")),
                         ("upk_check_tails", (final, tps, step(1, "base"))),
                         ("upk_check_imports", (final,)),
@@ -610,10 +655,13 @@ def main():
                         ("upk_check_names", (final,))):
             fh.write(f"==== {name} {' '.join(os.path.basename(str(x)) for x in a)}\n")
             fh.write(tool(name, *a, check=False))
-        bad = parse_audit(final, tuple(ROOTS) + tuple(RENAMES.values()) + HEAD_PATHS)
+        bad = parse_audit(final, tuple(ROOTS) + tuple(RENAMES.values()) + HEAD_PATHS
+                          + tuple(p for _, t in fx_plan for p in t))
         fh.write(f"==== tagged blocks of the copied exports: {len(bad)} that do not parse\n")
         fh.writelines(b + "\n" for b in bad)
-        ints = int_array_audit(final, tps, tuple(r for r in ROOTS if r not in RENAMES))
+        ints = int_array_audit(final, tps, tuple(r for r in ROOTS if r not in RENAMES) + tuple(fx_tps))
+        for fx_src, take in fx_plan[:-1]:
+            ints += int_array_audit(final, fx_src, tuple(take))
         fh.write(f"==== small-int arrays changed by the copy (ints taken for objects): {len(ints)}\n")
         fh.writelines(b + "\n" for b in ints)
         bad += ints

@@ -461,6 +461,33 @@ Gate 2b (after 2a flies and fights): his ethereal material, jets and contrails, 
 sounds and dialog, the leash and decay (TPS's numbers, Jack's retirement rules), PlayerMaster for damage numbers if
 the native slot does not set it.
 
+### Gate 2b, rockets (2026-10-04)
+
+TPS's `AirPower_Projectile` is a Loader RPG with its own trail: `Part_Airpower_Projectile` (GD_Enforcer_Skills) plus
+the Loader's `Part_XPLoader_PowerCore_Glint` on the rocket and `Part_EXPLoader_Plasma_Impact` from its behaviour graph
+(Venom Bolts: `Part_VenomBolt` / `_Impact`). The Loader is a BL2 enemy, so all of it but the three Enforcer systems
+is BL2 content: `tools/wilhelm_fx.py` walks the closure (tags plus the material tails' texture lists) and takes
+**BL2's own copies** from `Boss_Cliffs_CombatLoader` (Grass_P for `DirtSpecs_Dif`). Only the three Enforcer systems
+come from TPS. Why BL2's copies: TPS's `Mati_Dirtkick2` and `Math_Based_Spark_Glint_Inst` carry static-permutation
+keys BL2's RefShaderCache lacks, even ignoring bOverride (they would draw the default material). Every other
+material's id is a RefShaderCache key. References BL2 loads at startup (Startup, WillowGame: `Mat_Lightning_Vertical`,
+the Tran master, `Math_Based_Spark_Mat` ...) stay imports. BL2 textures are inlined from BL2's own .tfc files.
+
+Two traps on the way:
+- The copier hung BL2's `Mati_Dirtkick2` under Gaige's IMPORT `FX_Shared_Dirt.Materials`, so the WilhelmCopy_
+  rename could not move it (package check: "top-level names not of Wilhelm's own"). Fixed with
+  `Copier.export_outers` (missing outers are copied as exports even where we hold the path as an import).
+- TPS's ParticleSystem sets `MinimumPhysXLevelOverride` (EPSOP_PhysXLevel2): neither the property nor the enum exists
+  in BL2, so the tag is skipped on load (enum_audit IGNORED, like WeaponSlot).
+
+- First test: "Bad name index 5304/4925" at package load. The static MIC's FStaticParameterSet (the end of its export)
+  kept the source map's FNames; the copier now remaps them (`Copier.remap_static_set`).
+
+**Rockets PASSED (2026-10-04)** (user: "the missiles work now").
+
+Not yet: his jets (`FX_CREA_Drone` Part_Drone_Jet / Part_Probe_HoverJet_Loop), the muzzle blast
+(`Part_EXPLoader_Plasma_Blast`), digistruct in / out, the Loader rocket sounds (`Ake_Mon_Loader`), gibs.
+
 ## Open questions
 
 - Which BL2 anim node `OzWillowAnimNode_OptimizeCondition` can become (it sits under `WillowAnimNode_Condition` in
