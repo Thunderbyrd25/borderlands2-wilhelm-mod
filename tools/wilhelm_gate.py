@@ -73,7 +73,74 @@ ROOTS = (
     "CD_Heads_Enforcer_MainGame",                   # CubeForCode, the head component's placeholder
     "cd_skins_enforcer_maingame",
     "Anim_Soldier",                                 # TPS's 3-sequence subset of Axton's FP set (his FP melee)
+) + (
+    # gate 2: Wolf (the action skill's native pet slot spawns him from his balance; docs/wilhelm-port.md "Gate 2")
+    "GD_Cork_PersonalAssistant",                    # pawn, AI, class, body, anims, flags, pools, shield skill
+    "GD_Balance_SkillActors.PersonalAssistant",     # Pawn_Balance_PersonalAssistant
+    "Weap_Co_WilhelmDrone",                         # Wolf's and Saint's meshes, physics, materials, textures
+    "Anim_Co_WilhelmDrone",
+    "GD_ProbeShared",                               # TPS's probe enemies' shared body, death, stagger, stances
+    "GD_Enforcer_Skills.Projectiles.AirPower_Projectile",
+    "GD_Enforcer_Skills.Projectiles.AirPower_Projectile_Corrosive",
+    "GD_Enforcer_Skills.Projectiles.Projectile_OmegaStrike",
+    "GD_Enforcer_Skills.Projectiles.Projectile_OmegaStrike_Child",
+    "GD_Explosions.explosive.Explosion_ExplosiveMaster_Loader_RPG",     # his rockets' damage
+    "GD_PlayerVehicleShared.DamageMultipliers.Init_PlayerVehicleProjectileDamage",
+    # shared definitions his AI reads, not in Gaige's package (in BL2 they are map-cooked); moved under
+    # WilhelmCopy_ by tools/wilhelm_package.py like everything inherited, so they never shadow BL2's
+    "GD_RootMotion.RootMotion_Fly",
+    "GD_AI_Flags.Misc.Flag_AboveNavMesh",
+    "GD_AI_Flags.Misc.Flag_IsFlightModeFlying",
+    "GD_PlayerShared.Flags.Flag_MinionIsFlying",
+    "GD_DahlFlightSuit.Flags.Flag_IAmOutside",
+    "GD_AI_PopulationPoints.BodyTag_Surveyor",
+    "GD_PhysicalMaterial_Armor.PhysMats.PhysMat_Armor",
+    "GD_Balance_HealthAndDamage.Shields.Init_EnemyShield_CapacityMaxValue",
+    "GD_Balance_HealthAndDamage.Shields.Init_EnemyShieldOnIdleRegenDelay",
+    "GD_Balance_HealthAndDamage.Shields.Init_EnemyShieldOnIdleRegenRate",
+    "GD_Balance_HealthAndDamage.HealthAndDamage.Init_EnemyHealth",
+    "GD_Balance_HealthAndDamage.HealthAndDamage.Init_EnemyNonWeaponDamage",
+    "D_Attributes.ResourcePoolAttributeTemplate.TemplateMinValue",
+    "GD_Balance_HealthAndDamage.AIParameters.Attribute_EnemyShieldMaxValueMultiplier",  # his class's 3rd attribute
+    # the attribute variables of his AI and rocket graphs (plain designer attributes with base values, BL2 classes):
+    # left out, his fire metronome had no interval (TickInterval 0, its real value is FireDelay = 1.25 s) and he
+    # flew at enemies without hurting them (2026-10-04). Skills will modify them once his trees are ported.
+    "GD_Enforcer_Skills.Misc.Att_CombatDrone_FireDelay",
+    "GD_Enforcer_Skills.Misc.Att_VenomBolts_UseCorrosive",
+    "GD_Enforcer_Skills.Misc.Att_VenomBolts_CorrosiveChance",
+    "GD_Enforcer_Skills.Misc.Att_FireSupport_DroneBonusDamage",
+    "GD_Enforcer_Skills.Misc.Att_Global_RollingThunder_Stacks",
+    "GD_Enforcer_Skills.Misc.Att_RollingThunder_StackDamage",
+    "GD_Enforcer_Skills.Misc.Init_RollingThunder",
+    "D_Attributes.HealthResourcePool.HealthMinValue",
 )
+# exports under the roots that are not copied by path: the drone instances of TPS's Master_CreatureEthereal (BL2
+# has no such master and no shaders for it; the drones draw their _Menu instances of BL2's Master_Player until
+# the ethereal look is ported) and the digistruct-out one (gate 2b)
+SKIP_PATHS = ("Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone",
+              "Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone_DigistructOut",
+              "Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_SupportDrone")
+# a copied mesh's material list replaced (its own names TPS-only materials)
+MESH_MATERIALS = {
+    "Weap_Co_WilhelmDrone.Mesh.Skel_Wilhelm_CombatDrone": ["Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone_Menu"],
+    "Weap_Co_WilhelmDrone.Mesh.Skel_Wilhelm_SupportDrone": ["Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_SupportDrone_Menu"],
+}
+# TPS-only behaviours inside a copied graph: copied, emptied and re-classed (their class import overwritten by
+# STALE_IMPORTS) so the graph keeps a real, harmless node where TPS had one (the Jack mod's retype pass).
+# OzBehavior_TeleportDoppel: Wolf's leash teleport (the mod leashes him from Python instead).
+# PlayerBehavior_UnlockAchievement_0: TPS's WA_CS_Wilhelm, a value BL2's achievement enum lacks (tools/enum_audit.py):
+# loaded as garbage it could unlock one of BL2's Steam achievements
+# The probe shield hit region's eye reaction: its flag, gore projectile and special move are TPS Loader objects not
+# copied (None), so the three behaviours are emptied rather than run on None.
+_SHIELD_HIT = "GD_ProbeShared.HitRegions.HitRegion_ProbeShared_Shield.BehaviorProviderDefinition_0."
+NEUTRALIZE = ("GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBehaviorProviderDefinition_1.OzBehavior_TeleportDoppel_0",
+              "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBehaviorProviderDefinition_1.PlayerBehavior_UnlockAchievement_0",
+              _SHIELD_HIT + "Behavior_SetFlag_0", _SHIELD_HIT + "Behavior_SpawnProjectile_103",
+              _SHIELD_HIT + "Behavior_SpecialMove_2721") + tuple(
+    # his AI's digistruct effect and four sound posts whose effect / event is not copied (gate 2b brings them)
+    "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBehaviorProviderDefinition_1." + b
+    for b in ("Behavior_CoordinatedEffect_217", "Behavior_PostAkEvent_1196", "Behavior_PostAkEvent_1197",
+              "Behavior_PostAkEvent_1198", "Behavior_PostAkEvent_1199"))
 # copied under another name: TPS's subset of Axton's set must never stand in for Axton's own Anim_Soldier
 RENAMES = {"Anim_Soldier": "Anim_EnforcerSoldier"}
 # exports under the roots that are not copied (their class does not exist in BL2; references become None)
@@ -103,6 +170,12 @@ MICS = {
     "cd_skins_enforcer_maingame.Mati_Default_Body": {_G + "_Dif": _W + "Body_DIFF", _G + "_Msk": _W + "Body_MASK",
                                                      _G + "_Nrm": _W + "Body_NORM"},
     "Char_Co_Enforcer.Material.Mati_Enforcer_Head": {_G + "_Dif": _W + "Head_DIFF", _G + "_Nrm": _W + "Head_NORM"},
+    # the drones' Master_Player instances (TPS's own menu look: diffuse + normal, no mask)
+    "Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone_Menu": {
+        _G + "_Dif": "Weap_Co_WilhelmDrone.Textures.WilhDrone_D", _G + "_Nrm": "Weap_Co_WilhelmDrone.Textures.WilhDrone_N"},
+    "Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_SupportDrone_Menu": {
+        _G + "_Dif": "Weap_Co_WilhelmDrone.Textures.WilhDrone_Support_D",
+        _G + "_Nrm": "Weap_Co_WilhelmDrone.Textures.WilhDrone_Support_N"},
 }
 # the pawn's on-demand marker (not copied, so None after the copy): Gaige's, the package BL2 loads her data from
 MARKER = ("GD_Enforcer_Streaming.Pawn_Enforcer", None, "GD_Tulip_Mechro_Streaming.Marker.MechromancerMarker")
@@ -110,10 +183,15 @@ MARKER = ("GD_Enforcer_Streaming.Pawn_Enforcer", None, "GD_Tulip_Mechro_Streamin
 # emptied rather than left holding None for native code to walk
 EMPTY_ARRAYS = (("GD_Enforcer_Streaming.Pawn_Enforcer", "AttributeStartingValues"),
                 ("GD_Enforcer_Streaming.BodyClass_Enforcer", "DialogGroups"),
-                ("GD_Enforcer_Streaming.BodyClass_Enforcer", "BreathingLoops"))
+                ("GD_Enforcer_Streaming.BodyClass_Enforcer", "BreathingLoops"),
+                # Wolf: the enemy shield pool (BL2 map data), his dialog group and pain lines (dialog: gate 2b)
+                ("GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant", "DefaultItemPoolList"),
+                ("GD_Cork_PersonalAssistant.Character.BodyClass_Cork_PersonalAssistant", "DialogGroups"),
+                ("GD_Cork_PersonalAssistant.Character.BodyClass_Cork_PersonalAssistant", "PainDialogLines"))
 # class imports nothing uses once the nodes are retyped; their entries are overwritten with a copy of a resolvable
 # import (the upk_dedupe_packages way) so the table names no class BL2 lacks
-STALE_IMPORTS = {"WillowGame.OzWillowAnimNode_OptimizeCondition": "Engine.AnimNodeBlend"}
+STALE_IMPORTS = {"WillowGame.OzWillowAnimNode_OptimizeCondition": "Engine.AnimNodeBlend",
+                 "WillowGame.OzBehavior_TeleportDoppel": "WillowGame.Behavior_DebugMessage"}
 
 
 def log(msg):
@@ -150,7 +228,7 @@ def copy_targets(src):
     for j, p in enumerate(paths):
         if not any(p == r or p.startswith(r + ".") for r in ROOTS):
             continue
-        if src.class_of(j + 1).split(".")[-1] in SKIP_CLASSES:
+        if src.class_of(j + 1).split(".")[-1] in SKIP_CLASSES or p in SKIP_PATHS:
             skipped.append(p)
             continue
         out.append(p)
@@ -326,6 +404,73 @@ def parse_audit(path, prefixes):
     return bad
 
 
+def _int4_arrays(pk, idx):
+    """{tag path: [ints]} of every 4-byte-element array in an export's tags, structs and struct arrays included."""
+    out = {}
+    _, _, _, _, size, off = pk.exports[idx - 1]
+    t = pk.t
+
+    def walk(q, end, prefix):
+        while q + 8 <= end:
+            name, q = pk.fname(q)
+            if name == "None":
+                return q
+            typ, q = pk.fname(q)
+            sz, ai = struct.unpack_from("<ii", t, q)
+            q += 8
+            key = f"{prefix}{name}" + (f"[{ai}]" if ai else "")
+            if typ == "StructProperty":
+                sname, q = pk.fname(q)
+                if sname not in wi.ATOMIC:
+                    try:
+                        walk(q, q + sz, key + ".")
+                    except Exception:  # noqa: BLE001
+                        pass
+                q += sz
+            elif typ == "ByteProperty":
+                q += 8 + sz
+            elif typ == "BoolProperty":
+                q += 1
+            elif typ == "ArrayProperty":
+                n = struct.unpack_from("<i", t, q)[0]
+                if n and sz - 4 == 4 * n:
+                    out[key] = list(struct.unpack_from(f"<{n}i", t, q + 4))
+                elif n and wi._tagged_at(pk, q + 4):
+                    e = q + 4
+                    for k in range(n):
+                        try:
+                            e = walk(e, q + sz, f"{key}[{k}].")
+                        except Exception:  # noqa: BLE001
+                            break
+                q += sz
+            else:
+                q += sz
+        return q
+    try:
+        walk(off + (8 if wi.is_component(pk.class_of(idx)) else 4), off + size, "")
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def int_array_audit(path, source, prefixes):
+    """A copied array whose source values are all small non-negative ints (node indices, counts) must come through
+    unchanged: a change means the copier took ints for object references (Wolf's AI tree Children, 2026-10-04).
+    Object references that happen to be small export numbers in the source would show here too; none so far."""
+    ours, src = Pkg(path), Pkg(source)
+    have = {ours.full_path(j + 1): j + 1 for j in range(len(ours.exports))}
+    bad = []
+    for j in range(1, len(src.exports) + 1):
+        p = src.full_path(j)
+        if not p.startswith(prefixes) or p not in have:
+            continue
+        a, b = _int4_arrays(src, j), _int4_arrays(ours, have[p])
+        for key, sv in a.items():
+            if key in b and b[key] != sv and all(0 <= v < 64 for v in sv):
+                bad.append(f"{p}.{key}: {sv[:8]} -> {b[key][:8]}")
+    return bad
+
+
 def donor_texture_map(path, donor, roles):
     """--map pairs for upk_graft_tail: each texture in the donor tail's list that `roles` names."""
     import upk_graft_tail as gt
@@ -384,7 +529,7 @@ def main():
     meshes += [p for p in HEAD_PATHS if p.startswith("CD_Heads_")]
     for mpath in meshes:
         source = head if mpath in HEAD_PATHS else tps
-        mats = skelmesh_material_paths(source, mpath)
+        mats = MESH_MATERIALS.get(mpath) or skelmesh_material_paths(source, mpath)
         tool("upk_fix_skelmesh_copy", cur, source, mpath, "--materials=" + ",".join(mats))
         log(f"  {mpath}: materials {mats}")
 
@@ -394,7 +539,19 @@ def main():
 
     log("6. AimOffset profile names, behavior provider tails, the pawn's on-demand marker")
     tool("upk_fix_aimoffset_names", tps, cur, step(6, "aimoffset"), "GD_Enforcer_Streaming.Character")
-    tool("upk_fix_bpd_tails", step(6, "aimoffset"), tps, step(7, "bpdtails"))
+    # the variable records name things Gaige's name table lacks (Wolf's graphs: ActionSkill, MySupportDrone, Owner,
+    # Self); the tool lists them and stops, so they are added and the step rerun
+    out = tool("upk_fix_bpd_tails", step(6, "aimoffset"), tps, step(7, "bpdtails"), check=False)
+    if "names our file lacks:" in out:
+        import ast
+        missing = ast.literal_eval(out.split("names our file lacks:", 1)[1].splitlines()[0].strip())
+        tool("upk_relayout", step(6, "aimoffset"), step(6, "aimoffset_eof"))
+        tool("upk_add_names", step(6, "aimoffset_eof"), step(6, "aimoffset_names"), *missing)
+        tool("upk_relayout", step(6, "aimoffset_names"), step(6, "aimoffset_names_eof"))
+        log(f"  names added for the behavior provider tails: {missing}")
+        tool("upk_fix_bpd_tails", step(6, "aimoffset_names_eof"), tps, step(7, "bpdtails"))
+    elif not os.path.exists(step(7, "bpdtails")):
+        raise SystemExit("upk_fix_bpd_tails failed:\n" + out[-3000:])
     tool("upk_set_tag", step(7, "bpdtails"), step(8, "marker"), MARKER[0], "LinkedOnDemandPackage", MARKER[2])
 
     log("7. TPS anim-tree condition nodes -> AnimNodeBlend; emptied arrays; stale class imports")
@@ -405,13 +562,19 @@ def main():
         tool("upk_truncate_array", cur, out, export, tag, 0)
         log(f"  {export}.{tag} emptied")
         cur = out
+    if NEUTRALIZE:
+        out = step(9, "neutralized")
+        tool("upk_neutralize", cur, out, "--retype=WillowGame.Behavior_DebugMessage", "--exact", *NEUTRALIZE)
+        log(f"  retyped to Behavior_DebugMessage, emptied: {list(NEUTRALIZE)}")
+        cur = out
     overwrite_stale_imports(cur, step(9, "animnodes"))
 
     log("8. textures inline, byte-exact from TPS")
     tfc_dir = os.path.join(args.tps, "WillowGame", "CookedPCConsole")
     ours = Pkg(step(9, "animnodes"))
     body_tex = [ours.full_path(j + 1) for j in range(len(ours.exports))
-                if ours.class_of(j + 1).split(".")[-1] == "Texture2D" and ours.full_path(j + 1).startswith("Char_Co_Enforcer")
+                if ours.class_of(j + 1).split(".")[-1] == "Texture2D"
+                and ours.full_path(j + 1).startswith(("Char_Co_Enforcer", "Weap_Co_WilhelmDrone"))
                 and ours.full_path(j + 1) not in HEAD_PATHS]
     tool("upk_reinline_from_tps", step(9, "animnodes"), step(10, "bodytex"), tps, tfc_dir, *[f"{p}={p}" for p in body_tex])
     head_tex = [p for p in HEAD_PATHS if ".Textures." in p]
@@ -450,6 +613,10 @@ def main():
         bad = parse_audit(final, tuple(ROOTS) + tuple(RENAMES.values()) + HEAD_PATHS)
         fh.write(f"==== tagged blocks of the copied exports: {len(bad)} that do not parse\n")
         fh.writelines(b + "\n" for b in bad)
+        ints = int_array_audit(final, tps, tuple(r for r in ROOTS if r not in RENAMES))
+        fh.write(f"==== small-int arrays changed by the copy (ints taken for objects): {len(ints)}\n")
+        fh.writelines(b + "\n" for b in ints)
+        bad += ints
     if bad:
         raise SystemExit(f"{len(bad)} copied exports do not parse (audit.txt); not installing")
     size = os.path.getsize(final)

@@ -37,6 +37,10 @@ OBJECT_ARRAYS = {"Skills", "Knowledge", "Prioritization", "ValueResolverChain", 
                  "Behaviors", "EvaluatorDefinitions", "References", "Children", "LODLevels", "Emitters", "Modules",
                  "SpawnModules", "UpdateModules", "TrackedActiveSkills", "SkillEffectPresentations", "Flags", "Conditions"}
 OBJECT_KINDS = {"ObjectProperty", "ClassProperty", "ComponentProperty", "InterfaceProperty"}
+# (array name, struct path it sits in) where an OBJECT_ARRAYS name holds ints: an AI tree node's Children are node
+# indices (WillowAIDefinition.NodeList[n].Children = [1, 2, 14]). Remapped as objects they became export numbers
+# (6573 ...) and BL2's AI tick asserted on the first Wolf (Array.h 605, Wilhelm mod 2026-10-04).
+INT_ARRAYS_IN = {("Children", ".NodeList[")}
 # 8-byte-element arrays that hold names: an array of 2n object refs is 8n bytes too, so the list is
 # explicit. upk_fix_name_arrays.py keeps the tags found in the port; without them a copied
 # BehaviorProviderDefinition.ImplementedCustomEvents came through raw (2026-09-26).
@@ -221,6 +225,8 @@ class Copier:
                     r = body
                     for k in range(count):
                         r = self.remap_block(data, r, body + blen, f"{where}.{pname}[{k}]")
+                elif count and blen == 4 * count and any(pname == n and ctx in where for n, ctx in INT_ARRAYS_IN):
+                    pass                                    # ints by context (INT_ARRAYS_IN): left as they are
                 elif count and blen == 4 * count and (pname in OBJECT_ARRAYS or ARRAY_KINDS.get(pname) in ("object", "object4")):
                     vals = [struct.unpack_from("<i", data, body + 4 * k)[0] for k in range(count)]
                     if all(-len(s.imports) <= v <= len(s.exports) for v in vals):

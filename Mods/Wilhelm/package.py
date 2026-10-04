@@ -98,6 +98,11 @@ def ensure_loaded(why: str, may_load: bool = True) -> bool:
             pass
     if rooted:
         _log(f"{rooted} of his objects rooted")
+    if not _state.get("referencer_built"):
+        # every object of his, not only these: nothing else roots the package (rooting.py)
+        from . import rooting
+        _state["referencer_built"] = True
+        rooting.refresh(why)
     register_names(why)
     return True
 

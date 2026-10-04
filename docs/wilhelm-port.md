@@ -373,6 +373,94 @@ reports the heights.
 126 unlocked through the setting, Quick Change and inventory framed for his height (log: cameras 82/30/50/50 and
 50 x 8), the engine applied his head and skin, no errors in the log. Next: gate 2 (Wolf).
 
+## Gate 2: Wolf in the native pet slot (started 2026-10-03)
+
+**Recon.** Gaige's action skill spawns her pet with one reference: `ActionSkill_DeathTrap.BehaviorProviderDefinition_15.
+Behavior_SpawnFromPopulationSystem_8.PopulationFactoryBalancedAIPawn_0.PawnBalanceDefinition` =
+`GD_Tulip_Balance_SkillActors.DeathTrap.Pawn_Balance_DeathTrap`, the pawn saved in the skill's `DeathTrap` slot. The
+Jack mod repointed the same reference in its copy of the graph. Her skill package loads on demand when his class's
+`SkillTreePath` (copied from hers: `GD_Tulip_Mechro_Streaming.SkillTree.SkillTree_Mechromancer`) is resolved.
+
+Wolf in TPS (`GD_Enforcer_Streaming_SF`): `GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant` ->
+`GD_Cork_PersonalAssistant.Character.Pawn_Cork_PersonalAssistant` (WillowAIPawn; mesh
+`Weap_Co_WilhelmDrone.Mesh.Skel_Wilhelm_CombatDrone`, anim tree `GD_Cork_PersonalAssistant.Anims.AnimTree_PersonalAssistant`,
+set `Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone`) -> `CharClass_Cork_PersonalAssistant` (`PHYS_Flying`, air speed 800,
+health x5, non-weapon damage x2, an enemy shield skill, AI `WillowAIDef_PersonalAssistant`); body
+`BodyClass_Cork_PersonalAssistant` on TPS's probe enemies' shared body (`GD_ProbeShared`). 258 objects in his own
+groups; one TPS-only class among them (`OzBehavior_TeleportDoppel`, his leash). His AI's skill checks (Afterburner,
+Kill Switch, Rolling Thunder...) reach Wilhelm's whole kit; a closure from there is the whole package.
+
+**Gate 2a build** (`tools/wilhelm_gate.py`, then `tools/wilhelm_package.py`): his groups, the drone meshes / anims /
+textures, `GD_ProbeShared`, his rockets (`AirPower_Projectile`, `_Corrosive`, `Projectile_OmegaStrike` + child) and
+the Loader RPG explosion they deal damage with, plus the small shared definitions his AI reads (AI flags, root
+motion, shield / health inits; BL2 cooks those into maps, so they are copied and then moved under `WilhelmCopy_`).
+Left out (None): his skill checks, dialog, sounds, every particle effect, the rockets' mesh. So the rockets fly
+unseen for now. The drones' own materials are instances of TPS's `Master_CreatureEthereal` (no BL2 master, no BL2
+shaders), so the meshes draw their `_Menu` instances of BL2's `Master_Player` (grafted tail, his textures). The
+teleport node is copied, emptied and re-classed to `Behavior_DebugMessage`.
+
+**Runtime** (`Mods/Wilhelm/wolf.py`): while the local player is Wilhelm, Gaige's factory spawns Wolf's balance
+(restored for anyone else: one shared object, so co-op with a Gaige is this gate's known limit). Every Wolf is
+logged when he appears and 5 s later (AI class, physics, health / shield, distance and height to Wilhelm, speed,
+controller, target, PlayerMaster). `wilhelm wolf` reports on demand.
+
+Build fixes on the way (each one a None that native code would walk): his AI's priority node had a skill evaluator
+child (Rolling Thunder's: the 4-object skill is copied, never active); his class's third starting attribute (the
+enemy shield multiplier, copied); the balance's item pool list, his dialog group and pain lines (emptied); the probe
+shield hit region's three Loader behaviours, his digistruct effect and four sound posts (emptied and re-classed, with
+the teleport node and TPS's `WA_CS_Wilhelm` achievement node, which BL2's enum lacks: loaded as garbage it could
+unlock a BL2 Steam achievement). `BTIMER_2` was an enum_audit false positive (FName number), fixed.
+
+### Test (gate 2a)
+
+1. `BL2 - wilhelm.bat`, load your Wilhelm. Console: `wilhelm level 5`, then spend the skill point on the action
+   skill (Gaige's tree for now).
+2. Use the action skill: Wolf (the drone) should appear where Deathtrap would, fly, follow and attack. No jets,
+   rocket trails, sounds or dialog yet, and the rockets are invisible. Damage on enemies is the sign he fights.
+3. `wilhelm wolf` while he is out; the log also records him on arrival and 5 s later.
+4. Let the skill run out; Wolf should go away. Then play on for a minute (map change too, if you can).
+
+### Runs (2026-10-03/04)
+
+1. **Cast crashed**: BL2's assertion `Array.h` 605 on Southern Shelf, from a native tick chain (EBP walk: +0x2adecd
+   -> +0xd92eb7 -> +0x9d4985 -> +0x9c6a6a -> +0x9b43aa -> +0x9b520f -> +0x9b4fb4), not gate 1's switch path.
+2. **No Wolf, no crash**: "Pawn_Balance_PersonalAssistant not resident". GD_Wilhelm_SF was never rooted (package.py
+   roots only Wilhelm's ten objects), so the map-load garbage collection freed Wolf's whole chain and the factory
+   kept Deathtrap. `wilhelm wolf off` showed Gaige's skill casts fine on Wilhelm's body (her summon animation and
+   beam are not a problem). Fix: `Mods/Wilhelm/rooting.py`, the Jack mod's ObjectReferencer route: every object of
+   his namespaces (1133, read from the file's export table) held by an RF_RootSet referencer in Transient, built
+   at package load, probed every 5 s (reload + re-root if Wolf's balance ever goes).
+3. **Wolf spawned, then the same assertion**: the call trace (`wilhelm trace`) shows the spawn complete (balance,
+   possession, behaviour providers, his afterburner switches), then his AI ticking. Cause: his AI tree's
+   `NodeList[n].Children` are INT node indices (`[1, 2, 14]`, `[3, 4, 8, 9]`, `[5, 6, 7]`, `[10, 11, 12, 13]`), and
+   the copier's hard-coded object-array list has `Children`, so it rewrote them as export numbers (6573 ...) and BL2's
+   AI indexed a 15-node tree at 6573. (The "None child" fixed earlier was this misreading; the Rolling Thunder copy
+   it prompted is gone.) Fix: the fork's copier leaves `Children` inside `.NodeList[` as ints (`INT_ARRAYS_IN`);
+   the gate build now fails on any array whose source values are all small ints but changed in the copy
+   (`int_array_audit`: 0 after the fix; the four lists match TPS).
+
+4. **Wolf works: flies, follows, circles enemies, no damage.** His fire chain (AI graph): attack event -> 1 s ->
+   `Behavior_Metronome_49` (5 ticks, `TickInterval` from a variable) -> `Conditional_304` (not desummoning) ->
+   normal or corrosive bolt (`Att_VenomBolts_*` roll) -> `Behavior_AIThrowProjectileAtTarget_48` from `FX_Eye` ->
+   `AirPower_Projectile`, whose graph deals 57 damage in 256 u. The interval variable is the designer attribute
+   `GD_Enforcer_Skills.Misc.Att_CombatDrone_FireDelay` (base 1.25 s), and it and the venom / Fire Support / Rolling
+   Thunder attributes had been left out (None in the graphs' variable records). Now copied (plain BL2 classes); the
+   tail fix reports no None variables.
+
+5. **Still 0 damage** (hit log on `Pawn:TakeDamage`: 40 hits, all 0.0; his own health 0 / 0). Cause: the main build's
+   WilhelmCopy_ rename moved 283 IMPORTS too. Seekfree files hang their references to BL2 objects (D_Attributes,
+   GD_Balance_HealthAndDamage inits, impacts, dialog events, the Second Wind anim) under export package stubs, so
+   renaming a stub renamed the imports to paths nothing has (None in game). His rocket damage init
+   `Init_ProjectileDamage` was one; so were his health pool attributes, and several of Wilhelm's own since the class
+   step. Fix: `upk_detach_imports.py` re-parents those imports onto import packages before any rename (both builders);
+   their checks fail on any import under a renamed path.
+6. **Gate 2a PASSED (2026-10-04)** (user: "he takes damage, deals damage, rockets just invisible"). 22.1 per rocket at
+   level 5 (a Marauder Grunt, 77 HP, in four hits), Wolf 512 HP and taking damage. Next: gate 2b (visuals first).
+
+Gate 2b (after 2a flies and fights): his ethereal material, jets and contrails, rocket visuals, digistruct in / out,
+sounds and dialog, the leash and decay (TPS's numbers, Jack's retirement rules), PlayerMaster for damage numbers if
+the native slot does not set it.
+
 ## Open questions
 
 - Which BL2 anim node `OzWillowAnimNode_OptimizeCondition` can become (it sits under `WillowAnimNode_Condition` in

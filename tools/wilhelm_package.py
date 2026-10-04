@@ -59,7 +59,10 @@ BASE_TEXTURES = ("WilhelmBody_DIFF", "WilhelmBody_NORM", "WilhelmBody_MASK", "Wi
 # his own namespaces (from TPS), and the shared ones his materials need at their real paths
 OWN_NAMESPACES = {"GD_Enforcer_Streaming", "Char_Co_Enforcer", "Anim_Co_Enforcer", "Anim_Co_1st_Person",
                   "Anim_Co_VengeanceCannon", "Anim_EnforcerSoldier", "CD_Heads_Enforcer_MainGame",
-                  "cd_skins_enforcer_maingame"}
+                  "cd_skins_enforcer_maingame",
+                  # gate 2, Wolf: TPS-only names BL2 has nothing under (checked with upk_grep_names, 2026-10-03)
+                  "GD_Cork_PersonalAssistant", "GD_Balance_SkillActors", "Weap_Co_WilhelmDrone", "Anim_Co_WilhelmDrone",
+                  "GD_ProbeShared", "GD_Enforcer_Skills"}
 KEEP = {"Common_Materials", "GD_PhysicalMaterial_Flesh"}
 RENAMED = {"CD_Mechro_Head_Default": "CD_Wilhelm_Head_Default", "CD_Mechro_Skin_Default": "CD_Wilhelm_Skin_Default",
            "GD_DefaultCustoms_Tulip": "GD_DefaultCustoms_Wilhelm",
@@ -161,6 +164,10 @@ def build() -> str:
     c.tool("upk_add_names", *sorted(set(renames.values()) | {"Wilhelm", USAGE}))
     c.tool("upk_add_import", f"WillowGame.{USAGE}|Core|Class")
     c.tool("upk_relayout")
+    # imports of BL2 objects hang under these EXPORT package stubs; renamed with them they pointed at WilhelmCopy_*
+    # paths nothing has (283 None references: Wolf's damage 0, his health 0 / 0; 2026-10-04): detach them first
+    c.tool("upk_detach_imports", ",".join(sorted(renames)))
+    c.tool("upk_relayout")
     specs = [f"{old}|Package|-|{new}" for old, new in renames.items()]
     specs.append("GD_DefaultCustoms_Tulip.Mechro|Package|-|Wilhelm")
     c.tool("upk_rename_export", *specs)
@@ -211,6 +218,10 @@ def check(out: str) -> None:
     gaige = sorted(t for t in tops if any(k in t for k in ("Tulip", "Mechro")) and not t.startswith(COPY_PREFIX))
     if gaige:
         raise SystemExit(f"Gaige's namespaces still at her paths: {gaige}")
+    renamed_imports = [pkg.full_path(-(i + 1)) for i in range(len(pkg.imports)) if COPY_PREFIX in pkg.full_path(-(i + 1))]
+    if renamed_imports:
+        raise SystemExit(f"{len(renamed_imports)} imports point under a renamed package (nothing has those paths): "
+                         f"{renamed_imports[:5]}")
     for _, _, _, ours, leaf, display, tags in DEFAULTS:
         for want in (ours, f"{DEFS}.{leaf}"):
             if want not in paths:

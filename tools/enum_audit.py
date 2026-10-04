@@ -40,6 +40,15 @@ def bl2_names() -> set:
     return _names
 
 
+def _known(value: str, known: set) -> bool:
+    """An FName with a number reads as Base_N but is stored as (Base, N+1): BTIMER_2 is the name BTIMER, number 3
+    (the enum's generated members); the base being one of BL2's names is enough."""
+    if value in known:
+        return True
+    base, sep, num = value.rpartition("_")
+    return bool(sep) and num.isdigit() and not num.startswith("0") and base in known
+
+
 def _texture_group(leaf: str) -> str:
     low = leaf.lower()
     if any(k in low for k in ("norm", "_nrm", "normal")):
@@ -113,7 +122,7 @@ def tps_only(path: str) -> list:
         except Exception:  # noqa: BLE001
             continue
         out += [(obj, prop, enum, value, top) for prop, enum, value, top in found
-                if value not in known and (prop, enum) not in IGNORED]
+                if not _known(value, known) and (prop, enum) not in IGNORED]
     return out
 
 

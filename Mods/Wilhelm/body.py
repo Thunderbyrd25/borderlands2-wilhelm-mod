@@ -16,6 +16,9 @@ ApplyCharacterClassDefaults reads); the guard below blocks any flip that would s
     wilhelm give <leaf> [level]    drop the unlock item of Skin_X / Head_X; pool:<leaf> rolls a BL2 reward pool
     wilhelm unlockall | lockall    every head and skin of his unlocked / back to the starting set (profile-wide)
     wilhelm menucam                the Quick Change / inventory camera heights now (menucam.py)
+    wilhelm wolf [on|off]          every Wolf out and the spawn factory; off = Deathtrap again (for comparison)
+    wilhelm level <n>              testing: the game's level-up until level n (5 = the action skill's skill point)
+    wilhelm trace [secs]           every script call to Plugins/unrealsdk.calls.tsv for secs (20), for crashes
 """
 import time
 import traceback
@@ -26,7 +29,7 @@ from unrealsdk.commands import add_command
 from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from . import character, customs, menucam, package
+from . import character, customs, menucam, package, rooting, wolf
 
 SWITCHES = {"fist": "PowerFistActive", "legs": "ShockAbsorbersActive", "cannon": "VengeanceCannonTrained"}
 _state = {"switches": {}, "blocked": {}, "next_check": 0.0}
@@ -91,10 +94,14 @@ def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     now = time.monotonic()
     if now < _state["next_check"]:
         return
+    _trace_tick()
     _state["next_check"] = now + 1.0
     try:
+        if package.loaded():
+            rooting.probe()
         customs.unlocks_tick(obj)
         menucam.tick(obj)
+        wolf.tick(obj)
         pawn = obj.Pawn
         if is_his_pawn(pawn):
             customs.check_pawn(pawn)
@@ -147,6 +154,41 @@ def _switch(word: str, value) -> None:
     _log(f"{name} -> {new}")
 
 
+def _level_up(pc, target: int) -> str:
+    """Testing: the game's own level-up (WillowPlayerController.ExpLevelUp, the Jack mod's progression test) until
+    level `target`; level 5 gives the first skill point, the action skill's. ExpEarn did nothing from Python
+    (2026-10-03: "3 -> 3")."""
+    pri = pc.PlayerReplicationInfo if pc is not None else None
+    if pri is None:
+        return "no player"
+    start = int(pri.ExpLevel)
+    for _ in range(max(0, target - start)):
+        pc.ExpLevelUp(bCheated=False)
+    return f"{start} -> {int(pri.ExpLevel)}"
+
+
+def _trace(seconds: float) -> str:
+    """Every script call to Binaries/Win32/Plugins/unrealsdk.calls.tsv for `seconds` (the Jack mod's doppeltrace: dense
+    enough that its tail is within a few dozen calls of a hard crash, where unrealsdk.log loses its last KBs)."""
+    try:
+        unrealsdk.hooks.log_all_calls(True)
+    except Exception as e:  # noqa: BLE001
+        return f"log_all_calls unavailable: {e}"
+    _state["trace_until"] = time.monotonic() + seconds
+    return f"all calls -> unrealsdk.calls.tsv for {seconds:.0f} s"
+
+
+def _trace_tick() -> None:
+    until = _state.get("trace_until")
+    if until and time.monotonic() > until:
+        _state["trace_until"] = None
+        try:
+            unrealsdk.hooks.log_all_calls(False)
+        except Exception:  # noqa: BLE001
+            pass
+        _log("trace: window closed")
+
+
 def _command(line: str, cmd_len: int) -> None:
     words = line[cmd_len:].split()
     what = words[0].lower() if words else "status"
@@ -165,6 +207,15 @@ def _command(line: str, cmd_len: int) -> None:
             _log(customs.give(get_pc(), words[1], int(words[2]) if len(words) > 2 else 1))
         elif what == "menucam":
             _log("menu cameras: " + menucam.status())
+        elif what == "wolf" and len(words) > 1 and words[1] in ("on", "off"):
+            wolf.set_enabled(words[1] == "on")
+            _log(f"wolf: {words[1]} ({'his action skill spawns Wolf' if words[1] == 'on' else 'Deathtrap, for comparison'})")
+        elif what == "wolf":
+            _log("wolf: " + wolf.status(get_pc()) + "; rooting: " + rooting.status())
+        elif what == "trace":
+            _log("trace: " + _trace(float(words[1]) if len(words) > 1 else 20.0))
+        elif what == "level" and len(words) > 1:
+            _log("level: " + _level_up(get_pc(), int(words[1])))
         elif what == "unlockall":
             _log("unlockall: " + customs.unlock_all(get_pc()))
         elif what == "lockall":

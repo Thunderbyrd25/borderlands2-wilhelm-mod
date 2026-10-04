@@ -236,6 +236,9 @@ class Build:
         if moves:
             self.names(*moves.values())
             self.step("upk_relayout.py")
+            # imports of BL2 objects under these export stubs keep their real paths (upk_detach_imports.py)
+            self.step("upk_detach_imports.py", ",".join(sorted(moves)))
+            self.step("upk_relayout.py")
             self.step("upk_rename_export.py", *[f"{t}|Package|-|{new}" for t, new in moves.items()])
         return moves
 
@@ -864,6 +867,9 @@ def check(files=None):
         if stem not in tops:
             problems.append(f"no package export under the file's own name {stem}")
         problems += [f"TPS-only enum value {x}" for x in enum_audit.audit(fp)]
+        renamed = [pkg.full_path(-(i + 1)) for i in range(len(pkg.imports)) if COPY_PREFIX in pkg.full_path(-(i + 1))]
+        if renamed:
+            problems.append(f"{len(renamed)} imports under a renamed package, e.g. {renamed[0]}")
         if problems:
             bad += 1
             print(f"{f}: " + "; ".join(problems[:4]))
