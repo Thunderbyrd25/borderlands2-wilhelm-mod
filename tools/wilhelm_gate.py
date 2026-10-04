@@ -124,9 +124,24 @@ FX_ROOTS = (
     "GD_Enforcer_Skills.Particles.Part_VenomBolt_Impact",
     "FX_CREA_EXPLoader.Particles.Part_EXPLoader_Plasma_Impact",
     "FX_CREA_EXPLoader.Particles.Part_XPLoader_PowerCore_Glint",
+    # Wolf's body (pawn particle components): jets, hover glow, contrail, scanner, the muzzle blast of his rockets
+    "FX_CREA_Drone.Particles.Part_Drone_Jet",
+    "FX_CREA_Drone.Particles.Part_Probe_HoverJet_Loop",
+    "FX_CREA_Drone.Particles.Part_Drone_Contrail",
+    "FX_CREA_Drone.Particles.Part_Drone_Scanning_Beam",
+    "FX_CREA_EXPLoader.Particles.Part_EXPLoader_Plasma_Blast",
+    # digistruct in (his AI's Behavior_CoordinatedEffect_217) and out (the desummon anims' notifies)
+    "GD_CoordinatedEffects.Digistruct_JackProbe",
+    "GD_CoordinatedEffects.Digistruct_Out_Probe",
+    # his death: explosion and gibs
+    "FX_CREA_Drone.Particles.Part_Surveyor_Explosion",
+    "FX_CREA_EXPLoader.Particles.Part_Loader_Gib_Fire",
+    "FX_CREA_EXPLoader.Particles.Part_XPLoaderInjuredState_SmokeEject",
+    # not FX_VEH_Shared...Part_VehicleGibs: its chunk StaticMeshes name their materials in native element data the
+    # copier does not remap (VehicleParticle_01 -> a raw index of Mat_BanditTechnical, 2026-10-04)
 )
 # BL2 packages that cook the Loader's effects (his boss arena) and the one smoke texture it lacks, searched in order
-BL2_FX_SOURCES = ("Boss_Cliffs_CombatLoader", "Grass_P")
+BL2_FX_SOURCES = ("Boss_Cliffs_CombatLoader", "TundraTrain_Dynamic", "Grass_P")   # TundraTrain: the Surveyor drones
 # exports under the roots that are not copied by path: the drone instances of TPS's Master_CreatureEthereal (BL2
 # has no such master and no shaders for it; the drones draw their _Menu instances of BL2's Master_Player until
 # the ethereal look is ported) and the digistruct-out one (gate 2b)
@@ -150,9 +165,9 @@ NEUTRALIZE = ("GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBeha
               "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBehaviorProviderDefinition_1.PlayerBehavior_UnlockAchievement_0",
               _SHIELD_HIT + "Behavior_SetFlag_0", _SHIELD_HIT + "Behavior_SpawnProjectile_103",
               _SHIELD_HIT + "Behavior_SpecialMove_2721") + tuple(
-    # his AI's digistruct effect and four sound posts whose effect / event is not copied (gate 2b brings them)
+    # his AI's four sound posts whose event is not copied (his digistruct effect plays since gate 2b's effects)
     "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBehaviorProviderDefinition_1." + b
-    for b in ("Behavior_CoordinatedEffect_217", "Behavior_PostAkEvent_1196", "Behavior_PostAkEvent_1197",
+    for b in ("Behavior_PostAkEvent_1196", "Behavior_PostAkEvent_1197",
               "Behavior_PostAkEvent_1198", "Behavior_PostAkEvent_1199"))
 # copied under another name: TPS's subset of Axton's set must never stand in for Axton's own Anim_Soldier
 RENAMES = {"Anim_Soldier": "Anim_EnforcerSoldier"}
@@ -431,6 +446,14 @@ def skill_icons(src_path, out_path, tps):
     log(f"  {done} skills -> {len(movie)} icon movies in {ws.UI_PACKAGE}")
 
 
+def export_import_twins(path):
+    """Object paths (packages aside) held both as an export and as an import: references to the import stay None."""
+    pk = Pkg(path)
+    exports = {pk.full_path(j + 1): j + 1 for j in range(len(pk.exports))}
+    return sorted(p for i in range(len(pk.imports)) for p in [pk.full_path(-(i + 1))]
+                  if p in exports and not pk.class_of(exports[p]).endswith("Package"))
+
+
 def parse_audit(path, prefixes):
     """Every copied export's tagged block must parse to its None terminator inside the export."""
     pk = Pkg(path)
@@ -558,7 +581,7 @@ def main():
     tool("upk_relayout", gaige, step(1, "base"))
 
     log("1b. effects BL2 cooks into map packages (BL2's own copies; tools/wilhelm_fx.py)")
-    fx_plan = wilhelm_fx.plan(tps, FX_ROOTS, args.bl2, BL2_FX_SOURCES)
+    fx_plan = wilhelm_fx.plan(tps, FX_ROOTS, args.bl2, BL2_FX_SOURCES, frozenset(SKIP_PATHS))
     cur = step(1, "base")
     for k, (fx_src, take) in enumerate(fx_plan[:-1]):
         copy(cur, fx_src, step(1, f"fx{k}_copy"), take, export_outers=True)   # never under Gaige's FX imports
@@ -722,6 +745,10 @@ def main():
                           + tuple(p for _, t in fx_plan for p in t))
         fh.write(f"==== tagged blocks of the copied exports: {len(bad)} that do not parse\n")
         fh.writelines(b + "\n" for b in bad)
+        twins = export_import_twins(final)
+        fh.write(f"==== paths both an export and an import (references to the import resolve to None): {len(twins)}\n")
+        fh.writelines(t + "\n" for t in twins)
+        bad += twins
         ints = int_array_audit(final, tps, tuple(r for r in ROOTS if r not in RENAMES) + tuple(fx_tps))
         for fx_src, take in fx_plan[:-1]:
             ints += int_array_audit(final, fx_src, tuple(take))

@@ -26,7 +26,8 @@ sys.path.insert(0, os.path.join(HERE, "upktools"))
 import wilhelm_inventory as wi                      # noqa: E402
 from upk_dump_props import Pkg                      # noqa: E402
 
-FX_CLASSES = {"ParticleSystem", "Material", "MaterialInstanceConstant", "Texture2D", "StaticMesh"}
+FX_CLASSES = {"ParticleSystem", "Material", "MaterialInstanceConstant", "MaterialInstanceTimeVarying", "Texture2D",
+              "StaticMesh", "SkeletalMesh", "CoordinatedEffectDefinition"}
 
 
 def _refs(v, out):
@@ -60,8 +61,9 @@ def material_tail_textures(pk, j):
     return [pk.full_path(struct.unpack_from("<i", pk.t, q + 4 * k)[0]) for k in range(n)]
 
 
-def closure(src, roots, have):
-    """(export paths to copy, sorted; {import path: [users]} BL2 does not load at startup)."""
+def closure(src, roots, have, defer=frozenset(), skip=frozenset()):
+    """(export paths to copy, sorted; {path: [users]} to find elsewhere: imports BL2 does not load at startup, and
+    references in `defer` (objects another source should supply)). References in `skip` are left alone (None)."""
     paths = {src.obj_path(j): j for j in range(1, len(src.exports) + 1)}
     imports = {src.full_path(-(i + 1)) for i in range(len(src.imports))}
     take, todo, missing = set(), list(roots), {}
@@ -78,7 +80,11 @@ def closure(src, roots, have):
                 pass
             out.update(material_tail_textures(src, paths[p]))
             for v in out:
-                if v in paths and v not in take and v not in have:
+                if v in skip or any(v.startswith(k + ".") for k in skip):
+                    continue
+                if v in defer and v not in have:
+                    missing.setdefault(v, []).append(p)
+                elif v in paths and v not in take and v not in have:
                     if src.class_of(paths[v]).split(".")[-1] in FX_CLASSES:
                         todo.append(v)
                 elif v in imports and v not in have and v.count(".") >= 2:
@@ -113,39 +119,75 @@ def bl2_startup_paths(bl2_root):
     return have
 
 
-def plan(tps, roots, bl2_root, sources):
+def plan(tps, roots, bl2_root, sources, skip=frozenset()):
     """[(source package path, export paths)] in copy order: BL2 map packages first (BL2's own copies of whatever
-    they cook), TPS last (what only TPS has). Raises when a needed object is in neither."""
+    they cook), TPS last (what only TPS has). Resolved level by level, so a dependency of a TPS-only system is still
+    taken from BL2 when BL2 has it. Raises when a needed object is in neither."""
     have = bl2_startup_paths(bl2_root)
-    t = Pkg(tps)
-    t_take, t_missing = closure(t, roots, have)
-    tops = {p for p in t_take if t.class_of(t.find(p)).split(".")[-1] in FX_CLASSES}
-    want = tops | set(t_missing)
-    out, taken = [], set()
+    srcs = []
     for name in sources:
         path = cooked(bl2_root, name)
         pk = Pkg(path)
-        paths = {pk.obj_path(j) for j in range(1, len(pk.exports) + 1)}
-        present = sorted(w for w in want if w in paths)
-        if not present:
-            continue
-        take, missing = closure(pk, present, have | taken)
-        out.append((path, take))
-        taken |= set(take)
-        want = (want - set(take)) | (set(missing) - taken)
-    tps_roots = sorted(w for w in want if w in tops)
-    left = sorted(w for w in want if w not in tops)
-    if left:
-        raise SystemExit(f"FX objects in neither BL2 source nor TPS: {left}")
-    take, _ = closure(t, tps_roots, have | taken)
-    out.append((tps, take))
+        pk.path = path
+        srcs.append((pk, {pk.obj_path(j) for j in range(1, len(pk.exports) + 1)}))
+    bl2_all = set().union(*(p for _, p in srcs)) if srcs else set()
+    t = Pkg(tps)
+    t_paths = {t.obj_path(j) for j in range(1, len(t.exports) + 1)}
+    taken = {pk.path: set() for pk, _ in srcs}
+    t_take, done = set(), set()
+    pending = set(roots)
+    while pending:
+        pending -= done
+        for pk, paths in srcs:
+            present = sorted(w for w in pending if w in paths)
+            if not present:
+                continue
+            take, missing = closure(pk, present, have | done)
+            taken[pk.path] |= set(take)
+            done |= set(take) | set(present)
+            pending = (pending - set(take) - set(present)) | (set(missing) - done)
+        if not pending:
+            break
+        left = sorted(w for w in pending if w not in t_paths)
+        if left:
+            raise SystemExit(f"FX objects in neither BL2 source nor TPS: {left}")
+        take, missing = closure(t, sorted(pending), have | done, defer=bl2_all - done, skip=skip)
+        t_take |= set(take)
+        done |= set(take) | pending
+        pending = set(missing) - done
+    # copy order: a source that supplies an object goes before every source that references it. The copier turns a
+    # reference to a path we do not hold YET into an import, which a later export of that path never replaces (the
+    # Surveyor's scanner, copied from TundraTrain_Dynamic, kept an import of Mat_Hologram_Flare2 that Grass_P's copy
+    # then added as an export: a black square on Wolf's nose, 2026-10-04)
+    supplier = {p: pk.path for pk, _ in srcs for p in taken[pk.path]}
+    needs = {}
+    for pk, _ in srcs:
+        refs = set()
+        for p in taken[pk.path]:
+            out_refs = set()
+            try:
+                _refs(wi.export_props(pk, pk.find(p)), out_refs)
+            except Exception:  # noqa: BLE001
+                pass
+            out_refs.update(material_tail_textures(pk, pk.find(p)))
+            refs |= {supplier[v] for v in out_refs if v in supplier and supplier[v] != pk.path}
+        needs[pk.path] = refs
+    order, left = [], [pk.path for pk, _ in srcs if taken[pk.path]]
+    while left:
+        ready = [s for s in left if not (needs[s] & set(left))]
+        if not ready:
+            raise SystemExit(f"FX sources reference each other's objects in a cycle: {[(s, needs[s]) for s in left]}")
+        order += ready
+        left = [s for s in left if s not in ready]
+    out = [(path, sorted(taken[path])) for path in order]
+    out.append((tps, sorted(t_take)))
     return out
 
 
 if __name__ == "__main__":
     import wilhelm_gate as wg
     tps = os.path.join(wi.REPO, "work", "tps", "GD_Enforcer_Streaming_SF.upk")
-    for path, take in plan(tps, wg.FX_ROOTS, wi.BL2_DEFAULT, wg.BL2_FX_SOURCES):
+    for path, take in plan(tps, wg.FX_ROOTS, wi.BL2_DEFAULT, wg.BL2_FX_SOURCES, frozenset(wg.SKIP_PATHS)):
         pk = Pkg(path)
         tops = [p for p in take if pk.class_of(pk.find(p)).split(".")[-1] in FX_CLASSES]
         print(f"== {os.path.basename(path)}: {len(take)} exports")

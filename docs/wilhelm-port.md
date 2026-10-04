@@ -485,7 +485,18 @@ Two traps on the way:
 
 **Rockets PASSED (2026-10-04)** (user: "the missiles work now").
 
-Not yet: his jets (`FX_CREA_Drone` Part_Drone_Jet / Part_Probe_HoverJet_Loop), the muzzle blast
+### Gate 2b, Wolf's body effects (2026-10-04, in test)
+
+FX_ROOTS now also hold his jets / hover glow / contrail / scanner (`FX_CREA_Drone`, the Surveyor's: BL2 content), the
+muzzle blast, digistruct in (`GD_CoordinatedEffects.Digistruct_JackProbe`, BL2's) and out (`Digistruct_Out_Probe`,
+TPS-only, its DigistructOut MIC skipped) and his death explosion / smoke. `wilhelm_fx.plan` resolves level by level
+(BL2 sources first for every dependency, TPS only for what BL2 lacks; `TundraTrain_Dynamic` added as a source). His
+AI's Behavior_CoordinatedEffect_217 is live again. Left out: `Part_VehicleGibs` (its chunk StaticMeshes reference
+their materials in native element data the copier does not remap). Sounds: BL2's Loader events are map-cooked
+(`bInCookedMap`, no RequiredBank: their media is in each map's bank), so they need his own bank (the Jack mod's
+audio pipeline), a separate step.
+
+Earlier note: his jets (`FX_CREA_Drone` Part_Drone_Jet / Part_Probe_HoverJet_Loop), the muzzle blast
 (`Part_EXPLoader_Plasma_Blast`), digistruct in / out, the Loader rocket sounds (`Ake_Mon_Loader`), gibs.
 
 ## His skill tree, visible (2026-10-04)

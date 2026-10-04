@@ -65,8 +65,11 @@ TPS_ICON_GROUP = "SharedSkillIcons_Wilhelm"
 TPS_AA_ICON = "SharedSkillIcons_Wilhelm.AAIcon-WilhelmAA_I1"
 AA_MOVIE = "AAIcon-WilhelmAA"
 # the part of the 256x64 action-skill texture BL2's skill screen shows inside the box's frame (x0, y0, x1, y1; measured
-# in game, 2026-10-04): his TPS image (212x72) is fitted inside it, not to the whole texture, or it spills over the frame
-AA_WINDOW = (31, 8, 224, 62)
+# in game twice, 2026-10-04): his TPS image (212x72) is fitted inside it, not to the whole texture, or it spills over the frame
+AA_WINDOW = (31, 11, 224, 58)
+# the box draws a texel 0.938x as wide as tall (measured: 1.51 px/texel across, 1.61 down, at 1080p), so the image is
+# fitted in screen proportions and stored that much wider (his face came out narrow, 2026-10-04)
+AA_TEXEL_ASPECT = 1.51 / 1.61
 # Gaige's single-icon movies (her streaming package) used as templates: a skill icon and the action skill's
 GAIGE_SKILL_MOVIE = "UI_Tulip_SharedSkillIcons_Mech.SkillIcon-Mechro01"
 GAIGE_AA_MOVIE = "UI_Tulip_SharedSkillIcons_Mech.AAIcon-MechroAA"

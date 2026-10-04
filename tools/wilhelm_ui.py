@@ -170,7 +170,17 @@ def build() -> str:
         src = tps_image(tps, tpkg)
         if obj == ws.AA_MOVIE:
             x0, y0, x1, y1 = ws.AA_WINDOW
-            inner = fit(src, (x1 - x0, y1 - y0))
+            k = ws.AA_TEXEL_ASPECT
+            # FILLS the window as the screen shows it (fitted inside, black bars showed both sides; user, 2026-10-04):
+            # scaled to the window's width, the excess height trimmed evenly
+            bbox = src.getchannel("A").getbbox()
+            art = src.crop(bbox) if bbox else src
+            sw, sh = round((x1 - x0) * k), y1 - y0
+            scale = max(sw / art.width, sh / art.height)
+            big = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
+            cx, cy = (big.width - sw) // 2, (big.height - sh) // 2
+            shown = big.crop((cx, cy, cx + sw, cy + sh))
+            inner = shown.resize((x1 - x0, y1 - y0), Image.LANCZOS)         # stored as texels
             img = Image.new("RGBA", size, (0, 0, 0, 0))
             img.alpha_composite(inner, (x0, y0))
         else:
