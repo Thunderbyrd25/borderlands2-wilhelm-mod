@@ -58,6 +58,13 @@ BODY_FX = (
     ("WilhelmCopy_FX_CO_Enforcer.Particles.PS_Saint_HoverJet", "S_FrontWing_R", (40.40, 42.84, 49.74), (32768, 0, 0),
      1.0, None),
 )
+# his heal beam (Skill_SupportDroneHealthRegen's BPD, tps_re_saint.md R9.5): Behavior_FireBeam with
+# GD_ProbeShared.FiringModes.FireMode_ProbeShared_Shield (EWWFT_Beam, LBL_Always, PartSysTemplate Part_Drone_ShieldBeam;
+# BL2 has both, the particle is BL2's copy) from his "Eye" to Wilhelm's "SnapZoom", on while the skill runs (TPS's
+# constraints: alive, not in FFYL, below full health). Drawn as the Jack mod draws its beams: a pool emitter whose beam
+# emitters get source / target / end points every frame.
+BEAM_FX = ("ParticleSystem", "WilhelmCopy_FX_MysteryMeat.Particles.GameData.Part_Drone_ShieldBeam")
+BEAM_FROM, BEAM_TO = "Eye", "SnapZoom"
 PHYS_PROJECTILE = 6
 # a pawn ignores PHYS_Projectile (the pawn Saint sat where he spawned, 2026-10-07): PHYS_Flying, Wolf's own mode. Its
 # velocity step keeps the speed along Acceleration's direction and clamps to AirSpeed, so Acceleration points along the
@@ -318,6 +325,116 @@ def _start_fx(actor) -> None:
     _log(f"body particles: {sum(p is not None for p in paths)}/{len(paths)}")
 
 
+def _eye(actor, shift):
+    """His "Eye": the bone (TPS's SourceSocket names it; the SkelControl list names the bone), else the FX_Eye socket,
+    else his origin; moved by `shift` like the body particles."""
+    mesh = _mesh(actor)
+    p = None
+    try:
+        v = mesh.GetBoneLocation(BEAM_FROM, 0)
+        if v is not None and (v.X or v.Y or v.Z):
+            p = (v.X, v.Y, v.Z)
+    except Exception:  # noqa: BLE001
+        p = None
+    if p is None:
+        at = _socket(mesh, "FX_Eye")
+        p = at[0] if at is not None else (actor.Location.X, actor.Location.Y, actor.Location.Z)
+        _log_once("beam-eye", f"no {BEAM_FROM} bone on Saint: the beam starts at {'FX_Eye' if at else 'his origin'}")
+    return (p[0] + shift[0], p[1] + shift[1], p[2] + shift[2])
+
+
+def _beam_target(pawn):
+    at = None
+    try:
+        at = _socket(pawn.Mesh, BEAM_TO)
+    except Exception:  # noqa: BLE001
+        at = None
+    if at is not None:
+        return at[0]
+    _log_once("beam-to", f"no {BEAM_TO} socket on Wilhelm: the beam ends at his centre")
+    L = pawn.Location
+    return (L.X, L.Y, L.Z)
+
+
+def _wants_beam(pawn) -> bool:
+    """TPS's two constraints: alive and not in FFYL, below full health."""
+    if not _state.get("skill_on"):
+        return False
+    try:
+        injured = bool(pawn.IsInjured())
+    except Exception:  # noqa: BLE001
+        injured = False
+        _log_once("beam-injured", "IsInjured() unreadable: the beam ignores FFYL")
+    try:
+        # a full pool can read a whole number against a fractional max (1915 of 1915.7): within 1 point is full (the
+        # beam stayed on at full health with a 0.5 margin, 2026-10-07)
+        health, top = float(pawn.GetHealth()), float(pawn.GetMaxHealth())
+        want = not injured and health > 0 and health < top - 1.0
+        if want != _state.get("beam_want"):
+            _state["beam_want"] = want
+            _log(f"heal beam {'wanted' if want else 'not wanted'}: health {health:g} of {top:g}, injured {injured}")
+        return want
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _beam_comp():
+    path = _state.get("beam")
+    return _find("ParticleSystemComponent", path) if path else None
+
+
+def _beam(actor, pawn, shift) -> None:
+    """On / off and its points, every frame."""
+    comp = _beam_comp()
+    if not _wants_beam(pawn):
+        if comp is not None:
+            _beam_off()
+        return
+    start, end = _eye(actor, shift), _beam_target(pawn)
+    sv, ev = _vec(*start), _vec(*end)
+    if comp is None:
+        ps = _find(*BEAM_FX)
+        if ps is None:
+            _log_once("no-beam", f"{BEAM_FX[1]} not resident: no heal beam")
+            return
+        comp = actor.WorldInfo.MyEmitterPool.SpawnEmitter(EmitterTemplate=ps, SpawnLocation=sv,
+                                                          SpawnRotation=_rot(0, 0))
+        if comp is None:
+            _log_once("beam-spawn", "the heal beam did not spawn")
+            return
+        idx = []
+        for k, em in enumerate(ps.Emitters):
+            try:
+                td = em.LODLevels[0].TypeDataModule if em is not None and len(em.LODLevels) else None
+                if td is not None and "Beam" in td.Class.Name:
+                    idx.append(k)
+            except Exception:  # noqa: BLE001
+                continue
+        _state.update(beam=comp._path_name(), beam_emitters=idx)
+        _log(f"heal beam on ({len(idx)} beam emitters of {len(ps.Emitters)})")
+    d = _norm(_sub(end, start))
+    dv = _vec(*d)
+    comp.SetTranslation(sv)
+    for k in _state.get("beam_emitters") or ():
+        comp.SetBeamSourcePoint(EmitterIndex=k, NewSourcePoint=sv, SourceIndex=0)
+        comp.SetBeamTargetPoint(EmitterIndex=k, NewTargetPoint=ev, TargetIndex=0)
+        comp.SetBeamEndPoint(EmitterIndex=k, NewEndPoint=ev)
+    for name, value in (("SourceLocation", sv), ("TargetLocation", ev), ("SourceTangent", dv), ("TargetTangent", dv),
+                        ("Direction", dv)):
+        comp.SetVectorParameter(ParameterName=name, Param=value)
+
+
+def _beam_off() -> None:
+    comp = _beam_comp()
+    if comp is not None:
+        try:
+            comp.DeactivateSystem()
+        except Exception:  # noqa: BLE001
+            pass
+        _log("heal beam off")
+    _state.update(beam=None, beam_emitters=None)
+
+
 def _stop_fx() -> None:
     for k in range(len(_state.get("fx") or [])):
         comp = _fx_comp(k)
@@ -529,6 +646,7 @@ def _exit_fx(actor) -> None:
 def _destroy(why: str) -> None:
     saints = _saints()
     _stop_fx()
+    _beam_off()
     _state.update(actor=None, m=None, path=None)
     for k, actor in enumerate(saints):
         if k == 0:
@@ -904,6 +1022,10 @@ def frame(pc, dt: float) -> None:
                 _place_fx(actor, _fx_comp, (P[0] - S.X, P[1] - S.Y, P[2] - S.Z))
             except Exception:  # noqa: BLE001
                 _log_once("fxplace", "placing Saint's particles failed: " + traceback.format_exc().splitlines()[-1])
+        try:
+            _beam(actor, pawn, (P[0] - S.X, P[1] - S.Y, P[2] - S.Z))
+        except Exception:  # noqa: BLE001
+            _log_once("beam", "the heal beam failed: " + traceback.format_exc().splitlines()[-1])
     except Exception:  # noqa: BLE001
         _state["broken"] = True
         _log("movement stopped: " + traceback.format_exc().splitlines()[-1])
