@@ -115,7 +115,7 @@ ROOTS = (
     "GD_Enforcer_Skills.Misc.Att_RollingThunder_StackDamage",
     "GD_Enforcer_Skills.Misc.Init_RollingThunder",
     "D_Attributes.HealthResourcePool.HealthMinValue",
-) + ws.ROOTS                                        # his skill tree (tools/wilhelm_skills.py)
+) + ws.ROOTS + ws.SAINT_ROOTS + ws.AA_ROOTS          # his skill tree, Saint, action-skill art (wilhelm_skills.py)
 # gate 2b: the effects of Wolf's rockets (the Loader's: TPS's AirPower_Projectile shoots BL2's Loader RPG look).
 # tools/wilhelm_fx.py adds every material, texture and mesh these reach that BL2 does not load at startup.
 FX_ROOTS = (
@@ -133,6 +133,13 @@ FX_ROOTS = (
     # digistruct in (his AI's Behavior_CoordinatedEffect_217) and out (the desummon anims' notifies)
     "GD_CoordinatedEffects.Digistruct_JackProbe",
     "GD_CoordinatedEffects.Digistruct_Out_Probe",
+    # Saint's exit (ServerDestroySupportDrone: this at DrawScale 0.5, then Behavior_Destroy; Leon's R6.2)
+    "FX_CREA_Constructor.Particles.Digistruct_Completed_Part",
+    # Saint's body (IO_SupportDrone BodyComposition: shield, Saint jets; eye glow + hover jet come with Wolf's) and
+    # his heal beam (Skill_SupportDroneHealthRegen's FireMode_ProbeShared_Shield)
+    "FX_CREA_Drone.Particles.Part_Drone_Reflective_Shield_Small_On",
+    "FX_CO_Enforcer.Particles.PS_Saint_HoverJet",
+    "FX_MysteryMeat.Particles.GameData.Part_Drone_ShieldBeam",
     # his death: explosion and gibs
     "FX_CREA_Drone.Particles.Part_Surveyor_Explosion",
     "FX_CREA_EXPLoader.Particles.Part_Loader_Gib_Fire",
@@ -164,11 +171,8 @@ _SHIELD_HIT = "GD_ProbeShared.HitRegions.HitRegion_ProbeShared_Shield.BehaviorPr
 NEUTRALIZE = ("GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBehaviorProviderDefinition_1.OzBehavior_TeleportDoppel_0",
               "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBehaviorProviderDefinition_1.PlayerBehavior_UnlockAchievement_0",
               _SHIELD_HIT + "Behavior_SetFlag_0", _SHIELD_HIT + "Behavior_SpawnProjectile_103",
-              _SHIELD_HIT + "Behavior_SpecialMove_2721") + tuple(
-    # his AI's four sound posts whose event is not copied (his digistruct effect plays since gate 2b's effects)
-    "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBehaviorProviderDefinition_1." + b
-    for b in ("Behavior_PostAkEvent_1196", "Behavior_PostAkEvent_1197",
-              "Behavior_PostAkEvent_1198", "Behavior_PostAkEvent_1199"))
+              _SHIELD_HIT + "Behavior_SpecialMove_2721")
+# (his AI's four sound posts, Behavior_PostAkEvent_1196..1199, were stubbed until his sound events were copied, 2026-10-06)
 # copied under another name: TPS's subset of Axton's set must never stand in for Axton's own Anim_Soldier
 RENAMES = {"Anim_Soldier": "Anim_EnforcerSoldier"}
 # exports under the roots that are not copied (their class does not exist in BL2; references become None)
@@ -415,6 +419,24 @@ def overwrite_stale_imports(src_path, out_path):
         fh.write(bytes(data))
 
 
+def set_vector(src_path, out_path, export, prop, xyz):
+    """A top-level Vector struct property's three floats, in place (upk_set_prop.find_prop missed Translation on a
+    SkeletalMeshComponent; the tag walker here finds it)."""
+    pk = Pkg(src_path)
+    j = pk.find(export)
+    _cls, _sup, _outer, _name, size, off = pk.exports[j - 1]
+    hdr = 8 if wi.is_component(pk.class_of(j)) else 4
+    hits = [a for nm, ty, a, _b in tagged_entries(pk.t, pk.names, off + hdr, off + size)
+            if nm == prop and ty == "StructProperty"]
+    if not hits:
+        raise SystemExit(f"{export}: no {prop} tag")
+    at = hits[0] + 24 + 8                                   # tag header, struct name
+    data = bytearray(pk.t)
+    struct.pack_into("<3f", data, at, *xyz)
+    with open(out_path, "wb") as fh:
+        fh.write(bytes(data))
+
+
 def skill_icons(src_path, out_path, tps):
     """Every copied skill's SkillIcon -> its movie in GD_Wilhelm_UI (UI_Wilhelm.<TPS icon name>, tools/wilhelm_ui.py),
     imported here; same-size edits. Tables must sit at EOF."""
@@ -425,9 +447,8 @@ def skill_icons(src_path, out_path, tps):
     have = {pk.full_path(-(i + 1)): -(i + 1) for i in range(len(pk.imports))}
     pkg_idx = have.get(ws.UI_PACKAGE) or tab.add_import("Core", "Package", 0, ws.UI_PACKAGE)
     movie = {}
-    for icon in sorted(set(icons.values())) + [ws.AA_MOVIE]:
+    for icon in sorted(set(icons.values())):
         movie[icon] = have.get(f"{ws.UI_PACKAGE}.{icon}") or tab.add_import("GFxUI", "SwfMovie", pkg_idx, icon)
-    icons[ws.ACTION_SKILL] = ws.AA_MOVIE                 # the tree's action skill (our copy of Gaige's Skill_DeathTrap)
     tab.write_header()
     with open(out_path, "wb") as fh:
         fh.write(bytes(tab.t))
@@ -585,9 +606,26 @@ def main():
     cur = step(1, "base")
     for k, (fx_src, take) in enumerate(fx_plan[:-1]):
         copy(cur, fx_src, step(1, f"fx{k}_copy"), take, export_outers=True)   # never under Gaige's FX imports
+        # a StaticMesh's native block names its element materials by the source's export index and holds one absolute
+        # offset: both re-pointed (unfixed, Saint's Probe_Shield_Mesh_Plane named export 5709 of TundraTrain and the
+        # package load crashed, 2026-10-07)
+        fx_pkg = Pkg(fx_src)
+        for j in range(len(fx_pkg.exports)):
+            if fx_pkg.full_path(j + 1) in take and fx_pkg.class_of(j + 1).split(".")[-1] == "StaticMesh":
+                tool("upk_fix_tps_mesh_copy", step(1, f"fx{k}_copy"), fx_src, fx_pkg.full_path(j + 1), "same", "--bl2")
         tool("upk_relayout", step(1, f"fx{k}_copy"), step(1, f"fx{k}"))
         cur = step(1, f"fx{k}")
     fx_tps = fx_plan[-1][1]
+
+    log("1c. his HUD action-skill art from TPS's Startup (tools/wilhelm_skills.py STARTUP_ROOTS)")
+    import wilhelm_customs as wc
+    tps_startup = wc.decompressed(wc.TPS_SOURCES["main"], "Startup")
+    sp = Pkg(tps_startup)
+    from_startup = [sp.full_path(j + 1) for j in range(len(sp.exports))
+                    if any(sp.full_path(j + 1) == r or sp.full_path(j + 1).startswith(r + ".") for r in ws.STARTUP_ROOTS)]
+    copy(cur, tps_startup, step(1, "tps_startup_copy"), from_startup, export_outers=True)
+    tool("upk_relayout", step(1, "tps_startup_copy"), step(1, "tps_startup"))
+    cur = step(1, "tps_startup")
 
     log("2. Wilhelm's pawn, body, meshes, animations from GD_Enforcer_Streaming_SF; Wolf's own effects")
     src = Pkg(tps)
@@ -595,6 +633,11 @@ def main():
     log(f"  {len(targets)} exports under {len(ROOTS)} roots; not copied (TPS-only class): {skipped}; "
         f"{len(fx_tps)} effect exports")
     targets += [p for p in fx_tps if p not in targets]
+    # his sound events (tools/wilhelm_audio.py ships their banks, GD_Wilhelm_SF_SFX / _Voice): every AkEvent of the
+    # file, so his graphs, anim notifies, Wolf and Saint link to them instead of None
+    ak = [src.full_path(j) for j in range(1, len(src.exports) + 1) if src.class_of(j) == "Engine.AkEvent"]
+    targets += [p for p in ak if p not in targets]
+    log(f"  {len(ak)} sound events")
     copy(cur, tps, step(2, "streaming"), targets, RENAMES, aliases={ws.TPS_ACTION_SKILL: ws.ACTION_SKILL})
 
     log("3. his default head from CD_Enforcer_Head_Default_SF")
@@ -654,6 +697,14 @@ def main():
         tool("upk_neutralize", cur, out, "--retype=WillowGame.Behavior_DebugMessage", "--exact", *neutralize)
         log(f"  retyped to Behavior_DebugMessage, emptied: {list(neutralize)}")
         cur = out
+    # Wolf's idle patrol: his AI tree's N12 (Patrol_250) runs only "If Flag_IsFlightModeFlying", a flag TPS computes by
+    # FunctionName (WillowMind.IsFlightModeFlying) and BL2's resolver cannot (no FunctionName path, no such function):
+    # it always read false, so he only followed and hovered (tps_re_wolf.md Q1 rule 3; user, 2026-10-06). His class
+    # flies from the start (FlightMode_Flying in both games), so the gate is lifted, as Leon's port does.
+    out = step(9, "wolf_patrol_gate")
+    tool("upk_set_tag", cur, out, "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant", "NodeList[12].CanRunIf",
+         "None")
+    cur = out
     overwrite_stale_imports(cur, step(9, "animnodes"))
 
     log("8. textures inline, byte-exact from TPS")
@@ -680,6 +731,11 @@ def main():
         tool("upk_reinline_from_tps", cur, out, fx_src, tfc_dir if fx_src == tps else bl2_tfc, *[f"{p}={p}" for p in tex])
         log(f"  inlined from {os.path.basename(fx_src)}: {tex}")
         cur = out
+    out = step(11, "aatex")
+    tool("upk_reinline_from_tps", cur, out, tps, tfc_dir, f"{ws.AA_TPS_TEXTURE}={ws.AA_TPS_TEXTURE}")
+    tool("upk_reinline_from_tps", out, step(11, "hudaatex"), tps_startup, tfc_dir, f"{ws.HUD_AA_TEXTURE}={ws.HUD_AA_TEXTURE}")
+    cur = step(11, "hudaatex")
+    log(f"  inlined {ws.AA_TPS_TEXTURE} (TPS streaming), {ws.HUD_AA_TEXTURE} (TPS Startup)")
     fx_tail = cur
 
     log("9. BL2-compiled permutation tails on the material instances")
@@ -700,8 +756,10 @@ def main():
     log("9b. his skill tree: Wolf on the action skill's factory, branch names, icons (tools/wilhelm_skills.py)")
     tool("upk_relayout", cur, step(30, "tree_eof"))
     skill_icons(step(30, "tree_eof"), step(31, "tree_icons"), Pkg(tps))
-    tool("upk_set_tag", step(31, "tree_icons"), step(32, "tree_factory"), ws.ACTION_FACTORY, "PawnBalanceDefinition",
+    tool("upk_set_tag", step(31, "tree_icons"), step(32, "tree_factory_pre"), ws.ACTION_FACTORY, "PawnBalanceDefinition",
          ws.WOLF_BALANCE)
+    tool("upk_set_tag", step(32, "tree_factory_pre"), step(32, "tree_factory"), ws.ACTION_SKILL, "SkillIcon",
+         ws.AA_TPS_MOVIE)
     cur = step(32, "tree_factory")
     for k, (branch, name) in enumerate(ws.BRANCH_NAMES.items()):
         tool("upk_set_str", cur, step(33 + k, "branch"), branch, "BranchName", name)
@@ -719,6 +777,21 @@ def main():
             cur, n = step(n, "markup"), n + 1
     log(f"  TPS markup -> BL2's in {marked}")
     log(f"  action skill factory -> {ws.WOLF_BALANCE}; branch names {list(ws.BRANCH_NAMES.values())}")
+
+    log("9c. Saint mounted on his pawn (tools/wilhelm_skills.py)")
+    tool("upk_set_tag", cur, step(50, "saint_tree"), ws.SAINT_MESH, "AnimTreeTemplate", ws.SAINT_TREE)
+    cur = step(50, "saint_tree")
+    for k, n in enumerate(ws.MENU_ONLY_ATTACHMENTS):
+        att = f"BodyComposition.Attachments[{n}].SwitchIdentifier"
+        tool("upk_set_tag", cur, step(51 + k, "saint_switch"), ws.BODY_CLASS, att, 2)
+        cur = step(51 + k, "saint_switch")
+    set_vector(cur, step(57, "saint_offset"), ws.SAINT_MESH, "Translation", ws.SAINT_OFFSET)
+    cur = step(57, "saint_offset")
+    tool("upk_set_tag", cur, step(58, "heal_constraint"), ws.HEAL_SKILL, "SkillConstraints[0].Evaluator", ws.HEAL_CONSTRAINT)
+    tool("upk_truncate_array", step(58, "heal_constraint"), step(59, "heal_constraints"), ws.HEAL_SKILL, "SkillConstraints", 1)
+    cur = step(59, "heal_constraints")
+    log(f"  {ws.SAINT_MESH}: {ws.SAINT_TREE}, offset {ws.SAINT_OFFSET}; attachments {ws.MENU_ONLY_ATTACHMENTS} off "
+        f"{ws.SAINT_SWITCH}")
 
     log("10. tables to EOF")
     final = os.path.join(WORK, OUT_NAME)

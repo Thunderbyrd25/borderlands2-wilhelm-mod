@@ -142,12 +142,51 @@ def _first_frame(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) ->
     if _state.get("first_done"):
         return
     _state["first_done"] = True
+    from . import audio
+    if audio.wants_defer():
+        # his banks are made as this package loads, from the packs mapped then: it waits for his DLC folder's
+        # install at the main menu (audio.py), or his sounds would stay silent for the session
+        _state["deferred"] = True
+        _log("first frame: his package waits for his audio install at the main menu")
+        return
+    _load_and_register("first frame")
+
+
+def _load_and_register(why: str) -> None:
     try:
-        if ensure_loaded("first frame"):
-            from . import customs
-            customs.register("first frame")
+        if ensure_loaded(why):
+            from . import audio, customs
+            customs.register(why)
+            audio.bind(why)
+            character.apply_hud_art(why=why)
     except Exception:  # noqa: BLE001
-        _log("first-frame load failed: " + traceback.format_exc().splitlines()[-1])
+        _log(f"{why} load failed: " + traceback.format_exc().splitlines()[-1])
+
+
+def _install_then_load(why: str) -> None:
+    """His DLC folder installed (audio.py), then his package if the first frame left it waiting. Needs the main menu
+    (an install during startup linking crashes) and his registration (the engine mounts DLC audio per registered
+    package definition: before it, the install maps nothing of his, 2026-10-06 silent run)."""
+    from . import audio
+    if not _state.get("frontend") or not character.registered():
+        return
+    try:
+        audio.install_now(why)
+    except Exception:  # noqa: BLE001
+        _log("audio install: " + traceback.format_exc().splitlines()[-1])
+    if _state.pop("deferred", False):
+        _load_and_register(f"{why}, after his audio install")
+
+
+@hook("WillowGame.FrontendGFxMovie:Start", Type.PRE)
+def _on_frontend(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    _state["frontend"] = True
+    _install_then_load("main menu")
+
+
+def after_registration(why: str) -> None:
+    """character.register: Wilhelm's package definition is on the DLC manager's list now."""
+    _install_then_load(f"registration ({why})")
 
 
 @hook("WillowGame.WillowPlayerPawnDataManager:LoadPlayerPawnDataAsync", Type.PRE)
@@ -162,6 +201,11 @@ def _before_pawn_data(obj: UObject, args: WrappedStruct, ret, func: BoundFunctio
         return
     try:
         was = loaded()
+        if not was:
+            from . import audio
+            if audio.wants_defer():
+                audio.install_now("pawn data request")
+            _state.pop("deferred", None)
         ensure_loaded("pawn data request")
         if not was:
             _log(f"his package was not resident when the pawn loader asked for {path}: loaded it there")
@@ -174,8 +218,10 @@ def _on_level_start(obj: UObject, args: WrappedStruct, ret, func: BoundFunction)
     try:
         if loaded():
             register_names("level start")
+            from . import audio
+            audio.bind("level start")
     except Exception:  # noqa: BLE001
         pass
 
 
-HOOKS = [_first_frame, _before_pawn_data, _on_level_start]
+HOOKS = [_first_frame, _on_frontend, _before_pawn_data, _on_level_start]

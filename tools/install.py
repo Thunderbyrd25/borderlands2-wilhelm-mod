@@ -22,6 +22,8 @@ DEST = os.path.join(GAME, "DLC", "Wilhelm", "Compat", "Content")
 CUSTOMS = os.path.join(REPO, "work", "customs", "out")
 SHIPPED = (os.path.join(REPO, "work", "package", "GD_Wilhelm_SF.upk"), os.path.join(CUSTOMS, "GD_Wilhelm_Customs.upk"),
            os.path.join(REPO, "work", "ui", "GD_Wilhelm_UI.upk"))         # his roster art (tools/wilhelm_ui.py)
+# his sound (tools/wilhelm_audio.py): Audio packs, contver.bin and Config/WillowDlc.ini beside Content
+AUDIO = os.path.join(REPO, "work", "audio", "Compat")
 RETIRED = ("GD_WilhelmGate_SF",)      # gate 1's dev package: its objects share paths with GD_Wilhelm_SF's
 
 
@@ -55,6 +57,16 @@ def install() -> None:
         shutil.copyfile(p, os.path.join(DEST, os.path.basename(p)))
     if built:
         print(f"installed {len(built)} head / skin packages")
+    if os.path.isdir(AUDIO):
+        compat = os.path.dirname(DEST)
+        n = 0
+        for d, _, files in os.walk(AUDIO):
+            out = os.path.join(compat, os.path.relpath(d, AUDIO))
+            os.makedirs(out, exist_ok=True)
+            for f in files:
+                shutil.copyfile(os.path.join(d, f), os.path.join(out, f))
+                n += 1
+        print(f"installed his audio folder ({n} files) -> {compat}")
     subprocess.run([sys.executable, os.path.join(REPO, "Mods", "deploy_dev.py")], check=True)
 
 

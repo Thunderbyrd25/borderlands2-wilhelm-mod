@@ -60,8 +60,23 @@ RF_ROOTSET = 0x4000
 _state = {"registered": False, "logged": set()}
 
 
-def _log(msg: str) -> None:
+DIAG_FILE = os.path.join(GAME_ROOT, "sdk_mods", "wilhelm_diag.log")
+
+
+def diag(msg: str) -> None:
+    """Into the SDK log AND sdk_mods/wilhelm_diag.log (appended and flushed at once): unrealsdk.log is rewritten at
+    every launch and keeps nothing of a test run once the game is started again (2026-10-04)."""
     unrealsdk.logging.info(f"{TAG} {msg}")
+    try:
+        import time as _t
+        with open(DIAG_FILE, "a", encoding="utf-8") as fh:
+            fh.write(f"{_t.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
+    except OSError:
+        pass
+
+
+def _log(msg: str) -> None:
+    diag(msg)
 
 
 def _log_once(key, msg: str) -> None:
@@ -116,6 +131,29 @@ def _gaige(cls: str, path: str):
             pass
         obj = _find(cls, path)
     return obj
+
+
+HUD_AA_MOVIE = "AA-Wilhelm"      # TPS's UI_HUD_AAIcons.AA-Wilhelm (WilhelmCopy_UI_HUD_AAIcons in GD_Wilhelm_SF)
+
+
+def apply_hud_art(name_id=None, why: str = "") -> None:
+    """His HUD action-skill art: TPS's own movie, as the Jack and Nisha mods set theirs; no start clip (Gaige's is her
+    Deathtrap bar art; user, 2026-10-07: "action skill icon in game still deathtrap"). By name among the loaded movies
+    (the package rename moves its outer). Re-applied at every registration and after his package loads."""
+    if name_id is None:
+        g = _globals()
+        name_id = next((n for n in g.PlayerNameIdentifiers if n is not None and n.Name == NAME_ID), None) if g else None
+    if name_id is None:
+        return
+    hud = next((m for m in unrealsdk.find_all("SwfMovie") if m.Name == HUD_AA_MOVIE), None)
+    if hud is None:
+        if why != "import":
+            _log_once("hud-missing", f"{HUD_AA_MOVIE} not resident ({why}): Gaige's HUD action-skill art stays")
+        return
+    if name_id.GFxActionSkillPortrait != hud or name_id.GFxActionSkillStartExternalClip is not None:
+        name_id.GFxActionSkillPortrait = hud
+        name_id.GFxActionSkillStartExternalClip = None
+        _log(f"HUD action-skill art -> {hud._path_name()} [{why}]")
 
 
 def _apply_art(name_id, why: str) -> None:
@@ -177,15 +215,18 @@ def register(why: str = "") -> None:
     existing = next((n for n in g.PlayerNameIdentifiers if n is not None and n.Name == NAME_ID), None)
     if existing is not None:
         _keep_class(class_def())
+        _card(existing)
         _apply_art(existing, why)
+        apply_hud_art(existing, why)
+        _state["registered"] = True
         return
     gaige_class = _gaige("PlayerClassDefinition", GAIGE_CLASS)
     gaige_profile = _gaige("PlayerSaveGame", GAIGE_PROFILE)
     gaige_name = gaige_class.CharacterNameId if gaige_class is not None else None
     gaige_class_id = gaige_name.CharacterClassId if gaige_name is not None else None
     if None in (gaige_class, gaige_profile, gaige_name, gaige_class_id):
-        _log_once("no-gaige", f"Gaige's class objects not resident ({GAIGE_CLASS}, {GAIGE_PROFILE}): Wilhelm not "
-                              "registered (he needs the Mechromancer pack)")
+        _log_once(f"no-gaige:{why}", f"Gaige's class objects not resident ({GAIGE_CLASS}, {GAIGE_PROFILE}): Wilhelm "
+                                     f"not registered [{why}] (he needs the Mechromancer pack)")
         return
 
     package_def = _object("DownloadablePackageDefinition", PACKAGE_DEF)
@@ -215,12 +256,13 @@ def register(why: str = "") -> None:
     name_id.LocalizedCharacterDescription = ("Wilhelm, the Enforcer: a mercenary who keeps upgrading himself with "
                                              "cybernetics, flanked by his drones Wolf and Saint. (In development: "
                                              "his skill tree is in, most skills not working yet.)")
-    name_id.LocalizedPreferredWeaponDescription = "Whatever hits hardest."
+    _card(name_id)
     name_id.XlastCharacterIdOffset = 8
     name_id.UISortOrder = 8
     name_id.CharacterClassId = class_id
     name_id.DlcCharDef = character_def
     _apply_art(name_id, why)
+    apply_hud_art(name_id, why)
 
     cd = _object("PlayerClassDefinition", CLASS_DEF, gaige_class)
     cd.CharacterNameId = name_id
@@ -245,6 +287,27 @@ def register(why: str = "") -> None:
     dlc.Characters.append(character_def)
     _log(f"registered Wilhelm (package id {PACKAGE_DEF_ID}, {CLASS_DEF} from CharClass_Mechromancer)"
          + (f" [{why}]" if why else ""))
+    _state["registered"] = True
+    # his DLC folder's audio is mounted per registered package definition (DLCName "Wilhelm"): only now can its
+    # install map his packs (audio.py), and only after that may his package make its banks (package.py)
+    from . import package
+    package.after_registration(why)
+
+
+def registered() -> bool:
+    return _state["registered"]
+
+
+# his select-screen card, TPS's own values (GD_PlayerNameId.Enforcer as cooked; TPS's localization has no override):
+# the template is Gaige's name id, so without these the card read "Action Skill: Deathtrap" (user, 2026-10-06)
+CARD = {"LocalizedActionSkillDescription": "Wolf and Saint",
+        "LocalizedPreferredWeaponDescription": "Cyber warrior with air support."}
+
+
+def _card(name_id) -> None:
+    for prop, text in CARD.items():
+        if getattr(name_id, prop) != text:
+            setattr(name_id, prop, text)
 
 
 def _keep_class(cd) -> None:

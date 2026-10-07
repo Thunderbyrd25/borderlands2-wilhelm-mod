@@ -170,19 +170,17 @@ def build() -> str:
         src = tps_image(tps, tpkg)
         if obj == ws.AA_MOVIE:
             x0, y0, x1, y1 = ws.AA_WINDOW
-            k = ws.AA_TEXEL_ASPECT
-            # FILLS the window as the screen shows it (fitted inside, black bars showed both sides; user, 2026-10-04):
-            # scaled to the window's width, the excess height trimmed evenly
-            bbox = src.getchannel("A").getbbox()
-            art = src.crop(bbox) if bbox else src
-            sw, sh = round((x1 - x0) * k), y1 - y0
-            scale = max(sw / art.width, sh / art.height)
-            big = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
-            cx, cy = (big.width - sw) // 2, (big.height - sh) // 2
-            shown = big.crop((cx, cy, cx + sw, cy + sh))
-            inner = shown.resize((x1 - x0, y1 - y0), Image.LANCZOS)         # stored as texels
+            # As TPS draws it (user's side-by-side, 2026-10-04): the face panel spans the window exactly, the drones
+            # overhang the frame. The whole image is scaled so TPS's panel lands on the window (the texel aspect
+            # cancels the small panel / window aspect difference) and the overhang fills the texture's margin,
+            # clipped at its edges.
+            px0, py0, px1, py1 = ws.AA_PANEL
+            sx, sy = (x1 - x0) / (px1 - px0), (y1 - y0) / (py1 - py0)
+            big = src.resize((round(src.width * sx), round(src.height * sy)), Image.LANCZOS)
             img = Image.new("RGBA", size, (0, 0, 0, 0))
-            img.alpha_composite(inner, (x0, y0))
+            ox, oy = round(x0 - px0 * sx), round(y0 - py0 * sy)
+            crop = (max(0, -ox), max(0, -oy), min(big.width, size[0] - ox), min(big.height, size[1] - oy))
+            img.alpha_composite(big.crop(crop), (max(0, ox), max(0, oy)))
         else:
             img = fit(src, size)
         img.save(os.path.join(WORK, f"{obj}.png"))

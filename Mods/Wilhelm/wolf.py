@@ -13,6 +13,7 @@ Every Wolf seen is logged once when he appears and again 5 s later (archetype, A
 to Wilhelm, ownership), so a test run reports what he does. `wilhelm wolf` logs the same on demand.
 """
 import math
+import random
 import time
 
 import unrealsdk
@@ -35,7 +36,7 @@ _state = {"seen": {}, "logged": set()}
 
 
 def _log(msg: str) -> None:
-    unrealsdk.logging.info(f"{character.TAG} wolf: {msg}")
+    character.diag(f"wolf: {msg}")
 
 
 def _find(cls: str, path: str):
@@ -76,13 +77,26 @@ def point_factory(his: bool) -> str:
     return f"action skill spawns {want.Name} (was {cur.Name if cur is not None else None})"
 
 
+SAINT_MESH = "Skel_Wilhelm_SupportDrone"   # Saint is a pawn spawned from Wolf's archetype (saint.py): not a Wolf
+
+
+def is_wolf(pawn) -> bool:
+    try:
+        if pawn is None or _path(pawn.ObjectArchetype) != WOLF_ARCHETYPE:
+            return False
+        mesh = pawn.Mesh.SkeletalMesh if pawn.Mesh is not None else None
+        return mesh is None or mesh.Name != SAINT_MESH
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def wolves() -> list:
     out = []
     for pawn in unrealsdk.find_all("WillowAIPawn"):
         try:
             if pawn.Name.startswith("Default__") or int(pawn.ObjectFlags) & RF_DEAD:
                 continue
-            if _path(pawn.ObjectArchetype) == WOLF_ARCHETYPE:
+            if is_wolf(pawn):
                 out.append(pawn)
         except Exception:  # noqa: BLE001
             continue
@@ -120,7 +134,17 @@ def tick(pc) -> None:
     note = point_factory(_state.get("enabled", True))
     if note:
         _log(note)
+    if not character.is_wilhelm(pc):
+        return                                  # the Wolf look below scans every AI pawn: his sessions only
     now = time.monotonic()
+    # ...and only around a cast (appeared, the second look, gone): a find_all every second was an 8 ms hitch
+    from . import saint
+    on = bool(saint._state.get("skill_on"))
+    if on != _state.get("skill_was"):
+        _state["skill_was"] = on
+        _state["look_until"] = now + (SECOND_LOOK + 2.0 if on else 3.0)
+    if now > _state.get("look_until", 0.0):
+        return
     live = set()
     for pawn in wolves():
         key = _path(pawn)
@@ -154,7 +178,7 @@ HIT_LOG_LIMIT = 40
 def _from_wolf(instigator) -> bool:
     try:
         pawn = instigator.Pawn if instigator is not None else None
-        return pawn is not None and _path(pawn.ObjectArchetype) == WOLF_ARCHETYPE
+        return is_wolf(pawn)
     except Exception:  # noqa: BLE001
         return False
 
@@ -184,4 +208,115 @@ def _hit_post(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> No
         _log(f"hit on {obj.Name}: {e}")
 
 
-HOOKS = [_hit_pre, _hit_post]
+# ---------------------------------------------------------------- his patrol around Wilhelm (TPS Action_Patrol)
+# TPS's Action_Patrol has a PlayerMaster branch BL2's lacks (tps_re_wolf.md Q2 rule 8, Leon's reverse-engineering;
+# docs/reference/leon_handoff): BL2 patrols only around a population den, so a den-less Wolf sat in PatrolWait and
+# hovered in place (user, 2026-10-04: "in tps wolf and saint hover and fly around wilhelm when not in combat").
+# Recreated as in Leon's port (mods/wilhelm/drones.py): GetPatrolState rule 5, GetRandomHomeLocation's PlayerMaster
+# branch with AdjustFlyHeight, PatrolRandom.BeginState's patrol speed. Per action (R, half height), read from TPS's
+# cooked Action_Patrol_248..251 (TPS-only PatrolRadius/HeightForPlayerMaster, which BL2 drops on load).
+PATROL_MASTER = {"Action_Patrol_248": (1100.0, 550.0), "Action_Patrol_249": (500.0, 1024.0),
+                 "Action_Patrol_250": (1100.0, 550.0), "Action_Patrol_251": (1100.0, 550.0)}
+FLY_MIN_HEIGHT = 280.0          # AIClassDefinition.FlyMinHeightFromGround (TPS default)
+PHYS_FLYING = 4
+_patrol = {"logged": set()}
+
+
+def _patrol_once(key: str, msg: str) -> None:
+    if key not in _patrol["logged"]:
+        _patrol["logged"].add(key)
+        _log(msg)
+
+
+def _wolf_of(action):
+    """The action's pawn when it is a Wolf, else None."""
+    try:
+        p = action.MyWillowPawn
+        return p if is_wolf(p) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _call_original(func, args):
+    guard = getattr(unrealsdk.hooks, "prevent_hooking_direct_calls", None)
+    if guard is None:
+        return func(args)
+    with guard():
+        return func(args)
+
+
+def _vec(x, y, z):
+    return unrealsdk.make_struct("Vector", X=x, Y=y, Z=z)
+
+
+@hook("WillowGame.Action_Patrol:GetPatrolState", Type.PRE)
+def _patrol_state(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    """TPS rule 5: (Den or PlayerMaster) and TimeSeconds >= TimeOfNextRandomPatrol -> 'PatrolRandom'. BL2's own answer
+    otherwise (rules 1-4 unchanged)."""
+    wolf = _wolf_of(obj)
+    if wolf is None:
+        return None
+    try:
+        got = _call_original(func, args)
+        name = str(got) if got is not None else ""
+        if name == "PatrolWait" and wolf.PlayerMaster is not None and wolf.MyWillowMind.GetPopOpDen() is None:
+            if float(wolf.WorldInfo.TimeSeconds) >= float(obj.TimeOfNextRandomPatrol):
+                _patrol_once("state", "Wolf patrols around Wilhelm (TPS Action_Patrol rule 5)")
+                return unrealsdk.hooks.Block, "PatrolRandom"
+        return unrealsdk.hooks.Block, got
+    except Exception as e:  # noqa: BLE001
+        _patrol_once("state-fail", f"patrol state hook failed ({e}); BL2's answer kept")
+        return None
+
+
+@hook("WillowGame.Action_Patrol:GetRandomHomeLocation", Type.PRE)
+def _patrol_home(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    """TPS's PlayerMaster branch: L = master's location + uniform in a 2R x 2R square; flying: Z + [0, H/2) then
+    AdjustFlyHeight (at least FlyMinHeightFromGround above GetPointOnGround)."""
+    wolf = _wolf_of(obj)
+    if wolf is None:
+        return None
+    try:
+        if wolf.MyWillowMind.GetPopOpDen() is not None or wolf.PlayerMaster is None:
+            return None
+        mp = wolf.PlayerMaster.Pawn
+        if mp is None:
+            return None
+        L = mp.Location
+        arch = obj.ObjectArchetype.Name if obj.ObjectArchetype is not None else obj.Name
+        r, h_half = PATROL_MASTER.get(str(arch), PATROL_MASTER["Action_Patrol_250"])
+        h = 2.0 * h_half
+        x = L.X + r * 2.0 * (random.random() - 0.5)
+        y = L.Y + r * 2.0 * (random.random() - 0.5)
+        z = L.Z
+        if int(wolf.Physics) == PHYS_FLYING:
+            z += 0.5 * random.random() * h
+            g = obj.GetPointOnGround(_vec(x, y, z), FLY_MIN_HEIGHT)
+            if g is not None and (g.X, g.Y, g.Z) != (0.0, 0.0, 0.0) and g.Z + FLY_MIN_HEIGHT > z:
+                z = g.Z + FLY_MIN_HEIGHT
+        else:
+            g = obj.GetPointOnGround(_vec(x, y, z), h)
+            if g is None or (g.X, g.Y, g.Z) == (0.0, 0.0, 0.0):
+                return unrealsdk.hooks.Block, wolf.Location
+            x, y, z = g.X, g.Y, g.Z
+        _patrol_once("point", f"first patrol point: {math.hypot(x - L.X, y - L.Y):.0f} u out, {z - L.Z:+.0f} u up "
+                              f"({arch}: R {r:.0f}, H {h:.0f})")
+        return unrealsdk.hooks.Block, _vec(x, y, z)
+    except Exception as e:  # noqa: BLE001
+        _patrol_once("home-fail", f"patrol point hook failed ({e}); BL2's answer kept")
+        return None
+
+
+@hook("WillowGame.Action_Patrol:PatrolRandom.BeginState", Type.POST)
+def _patrol_begin(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    """TPS's PatrolRandom.BeginState adds SetPawnMovementSpeed(0 = STANCE_Patrol) and InvalidatePath."""
+    if _wolf_of(obj) is None:
+        return
+    for call in (lambda: obj.SetPawnMovementSpeed(0), lambda: obj.InvalidatePath()):
+        try:
+            call()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+HOOKS = [_hit_pre, _hit_post, _patrol_state, _patrol_home, _patrol_begin]

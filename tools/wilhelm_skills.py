@@ -31,6 +31,18 @@ ROOTS = ("GD_Enforcer_Streaming.SkillTree",          # SkillTree_Enforcer (the c
          "GD_Enforcer_Skills.Dreadnought",
          "GD_Enforcer_Skills.Misc")                  # the skills' attributes and inits (BL2 classes only)
 TREE = "GD_Enforcer_Streaming.SkillTree.SkillTree_Enforcer"
+# Saint, mounted on Wilhelm (decided 2026-10-04: TPS's OzSupportDrone glides between follow sockets with native code
+# BL2 lacks). TPS's own main-menu Saint, SkeletalMeshComponent_174 of his pawn, shows when his body composition's
+# IsInMainMenu switch is 1 (BL2 never sets it): Mods/Wilhelm/saint.py sets it while Wolf is out. The menu Wolf and the
+# four re-rez particles on the same switch move to a value nothing sets; Saint gets TPS's AnimTree_SupportDrone (BL2
+# classes; it blends his Support_F/B/L/R by the owner's velocity) and the first follow socket's offset.
+SAINT_ROOTS = ("GD_SupportDrone.Anims", "GD_Enforcer_Skills.ActionSkill.Skill_SupportDroneHealthRegen")
+SAINT_MESH = "GD_Enforcer_Streaming.Pawn_Enforcer.SkeletalMeshComponent_174"
+SAINT_TREE = "GD_SupportDrone.Anims.AnimTree_SupportDrone"
+SAINT_OFFSET = (13.829147338867188, -150.2368621826172, 92.0)      # SocketComponent_226 (SupportDrone_Socket_1)
+SAINT_SWITCH = "IsInMainMenu"
+BODY_CLASS = "GD_Enforcer_Streaming.BodyClass_Enforcer"
+MENU_ONLY_ATTACHMENTS = (45, 46, 47, 48, 49)       # SkeletalMeshComponent_173 (menu Wolf), ParticleSystemComponent_80..83
 TPS_ACTION_SKILL = "GD_Enforcer_Skills.ActionSkill.Skill_AirPower"
 # our copy of Gaige's action skill, by its path in the gate file (tools/wilhelm_package.py moves it under WilhelmCopy_)
 ACTION_SKILL = "GD_Tulip_Mechromancer_Skills.Action.Skill_DeathTrap"
@@ -60,16 +72,34 @@ TRUNCATE = (("GD_Enforcer_Skills.CyberCommando.DivertPower", "DamageEvents", 2),
             ("GD_Enforcer_Skills.CyberCommando.VengeanceCannon", "DamageEvents", 2))
 # TPS's text markup BL2's skill cards lack -> BL2's (Power Fist's "[useful]Cyborg Augmentation:[-useful]" showed raw)
 MARKUP = (("[useful]", "[skill]"), ("[-useful]", "[-skill]"))
+# Saint's healing skill: its first constraint's HealthStateExpressionEvaluator_1 sets only TPS's bUsePercentage /
+# HealthPercentage, which BL2's evaluator lacks (it has bDead / bInjured / bHealthy): no flag set, always false, the
+# skill stayed paused ("activate returned True, active True", no healing, 2026-10-04). Constraint 0 is pointed at the
+# other evaluator (bHealthy: no regeneration while down) and the array cut to that one.
+HEAL_SKILL = "GD_Enforcer_Skills.ActionSkill.Skill_SupportDroneHealthRegen"
+HEAL_CONSTRAINT = HEAL_SKILL + ".HealthStateExpressionEvaluator_0"
+# the action skill's art, TPS's own, as the Jack and Nisha mods ship theirs (user, 2026-10-07: "look at how jack and nisha
+# do it and copy"): the skill screen plays TPS's movie and 212x72 image unchanged (a Gaige movie with his art squeezed in
+# never sat right), and the HUD uses TPS's UI_HUD_AAIcons.AA-Wilhelm from TPS's Startup (Gaige's Deathtrap icon showed)
+AA_TPS_MOVIE = "SharedSkillIcons_Wilhelm.AAIcon-WilhelmAA"
+AA_TPS_TEXTURE = "SharedSkillIcons_Wilhelm.AAIcon-WilhelmAA_I1"
+AA_ROOTS = (AA_TPS_MOVIE, AA_TPS_TEXTURE)
+HUD_AA_MOVIE = "UI_HUD_AAIcons.AA-Wilhelm"
+HUD_AA_TEXTURE = "UI_HUD_AAIcons.AA-Wilhelm_I1"
+STARTUP_ROOTS = (HUD_AA_MOVIE, HUD_AA_TEXTURE)
 UI_PACKAGE = "UI_Wilhelm"
 TPS_ICON_GROUP = "SharedSkillIcons_Wilhelm"
 TPS_AA_ICON = "SharedSkillIcons_Wilhelm.AAIcon-WilhelmAA_I1"
 AA_MOVIE = "AAIcon-WilhelmAA"
 # the part of the 256x64 action-skill texture BL2's skill screen shows inside the box's frame (x0, y0, x1, y1; measured
 # in game twice, 2026-10-04): his TPS image (212x72) is fitted inside it, not to the whole texture, or it spills over the frame
-AA_WINDOW = (31, 11, 224, 58)
+AA_WINDOW = (31, 11, 224, 62)    # bottom 62 (not 58): his face sat above the frame's bottom edge (TPS side by side)
 # the box draws a texel 0.938x as wide as tall (measured: 1.51 px/texel across, 1.61 down, at 1080p), so the image is
 # fitted in screen proportions and stored that much wider (his face came out narrow, 2026-10-04)
 AA_TEXEL_ASPECT = 1.51 / 1.61
+# the face panel of TPS's 212x72 image (x0, y0, x1, y1; its drones overhang it): it is what fills the window, its
+# bottom edge on the frame's (user, 2026-10-04: "the bottom of his face is supposed to be against the border")
+AA_PANEL = (8, 13, 205, 61)
 # Gaige's single-icon movies (her streaming package) used as templates: a skill icon and the action skill's
 GAIGE_SKILL_MOVIE = "UI_Tulip_SharedSkillIcons_Mech.SkillIcon-Mechro01"
 GAIGE_AA_MOVIE = "UI_Tulip_SharedSkillIcons_Mech.AAIcon-MechroAA"

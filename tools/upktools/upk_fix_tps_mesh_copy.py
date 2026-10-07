@@ -10,6 +10,10 @@ cubes / wrist lasers):
   * the element material object index (TPS's) -> the given export path (or None),
   * TPS's 8-byte packed positions (flags + box + int16 xyzw) -> 12-byte floats,
   * one BYTE short before the LightingGuid -> inserted.
+With --bl2 (a mesh copied from a BL2 package: BL2's layout already) only the offset and the
+materials are fixed, and material "same" maps every source material to our export of the same path
+(None when we have none); the Saint shield's Probe_Shield_Mesh_Plane crashed the package load
+unfixed (2026-10-07).
 The rewritten export data is appended at EOF and the entry re-pointed (run
 digijack_shadercache.py afterwards so the tables sit at EOF again).
 """
@@ -22,12 +26,12 @@ from upk_import_shadercache import Package  # noqa: E402
 from upk_fix_packed_mesh import trailer, find_packed_buffer  # noqa: E402
 
 
-def main(dst_path, src_path, mesh_path, material):
+def main(dst_path, src_path, mesh_path, material, bl2=False):
     dst, src = Package(dst_path), Package(src_path)
     e_dst, props_end, t = trailer(dst, mesh_path)
     e_src, _, t_src = trailer(src, mesh_path)
     assert t == t_src, "the copy's native block should still be the source's bytes"
-    k = find_packed_buffer(t)
+    k = None if bl2 else find_packed_buffer(t)
     prefix = bytearray(t[:k] if k is not None else t)
     src_off, src_size = e_src["off"], e_src["size"]
     new_off = len(dst.buf)
@@ -47,7 +51,9 @@ def main(dst_path, src_path, mesh_path, material):
         if src.obj_path(e["class"]) in ("Engine.Material", "Engine.MaterialInstanceConstant"):
             mats[j + 1] = src.obj_path(j + 1)
     target = 0
-    if material and material != "None":
+    if material == "same":
+        target = None
+    elif material and material != "None":
         j = dst.find_export(material)
         assert j is not None, f"{material} not in {dst_path}"
         target = j + 1
@@ -55,10 +61,15 @@ def main(dst_path, src_path, mesh_path, material):
     for p in range(0, len(prefix) - 3):
         v, = struct.unpack_from("<i", prefix, p)
         if v in mats and p != hits[0][0]:
-            struct.pack_into("<i", prefix, p, target)
-            print(f"  material ref at tail+{p}: {mats[v]} -> {material or 'None'}")
+            if target is None:
+                j = dst.find_export(mats[v])
+                to, to_name = (j + 1, mats[v]) if j is not None else (0, "None")
+            else:
+                to, to_name = target, material or "None"
+            struct.pack_into("<i", prefix, p, to)
+            print(f"  material ref at tail+{p}: {mats[v]} -> {to_name}")
             n += 1
-    assert n >= 1, "no element material reference found"
+    assert n >= 1 or bl2, "no element material reference found"   # a BL2 mesh's slot may be None (0)
     # 3. packed positions
     if k is None:
         body = bytes(prefix)
@@ -78,8 +89,12 @@ def main(dst_path, src_path, mesh_path, material):
             out += struct.pack("<fff", cx + hx * x / 32767.0, cy + hy * y / 32767.0, cz + hz * z / 32767.0)
         body = bytes(prefix) + struct.pack("<iiii", 12, count, 12, count) + bytes(out)
         print(f"  {count} packed vertices dequantised (origin {tuple(round(b, 2) for b in box[:3])}, extent {tuple(round(b, 2) for b in box[3:])})")
+    if bl2:
+        rest = b""
     # 4. the BL2 tail byte: int32 0, int32 0, BYTE 0, Guid(16), int32 version, TArray<float>[4], int32 1
-    if len(rest) >= 52 and rest[-52:-44] == bytes(8) and rest[-4:] == bytes([1, 0, 0, 0]) and struct.unpack_from("<i", rest, len(rest) - 24)[0] == 4:
+    if bl2:
+        pass
+    elif len(rest) >= 52 and rest[-52:-44] == bytes(8) and rest[-4:] == bytes([1, 0, 0, 0]) and struct.unpack_from("<i", rest, len(rest) - 24)[0] == 4:
         rest = rest[:-44] + bytes(1) + rest[-44:]
         print("  inserted the missing tail byte before the LightingGuid")
     elif len(rest) >= 53 and rest[-53:-44] == bytes(9):
@@ -96,4 +111,6 @@ def main(dst_path, src_path, mesh_path, material):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
+    flags = [a for a in sys.argv[1:] if a.startswith("--")]
+    pos = [a for a in sys.argv[1:] if not a.startswith("--")]
+    main(pos[0], pos[1], pos[2], pos[3] if len(pos) > 3 else None, bl2="--bl2" in flags)

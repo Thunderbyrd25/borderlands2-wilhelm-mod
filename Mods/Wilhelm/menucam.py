@@ -12,8 +12,15 @@ we raise it by the same 10 as his Quick Change body tabs (ours, not TPS's).
 While the local player is Wilhelm these definitions hold his heights, otherwise BL2's (they are shared objects: a
 Gaige session in the same game run must get hers back). Re-checked every second from body's PlayerTick, which runs
 while walking up to a machine; a map change brings a fresh map-cooked copy with BL2's values.
+
+Applied as the menu opens, to the definition that movie uses (WillowGFxMovie3D.InitFromDefinition / Start reads
+My3DDefinition), not by a once-a-second search: two find_all calls every second were the 10-16 ms hitch every
+character had (2026-10-07).
 """
 import unrealsdk
+from mods_base import get_pc, hook
+from unrealsdk.hooks import Type
+from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 from . import character
 
@@ -42,11 +49,18 @@ def _definitions(cls: str, name: str) -> list:
     return out
 
 
-def apply(his: bool) -> list:
-    """His heights (his=True) or BL2's on every live definition; returns what changed."""
+def apply(his: bool, only=None) -> list:
+    """His heights (his=True) or BL2's on every live definition, or on `only` (the opening movie's); returns what
+    changed."""
     changed = []
     for (cls, name), tabs in CAMERAS.items():
-        for d in _definitions(cls, name):
+        if only is not None:
+            try:
+                if only.Class.Name != cls or only.Name != name:
+                    continue
+            except Exception:  # noqa: BLE001
+                continue
+        for d in ([only] if only is not None else _definitions(cls, name)):
             views = d.TabViews
             for tab, (bl2_z, his_z) in tabs.items():
                 if tab >= len(views):
@@ -67,9 +81,48 @@ def apply(his: bool) -> list:
 
 
 def tick(pc) -> None:
-    changed = apply(character.is_wilhelm(pc))
+    """Nothing per second any more (the hooks below)."""
+
+
+def _opening(movie, when: str) -> None:
+    try:
+        d = movie.My3DDefinition
+    except Exception:  # noqa: BLE001
+        return
+    if d is None:
+        return
+    pc = get_pc()
+    changed = apply(pc is not None and character.is_wilhelm(pc), only=d)
     if changed:
-        _log(", ".join(changed))
+        _log(f"{', '.join(changed)} ({when})")
+
+
+@hook("WillowGame.WillowGFxMovie3D:InitFromDefinition", Type.PRE)
+def _init_from_definition(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    _opening(obj, "menu init")
+
+
+@hook("WillowGame.CustomizationGFxMovie:Start", Type.PRE)
+def _customization_start(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    _opening(obj, "Quick Change start")
+
+
+@hook("WillowGame.CustomizationGFxMovie:Start", Type.POST, hook_identifier="wilhelm_menucam_qc_post")
+def _customization_started(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    _opening(obj, "Quick Change started")
+
+
+@hook("WillowGame.StatusMenuExGFxMovie:Start", Type.PRE)
+def _status_start(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    _opening(obj, "inventory start")
+
+
+@hook("WillowGame.StatusMenuExGFxMovie:Start", Type.POST, hook_identifier="wilhelm_menucam_inv_post")
+def _status_started(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    _opening(obj, "inventory started")
+
+
+HOOKS = [_init_from_definition, _customization_start, _customization_started, _status_start, _status_started]
 
 
 def status() -> str:

@@ -17,6 +17,8 @@ ApplyCharacterClassDefaults reads); the guard below blocks any flip that would s
     wilhelm unlockall | lockall    every head and skin of his unlocked / back to the starting set (profile-wide)
     wilhelm menucam                the Quick Change / inventory camera heights now (menucam.py)
     wilhelm wolf [on|off]          every Wolf out and the spawn factory; off = Deathtrap again (for comparison)
+    wilhelm audio [bind]           his DLC folder installed, his bank objects, his events bound (audio.py)
+    wilhelm saint                  Saint's actor, distance, socket, movement and healing skill (saint.py)
     wilhelm level <n>              testing: the game's level-up until level n (5 = the action skill's skill point)
     wilhelm trace [secs]           every script call to Plugins/unrealsdk.calls.tsv for secs (20), for crashes
 """
@@ -29,7 +31,7 @@ from unrealsdk.commands import add_command
 from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from . import character, customs, menucam, package, rooting, wolf
+from . import character, customs, menucam, package, rooting, saint, wolf
 
 SWITCHES = {"fist": "PowerFistActive", "legs": "ShockAbsorbersActive", "cannon": "VengeanceCannonTrained"}
 _state = {"switches": {}, "blocked": {}, "next_check": 0.0}
@@ -91,23 +93,43 @@ def _switch_guard(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
 
 @hook("WillowGame.WillowPlayerController:PlayerTick", Type.POST)
 def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    saint.frame(obj, float(args.DeltaTime))
     now = time.monotonic()
     if now < _state["next_check"]:
         return
     _trace_tick()
     _state["next_check"] = now + 1.0
     try:
+        times = []
+
+        def timed(label, fn):
+            t0 = time.perf_counter()
+            fn()
+            times.append((label, (time.perf_counter() - t0) * 1000.0))
+
         if package.loaded():
-            rooting.probe()
-        customs.unlocks_tick(obj)
-        menucam.tick(obj)
-        wolf.tick(obj)
+            timed("rooting", rooting.probe)
+        timed("unlocks", lambda: customs.unlocks_tick(obj))
+        timed("menucam", lambda: menucam.tick(obj))
+        timed("wolf", lambda: wolf.tick(obj))
+        timed("saint", lambda: saint.tick(obj))
         pawn = obj.Pawn
         if is_his_pawn(pawn):
-            customs.check_pawn(pawn)
+            timed("pawn", lambda: customs.check_pawn(pawn))
+        _hitch_report(times)
     except Exception:  # noqa: BLE001
         _state["next_check"] = now + 10.0
         _log("tick: " + traceback.format_exc().splitlines()[-1])
+
+
+def _hitch_report(times) -> None:
+    """The 1 s tick's cost per step, logged when it is over 4 ms (at most once a minute): a once-a-second hitch with
+    Wilhelm, 2026-10-07."""
+    total = sum(ms for _, ms in times)
+    now = time.monotonic()
+    if total > 4.0 and now >= _state.get("hitch_logged", 0.0):
+        _state["hitch_logged"] = now + 60.0
+        character.diag("tick cost " + ", ".join(f"{k} {ms:.1f} ms" for k, ms in times) + f" (total {total:.1f} ms)")
 
 
 # ------------------------------------------------------------------ console
@@ -212,6 +234,15 @@ def _command(line: str, cmd_len: int) -> None:
             _log(f"wolf: {words[1]} ({'his action skill spawns Wolf' if words[1] == 'on' else 'Deathtrap, for comparison'})")
         elif what == "wolf":
             _log("wolf: " + wolf.status(get_pc()) + "; rooting: " + rooting.status())
+        elif what == "audio":
+            from . import audio
+            if len(words) > 1 and words[1] == "bind":
+                audio.bind("console")
+            _log("audio: " + audio.status())
+        elif what == "sound":
+            _log("sound: " + _sound_probe(get_pc(), words[1] if len(words) > 1 else None))
+        elif what == "saint":
+            _log("saint: " + saint.status(get_pc()))
         elif what == "trace":
             _log("trace: " + _trace(float(words[1]) if len(words) > 1 else 20.0))
         elif what == "level" and len(words) > 1:
@@ -222,9 +253,51 @@ def _command(line: str, cmd_len: int) -> None:
             _log("lockall: " + customs.lock_all(get_pc()))
         else:
             _log("wilhelm status | fist | legs | cannon [0|1] | view | unlocks | give <Skin_X|Head_X|pool:Head2> [level]"
-                 " | unlockall | lockall")
+                 " | unlockall | lockall | saint | audio [bind]")
     except Exception:  # noqa: BLE001
         _log("failed: " + traceback.format_exc())
+
+
+def _sound_probe(pc, path) -> str:
+    """Post one of his events and one of BL2's own on his pawn (not replicated: a replicated post on the local
+    player's own pawn is inaudible, the Jack mod's finding) and report what the engine returned."""
+    from . import audio
+    pawn = pc.Pawn
+    if pawn is None:
+        return "no pawn"
+    ours = None
+    for ev in unrealsdk.find_all("AkEvent"):
+        try:
+            name = ev._path_name()
+            if path and path.lower() in name.lower():
+                ours = ev
+                break
+            if not path and name.endswith("Ak_Play_Cork_FX_Enforcer_PowerFist"):
+                ours = ev
+                break
+        except Exception:  # noqa: BLE001
+            continue
+    theirs = None
+    for ev in unrealsdk.find_all("AkEvent"):
+        try:
+            name = ev._path_name()
+            if name.startswith("Ake_Wep_") and "Cork" not in name and not ev.Name.startswith("Default__"):
+                theirs = ev
+                break
+        except Exception:  # noqa: BLE001
+            continue
+    out = []
+    for label, ev in (("his", ours), ("BL2's", theirs)):
+        if ev is None:
+            out.append(f"{label}: no event found")
+            continue
+        try:
+            got = pawn.PlayAkEvent(InSoundCue=ev, bNotReplicated=True, bStopWhenOwnerDestroyed=True)
+            rb = ev.RequiredBank._path_name() if ev.RequiredBank is not None else None
+            out.append(f"{label} {ev.Name} (ShortId {int(ev.ShortId) & 0xFFFFFFFF}, bank {rb}) -> {got}")
+        except Exception as e:  # noqa: BLE001
+            out.append(f"{label} {ev.Name}: {e}")
+    return "; ".join(out) + f"; {audio.status()}"
 
 
 add_command("wilhelm", _command)

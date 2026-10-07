@@ -30,6 +30,14 @@ OWN = ("GD_Enforcer_Streaming", "Char_Co_Enforcer", "Anim_Co_Enforcer", "Anim_Co
        "Anim_EnforcerSoldier", "CD_Heads_Enforcer_MainGame", "cd_skins_enforcer_maingame", "GD_Cork_PersonalAssistant",
        "GD_Balance_SkillActors", "Weap_Co_WilhelmDrone", "Anim_Co_WilhelmDrone", "GD_ProbeShared", "GD_Enforcer_Skills",
        "CD_Wilhelm_Head_Default", "CD_Wilhelm_Skin_Default", "GD_DefaultCustoms_Wilhelm")
+# inherited copies Python uses (Saint's exit, body and beam particles, his Probe sounds): rooted so a level's
+# collection can't take them
+EXTRA = ("WilhelmCopy_FX_CREA_Constructor.Particles.Digistruct_Completed_Part", "WilhelmCopy_Ake_Mon_Probe",
+         "WilhelmCopy_FX_CREA_Drone.Particles.Part_Drone_Reflective_Shield_Small_On",
+         "WilhelmCopy_FX_CREA_EXPLoader.Particles.Part_Loader_EyeGlow",
+         "WilhelmCopy_FX_CREA_Drone.Particles.Part_Probe_HoverJet_Loop",
+         "WilhelmCopy_FX_CO_Enforcer.Particles.PS_Saint_HoverJet",
+         "WilhelmCopy_FX_MysteryMeat.Particles.GameData.Part_Drone_ShieldBeam")
 SKIP_CLASSES = {"Package", "Class", "ShaderCache", "ObjectReferencer"}
 SENTINEL = ("AIPawnBalanceDefinition", "GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant")
 RF_ROOTSET = 0x4000
@@ -90,7 +98,8 @@ def _parse_exports(path: str) -> list:
     for j, (cls, outer, _name) in enumerate(exports):
         c = cname(cls)
         pth = opath(j + 1)
-        if c not in SKIP_CLASSES and pth.split(".")[0] in OWN:
+        if c not in SKIP_CLASSES and (pth.split(".")[0] in OWN or any(pth == x or pth.startswith(x + ".")
+                                                                        for x in EXTRA)):
             out.append((c, pth))
     return out
 

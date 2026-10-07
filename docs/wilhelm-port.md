@@ -499,6 +499,69 @@ audio pipeline), a separate step.
 Earlier note: his jets (`FX_CREA_Drone` Part_Drone_Jet / Part_Probe_HoverJet_Loop), the muzzle blast
 (`Part_EXPLoader_Plasma_Blast`), digistruct in / out, the Loader rocket sounds (`Ake_Mon_Loader`), gibs.
 
+## Gate 3: Saint, mounted (started 2026-10-04)
+
+TPS's Saint is not a pawn: `GD_SupportDrone.InteractiveObject.IO_SupportDrone` is an OzSupportDroneDefinition
+(TPS-only) spawned by `Projectile_SaintSpawner`, whose native movement glides him between follow points
+(`SupportDrone_Socket_1..5`, `_EmergencySocket_1..3`: SocketComponents in Wilhelm's own body composition) within
+100-800 u. BL2 has no such class and Python cannot move actors, so (user, 2026-10-04: "Mounted on Wilhelm") Saint is
+the pawn's own main-menu Saint, `SkeletalMeshComponent_174` (his mesh, BL2-grafted menu MIC, scale 0.25), shown by
+the `IsInMainMenu` switch that BL2 never sets. Build (`wilhelm_skills.SAINT_*`): TPS's `AnimTree_SupportDrone` (BL2
+classes) on it, the first follow socket's offset (13.8, -150.2, 92), attachments 45-49 (menu Wolf, four re-rez
+particles) moved to switch value 2. `Mods/Wilhelm/saint.py`: while one of this player's Wolves is out, the switch is 1
+and `Skill_SupportDroneHealthRegen` (HealthPassiveRegenerationRate + Init_SupportDrone_HealingRate) runs on Wilhelm.
+Not yet: his hover jet / eye particles (`PS_Saint_HoverJet`, TPS's), his shield bubble, digistruct in (`Digistruct_In_Saint`).
+
+### Gate 3 / 2b, movement from Leon's reverse-engineering (2026-10-06)
+
+Leon (athena dev) handed over his own Wilhelm port's research (`docs/reference/leon_handoff/`). From it:
+- Saint (`saint.py`) now runs TPS's OzSupportDrone movement exactly (tps_re_saint.md R2-R5): 2.5 s random socket
+  ring over the five follow sockets, zoom sockets on a zoom's rising edge, 105-795 shell, reached-lerp / sphere
+  flight with TPS's per-tick accel and damping, facing Wilhelm with pitch +-5 degrees. Not recreated: the geometry
+  and line-of-sight socket tests (trace functions have native indices; Python calls drop them).
+- Healing: his constraint finding matches ours (HealthStateExpressionEvaluator_1 is TPS's "below 100%").
+- Wolf (`wolf.py`) patrols around Wilhelm when idle: hooks on Action_Patrol GetPatrolState (rule 5),
+  GetRandomHomeLocation (PlayerMaster branch + AdjustFlyHeight) and PatrolRandom.BeginState, as Leon's port does.
+  Watch: Leon measured Wolf up to 2,756 u above the player over cliffs (BL2's GetPointOnGround over high ground).
+
+### Gate 3, Saint as his own pawn (2026-10-06/07)
+
+User, 2026-10-06: Saint as his own actor (option 2; the mounted Saint could not source the heal beam). Then
+2026-10-07: "AI pawn", for TPS's crosshair panel ("<player>'s Saint", level, green bar), which BL2 draws only for
+ITargetable actors. `saint.py` now:
+- Spawns a WillowAIPawn from Wolf's permanent archetype with no controller, dressed from the menu Saint (mesh, AnimSets,
+  AnimTree_SupportDrone, materials, scale 0.3). He gets an AIClass copy named "Saint" (Transient, rooted), PlayerMasterPRI,
+  Wilhelm's allegiance and level, and DestroyShieldArmor (TPS has no shield, R7.2). TakeDamage is blocked.
+  `wolf.is_wolf` skips him by mesh. A SkeletalMeshActorSpawnable is the fallback.
+- Movement: PHYS_Flying (a pawn ignores PHYS_Projectile), Velocity toward TPS's next position, Acceleration along it,
+  AirSpeed 5000. DesiredRotation is set with Rotation (a pawn turns toward it: stutter).
+- Life = the action skill: OnActionSkillStarted / Ended (base and Deathtrap's own), destroyed on the next tick.
+  Exit as TPS without Zero Hour: Digistruct_Completed_Part at 0.5, Behavior_Destroy, Jet_End_Saint.
+  `wilhelm_audio.stop_saint_jets` adds Probe_Death's four Stop_E_O actions to Jet_End_Saint, because his jet loop
+  outlived the actor.
+- Body particles from IO_SupportDrone.BodyComposition: shield Small_On (Root, red), Loader eye glow (FX_Eye), Probe
+  hover jet (FX_Jet), two PS_Saint_HoverJet (wings). They are pool emitters placed on his sockets every frame.
+- Performance: per frame, one find_object by remembered path. The full find_all scan runs only when he is missing or
+  the skill has ended: per frame it cost 10-35 fps, and once a second it was a hitch. `body._hitch_report` logs
+  "tick cost" when the 1 s tick exceeds 4 ms. menucam moved to WillowGFxMovie3D.InitFromDefinition / Start hooks:
+  its two find_all calls a second were a 10-16 ms hitch for every character.
+- Package: copied BL2 StaticMeshes get `upk_fix_tps_mesh_copy --bl2 same` after each FX copy. The shield's
+  Probe_Shield_Mesh_Plane named TundraTrain's export 5709 in its native material slot and crashed load_package.
+- Open: enemies targeting him (untested); his heal beam (Part_Drone_ShieldBeam is in the package, BL2's copy).
+
+## TPS parity: his sound (started 2026-10-06)
+
+User, 2026-10-06: audio, animations "and everything" in line with TPS before the skills.
+- Banks: `tools/wilhelm_audio.py` renames TPS's own GD_Enforcer_Streaming_SF_SFX (main pack) and _Voice (English(US);
+  the player's TPS has no other voice language) to GD_Wilhelm_SF_SFX / _Voice, re-parents 27 TPS-only buses to
+  their BL2 ancestors (cv_audio.py), packs the 5 + 619 streamed files; contver.bin = "wilhelm" + Tulip's stamps,
+  Config/WillowDlc.ini PackageId 28. Every one of the 136 AkEvents in TPS's file is in those two banks.
+- Events: the gate copies all 136 AkEvent exports (none left None); Wolf's four PostAkEvent stubs are live again.
+- Mount (`Mods/Wilhelm/audio.py`, the Jack mod's dlcbundle.py route): InstallNamedDLC at FrontendGFxMovie:Start,
+  GD_Wilhelm_SF waits for it (a bank made before the install stays empty), the native scan's entry dropped at the
+  compat pass, RequiredBank bound to Transient.GD_Wilhelm_SF_SFX / _Voice. `wilhelm audio [bind]`.
+- Next: his dialog groups (voice lines, Wolf and Saint's barks), then animation parity.
+
 ## His skill tree, visible (2026-10-04)
 
 `tools/wilhelm_skills.py`: TPS's SkillTree_Enforcer, its four branches, three layouts, the 33 skills with their
