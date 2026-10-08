@@ -46,6 +46,16 @@ MENU_ONLY_ATTACHMENTS = (45, 46, 47, 48, 49)       # SkeletalMeshComponent_173 (
 TPS_ACTION_SKILL = "GD_Enforcer_Skills.ActionSkill.Skill_AirPower"
 # our copy of Gaige's action skill, by its path in the gate file (tools/wilhelm_package.py moves it under WilhelmCopy_)
 ACTION_SKILL = "GD_Tulip_Mechromancer_Skills.Action.Skill_DeathTrap"
+# TPS's timing (Skill_AirPower: SkillDuration +35, Auxillary Tanks +2 a grade; Startup Cooldown_Drone 42; tps_re_skills
+# section 1). Our copy of Gaige's skill had her 60 / 60. The cooldown constant feeds his own cooldown pool
+# (Mods/Wilhelm/character.apply_cooldown; the class otherwise shares Gaige's Pool_DeathTrapCoolDown).
+ACTION_DURATION = 35.0
+ACTION_COOLDOWN = 42.0
+COOLDOWN_ATTRIBUTE = "GD_Tulip_Mechromancer_Skills.Action.Cooldown_DeathTrap"
+# the summon's special move: Gaige's SpecialMove_SummonDeathtrap_Master plays "Summon_Robot", which his AnimSets lack
+# (no throw); TPS's OnWolfActivate plays Anim_ThrowDrones ("Throw_Drones", 1st person "Throw_Turret")
+SUMMON_MOVE_BEHAVIOR = "GD_Tulip_Mechromancer_Skills.Action.ActionSkill_DeathTrap.BehaviorProviderDefinition_15.Behavior_SpecialMove_10"
+SUMMON_MOVE = "GD_Enforcer_Streaming.Anims.Anim_ThrowDrones"
 ACTION_FACTORY = ("GD_Tulip_Mechromancer_Skills.Action.ActionSkill_DeathTrap.BehaviorProviderDefinition_15."
                   "Behavior_SpawnFromPopulationSystem_8.PopulationFactoryBalancedAIPawn_0")
 ACTION_NAME = "Wolf and Saint"

@@ -136,6 +136,65 @@ def _gaige(cls: str, path: str):
 HUD_AA_MOVIE = "AA-Wilhelm"      # TPS's UI_HUD_AAIcons.AA-Wilhelm (WilhelmCopy_UI_HUD_AAIcons in GD_Wilhelm_SF)
 
 
+BAR_TEMPLATE = "GD_PlayerNameId.Soldier"        # Startup: always resident
+
+
+def _bar_like_axton(name_id, why: str) -> None:
+    """His duration bar: every GFxActionSkill* field but the portrait from Axton's name id. TPS gives him
+    StartString 'wilhelm_action', a frame BL2's HUD movie does not have; with Gaige's DLC fields (her external clip
+    removed) his bar showed as Maya's and never drained (2026-10-07). Axton's 'soldier_action' is BL2's plain bar,
+    filled from ActionSkillTime."""
+    src = _find("PlayerNameIdentifierDefinition", BAR_TEMPLATE)
+    if src is None or name_id.GFxActionSkillStartString == src.GFxActionSkillStartString:
+        return
+    copied = 0
+    for prop in dir(src):
+        if not prop.startswith("GFxActionSkill") or prop == "GFxActionSkillPortrait":
+            continue
+        try:
+            setattr(name_id, prop, getattr(src, prop))
+            copied += 1
+        except Exception:  # noqa: BLE001
+            continue
+    _log(f"HUD duration bar: {copied} fields from {BAR_TEMPLATE} ('{name_id.GFxActionSkillStartString}') [{why}]")
+
+
+METER = "UI_Wilhelm.WilhelmAAMeter"     # GD_Wilhelm_UI (tools/wilhelm_hud.py)
+
+
+def _bar_setup(name_id, why: str) -> None:
+    """His bar: TPS's own meter (his bar + Wolf's health / shield) as a DLC bar clip, set up as Gaige's DLC bar is
+    (her GFxActionSkill* fields, the Jack mod's route) with his clip; hud.py drives it. Without the clip (an old
+    GD_Wilhelm_UI), Axton's plain bar."""
+    meter = _find("SwfMovie", METER)
+    if meter is None:
+        _bar_like_axton(name_id, why)
+        return
+    try:
+        # rooted for the session: unrooted, the map load's collection took it and level start fell back to Axton's
+        # bar (2026-10-07); its References keep its textures
+        if not int(meter.ObjectFlags) & RF_ROOTSET:
+            meter.ObjectFlags = int(meter.ObjectFlags) | RF_ROOTSET
+    except Exception:  # noqa: BLE001
+        pass
+    if name_id.GFxActionSkillStartExternalClip == meter:
+        return                  # set already (Gaige's class is not resident in a level: it fell back to Axton's)
+    gaige = _find("PlayerClassDefinition", GAIGE_CLASS)
+    src = gaige.CharacterNameId if gaige is not None else None
+    for prop in (dir(src) if src is not None else ()):
+        if prop.startswith("GFxActionSkill") and prop != "GFxActionSkillPortrait":
+            try:
+                setattr(name_id, prop, getattr(src, prop))
+            except Exception:  # noqa: BLE001
+                continue
+    name_id.GFxActionSkillStartExternalClip = meter
+    name_id.GFxActionSkillStartPath = "activeAbility"
+    name_id.GFxActionSkillStartString = "dlc"
+    name_id.GFxActionSkillHasBar = True
+    name_id.GFxActionSkillDeferTimeToSkill = False
+    _log(f"HUD bar: his meter clip {METER} (Gaige's DLC bar fields) [{why}]")
+
+
 def apply_hud_art(name_id=None, why: str = "") -> None:
     """His HUD action-skill art: TPS's own movie, as the Jack and Nisha mods set theirs; no start clip (Gaige's is her
     Deathtrap bar art; user, 2026-10-07: "action skill icon in game still deathtrap"). By name among the loaded movies
@@ -145,15 +204,46 @@ def apply_hud_art(name_id=None, why: str = "") -> None:
         name_id = next((n for n in g.PlayerNameIdentifiers if n is not None and n.Name == NAME_ID), None) if g else None
     if name_id is None:
         return
+    _bar_setup(name_id, why)
     hud = next((m for m in unrealsdk.find_all("SwfMovie") if m.Name == HUD_AA_MOVIE), None)
     if hud is None:
         if why != "import":
             _log_once("hud-missing", f"{HUD_AA_MOVIE} not resident ({why}): Gaige's HUD action-skill art stays")
         return
-    if name_id.GFxActionSkillPortrait != hud or name_id.GFxActionSkillStartExternalClip is not None:
+    if name_id.GFxActionSkillPortrait != hud:
+        # the start clip is _bar_setup's (his meter); clearing it here undid that every time (Maya's bar, 2026-10-07)
         name_id.GFxActionSkillPortrait = hud
-        name_id.GFxActionSkillStartExternalClip = None
         _log(f"HUD action-skill art -> {hud._path_name()} [{why}]")
+
+
+COOLDOWN_ATTRIBUTE = "WilhelmCopy_GD_Tulip_Mechromancer_Skills.Action.Cooldown_DeathTrap"   # 42 s (the build)
+COOLDOWN_POOL = "Pool_WilhelmCoolDown"
+
+
+def apply_cooldown(why: str = "") -> None:
+    """His own action-skill cooldown pool. His class is built from Gaige's, whose SkillCooldownPoolDefinition is her
+    Pool_DeathTrapCoolDown (max = her Cooldown_DeathTrap, 60 s): his class gets a copy whose max reads his attribute
+    (TPS's 42 s), and Gaige's stays hers (the Jack mod's _ensure_cooldown_pool). Never at import (constructing then
+    crashed the Jack mod's launch, "mislinked"); after his package loads and at every registration."""
+    if why == "import":
+        return
+    cd = class_def()
+    attr = _find("InventoryAttributeDefinition", COOLDOWN_ATTRIBUTE)
+    if cd is None or attr is None:
+        return
+    try:
+        cur = cd.SkillCooldownPoolDefinition
+        if cur is not None and cur.Name == COOLDOWN_POOL and cur.BaseMaxValue.BaseValueAttribute == attr:
+            return
+        template = cur if cur is not None and cur.Name != COOLDOWN_POOL else None
+        pool = _object("ResourcePoolDefinition", COOLDOWN_POOL, template)
+        base = pool.BaseMaxValue
+        base.BaseValueAttribute = attr
+        pool.BaseMaxValue = base
+        cd.SkillCooldownPoolDefinition = pool
+        _log(f"action-skill cooldown pool -> {pool._path_name()} (max from {attr.Name}) [{why}]")
+    except Exception:  # noqa: BLE001
+        _log_once("cooldown-fail", "his cooldown pool failed: " + traceback.format_exc().splitlines()[-1])
 
 
 def _apply_art(name_id, why: str) -> None:
@@ -206,18 +296,41 @@ def is_wilhelm(controller_or_pawn) -> bool:
     return False
 
 
+# Shared roster order (all our character mods, 2026-10-07): normal tiles 6..15 (Wilhelm 8); BL2's level 30 tiles
+# (GD_Level30Character, 6..11) moved up by 100; our level 30 tiles at 112 + order (Wilhelm's would be 114).
+LEVEL30_PACKAGE = "GD_Level30Character"
+LEVEL30_SHIFT = 100
+
+
+def _shift_vanilla_boosts(g) -> None:
+    """BL2's level 30 tiles after every normal tile; idempotent, at every registration."""
+    for n in g.PlayerNameIdentifiers:
+        try:
+            if n is None or n.UISortOrder >= LEVEL30_SHIFT:
+                continue
+            top = n
+            while top.Outer is not None:
+                top = top.Outer
+            if top.Name == LEVEL30_PACKAGE:
+                n.UISortOrder = n.UISortOrder + LEVEL30_SHIFT
+        except Exception:  # noqa: BLE001
+            continue
+
+
 def register(why: str = "") -> None:
     """Wilhelm on the roster. Idempotent: returns at once when his name id is already in the live roster."""
     g, dlc = _globals(), _dlc_manager()
     if g is None or dlc is None:
         _log_once("no-globals", "WillowGlobals / the DLC manager not found: Wilhelm is not on the roster yet")
         return
+    _shift_vanilla_boosts(g)
     existing = next((n for n in g.PlayerNameIdentifiers if n is not None and n.Name == NAME_ID), None)
     if existing is not None:
         _keep_class(class_def())
         _card(existing)
         _apply_art(existing, why)
         apply_hud_art(existing, why)
+        apply_cooldown(why)
         _state["registered"] = True
         return
     gaige_class = _gaige("PlayerClassDefinition", GAIGE_CLASS)
@@ -263,6 +376,7 @@ def register(why: str = "") -> None:
     name_id.DlcCharDef = character_def
     _apply_art(name_id, why)
     apply_hud_art(name_id, why)
+    apply_cooldown(why)
 
     cd = _object("PlayerClassDefinition", CLASS_DEF, gaige_class)
     cd.CharacterNameId = name_id

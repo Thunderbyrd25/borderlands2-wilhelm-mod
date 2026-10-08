@@ -195,6 +195,11 @@ def build() -> str:
         img.save(os.path.join(WORK, f"{obj}.png"))
         movies.append((obj, swf, [(texture, size[0], size[1], img.tobytes())]))   # the writer swaps to BGRA itself
         print(f"{obj}: {gaige} retargeted to {texture} ({size[0]}x{size[1]}) from TPS {tps} ({src.width}x{src.height})")
+    # his action-skill meter: TPS's bar + Wolf's health / shield clips as a DLC bar clip (tools/wilhelm_hud.py)
+    import wilhelm_hud as hud
+    meter, meter_tex = hud.build()
+    movies.append((hud.MOVIE, meter, hud.texture_images(meter_tex)))
+    print(f"{hud.MOVIE}: TPS's bar and Wolf's bars, textures {[t[0] for t in meter_tex]}")
     bl3build.PACKAGE, bl3build.FILE = PACKAGE, FILE
     data = bl3build.package_bytes(movies)
     for line in bl3build.verify(data, movies):

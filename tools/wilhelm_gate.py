@@ -760,7 +760,13 @@ def main():
          ws.WOLF_BALANCE)
     tool("upk_set_tag", step(32, "tree_factory_pre"), step(32, "tree_factory"), ws.ACTION_SKILL, "SkillIcon",
          ws.AA_TPS_MOVIE)
-    cur = step(32, "tree_factory")
+    tool("upk_set_tag", step(32, "tree_factory"), step(32, "duration"), ws.ACTION_SKILL, "InitialDuration",
+         str(ws.ACTION_DURATION))
+    tool("upk_set_tag", step(32, "duration"), step(32, "cooldown"),
+         ws.COOLDOWN_ATTRIBUTE + ".ConstantAttributeValueResolver_0", "ConstantValue", str(ws.ACTION_COOLDOWN))
+    tool("upk_set_tag", step(32, "cooldown"), step(32, "summon_move"), ws.SUMMON_MOVE_BEHAVIOR, "SpecialMove",
+         ws.SUMMON_MOVE)
+    cur = step(32, "summon_move")
     for k, (branch, name) in enumerate(ws.BRANCH_NAMES.items()):
         tool("upk_set_str", cur, step(33 + k, "branch"), branch, "BranchName", name)
         cur = step(33 + k, "branch")

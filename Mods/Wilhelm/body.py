@@ -31,7 +31,7 @@ from unrealsdk.commands import add_command
 from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from . import character, customs, menucam, package, rooting, saint, wolf
+from . import character, customs, hud, menucam, package, rooting, saint, wolf
 
 SWITCHES = {"fist": "PowerFistActive", "legs": "ShockAbsorbersActive", "cannon": "VengeanceCannonTrained"}
 _state = {"switches": {}, "blocked": {}, "next_check": 0.0}
@@ -94,6 +94,7 @@ def _switch_guard(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
 @hook("WillowGame.WillowPlayerController:PlayerTick", Type.POST)
 def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     saint.frame(obj, float(args.DeltaTime))
+    hud.frame(obj)
     now = time.monotonic()
     if now < _state["next_check"]:
         return

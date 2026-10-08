@@ -159,6 +159,7 @@ def _load_and_register(why: str) -> None:
             customs.register(why)
             audio.bind(why)
             character.apply_hud_art(why=why)
+            character.apply_cooldown(why)
     except Exception:  # noqa: BLE001
         _log(f"{why} load failed: " + traceback.format_exc().splitlines()[-1])
 
