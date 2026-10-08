@@ -549,6 +549,33 @@ ITargetable actors. `saint.py` now:
   Probe_Shield_Mesh_Plane named TundraTrain's export 5709 in its native material slot and crashed load_package.
 - Open: enemies targeting him (untested); his heal beam (Part_Drone_ShieldBeam is in the package, BL2's copy).
 
+### TPS parity pass, 2026-10-07/08
+
+- **Action skill:** duration 35 s and cooldown 42 s. His class gets his own cooldown pool, `Pool_WilhelmCoolDown`; it used to share Gaige's.
+- **Throw-out** (`throw.py`):
+  - The cast plays `Anim_ThrowDrones`. At +0.10 s it fires TPS's `Projectile_WolfSpawner` and `Projectile_SaintSpawner`, 19 degrees left and right of his aim.
+  - Both spawners use BL2's `RL_Rocket_Child` mesh.
+  - Gaige's immediate population spawn and both spawners' own population nodes are stubbed.
+  - Wolf spawns at his burst from Python, with the spawner's own factory, and is bound by `SetInstanceData('DeathTrap')`. The graph's offset math put him about 29,000 u off in BL2.
+  - Saint spawns at his burst. He holds 2 s, so Wolf comes online first, as in TPS.
+- **Drone materials** (`tools/wilhelm_shaders.py`):
+  - Wolf and Saint wear their TPS ethereal MICs on TPS's `Master_CreatureEthereal`.
+  - The CV converter writes TPS's shaders for them into a `SeekFreeShaderCache` in the package; this is the Lawbringer mod's `nisha_shaders` route.
+  - Their digistruct-in effects (`Digistruct_JackProbe`, TPS's `Digistruct_In_Saint`) run at `saint.DIGI_SCALE` 0.33 of TPS's data length, matched by eye; `wilhelm digi <scale>` changes it live.
+  - The digistruct-OUT material is not copied: its master's path is BL2's too.
+- **HUD meter** (`tools/wilhelm_hud.py`, `hud.py`):
+  - TPS's bar and Wolf's health and shield clips are cut out of TPS's `UI_HUD.HUD` into one DLC bar clip.
+  - The end burst starts 0.65 s before the bar runs out; held until the end, the HUD dropped it first.
+- **Voice** (`voice.py`, `reactions.py`):
+  - His player dialog group, the PersonalAssistant group and their tags are copied. The copier needs `OBJECT_ARRAYS_IN` `("Nodes", "DialogGroup")`; left raw, `Nodes` gave "Bad export index".
+  - His action-skill line and the drones' reactions to the player's kill, crit and low health are fired from Python.
+- **Melee** (`melee.py`):
+  - The 1st-person unarmed punch is TPS's `Melee_Unarmed`. It was added to his copy of BL2's `1st_Person_Unarmed` set; both sets have the same 47 tracks.
+  - Before each melee, the punch entry is swapped by weapon / no weapon. The TPS-only "no weapon" check is gone.
+- **Fixes:**
+  - The body's IDT_CustomHead / IDT_CustomSkin slots point at his own defaults. TPS's, as shipped by the CV mod, crashed his load with an I/O failure on `CD_Enforcer_Head_Default_SF`.
+  - `upk_truncate_array` now shrinks the arrays that enclose a nested array as well.
+
 ## TPS parity: his sound (started 2026-10-06)
 
 User, 2026-10-06: audio, animations "and everything" in line with TPS before the skills.

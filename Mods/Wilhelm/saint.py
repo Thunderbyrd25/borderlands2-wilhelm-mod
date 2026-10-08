@@ -79,6 +79,36 @@ AS_PAWN = True
 SAINT_AICLASS = "AIClass_WilhelmSaint"
 SAINT_NAME = "Saint"
 SAINT_HEALTH = 1000.0
+# still after he appears: his 1 s digistruct-in and then until Wolf is up (Wolf: ~0.4 s to his burst + his AI's 1.5 s
+# intro); in TPS Wolf comes online first, then Saint (user's side-by-side, 2026-10-07)
+SUMMON_HOLD = 2.0
+# his digistruct-in: TPS's own Digistruct_In_Saint (1 s, p_DigiStructEnable 1->0, p_DigistructThreshold 1->10 in world
+# space), minus its OverrideMaterial (his ethereal TPS material, which BL2 cannot shade): the curves run on his current
+# BL2 Master_Player material (BL2 digistructs players at New-U with the same parameters). Wolf's Digistruct_JackProbe
+# stood in first and did not look like TPS (2026-10-08)
+DIGI_IN = ("CoordinatedEffectDefinition", "WilhelmCopy_GD_CoordinatedEffects.Digistruct_In_Saint")
+# the drones' digistruct-in effects and TPS's durations; DIGI_SCALE multiplies them (both ran far longer than TPS's in
+# BL2, user 2026-10-08: tuned live with `wilhelm digi <scale>`)
+DIGI_EFFECTS = {"WilhelmCopy_GD_CoordinatedEffects.Digistruct_In_Saint": 1.0,
+                "WilhelmCopy_GD_CoordinatedEffects.Digistruct_JackProbe": 4.0}
+DIGI_SCALE = 0.33                        # matched to TPS by eye (user, 2026-10-08)
+
+
+def apply_digi_scale(scale: float = None) -> str:
+    """Both effects' EffectDuration = TPS's x scale (kept for the session; re-applied every cast)."""
+    global DIGI_SCALE
+    if scale is not None:
+        DIGI_SCALE = scale
+    out = []
+    for path, tps in DIGI_EFFECTS.items():
+        e = _find("CoordinatedEffectDefinition", path)
+        if e is not None:
+            e.EffectDuration = tps * DIGI_SCALE
+            out.append(f"{path.rsplit('.', 1)[-1]} {e.EffectDuration:g} s")
+    return f"digistruct scale {DIGI_SCALE:g}: " + (", ".join(out) or "effects not resident")
+THROWN_WAIT = 1.5                        # seconds the tick waits for his spawner's burst before spawning him itself
+SAINT_SPAWNER = "Projectile_SaintSpawner"
+SAINT_NAME_TAG = "WilhelmCopy_GD_Cork_Dialog_Friend_PA.Names.DialogName_PersonalAssistant2"
 RF_ROOTSET = 0x4000
 # his pawn's SocketComponent_226..233 Translations (pawn space: X forward, Y right, Z up)
 TO_FOLLOW = ((13.83, -150.24, 92.0), (47.64, 195.77, 92.0), (144.46, -60.76, 140.25), (140.32, 109.44, 128.5),
@@ -462,6 +492,20 @@ def _drive(actor, vel) -> None:
     actor.Acceleration = _vec(*(_mul(vel, 1.0 / n) if n > 1e-3 else (0.0, 0.0, 0.0)))
 
 
+SAINT_MATERIAL = ("MaterialInstanceConstant", "Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_SupportDrone")
+
+
+def _materials(menu) -> list:
+    """His own ethereal material (TPS's Mati_Wilhelm_SupportDrone on Master_CreatureEthereal, shaders in his package's
+    cache: tools/wilhelm_shaders.py), which his digistruct-in drives; the menu Saint's stand-in (on BL2's Master_Player)
+    only when it is missing."""
+    own = _find(*SAINT_MATERIAL)
+    if own is not None:
+        return [own] * max(1, len(menu.Materials))
+    _log_once("no-mat", f"{SAINT_MATERIAL[1]} not resident: Saint wears the menu stand-in")
+    return list(menu.Materials)
+
+
 def _saint_class(template):
     """An AIClassDefinition like Wolf's named "Saint", built once per session in Transient and rooted (found again
     before building: construct_object over an existing object reinitialises it)."""
@@ -502,7 +546,7 @@ def _spawn_pawn(pawn, loc, rot, menu, tree):
     comp.AnimSets = list(menu.AnimSets)
     if tree is not None:
         comp.SetAnimTreeTemplate(tree)
-    for k, mat in enumerate(menu.Materials):
+    for k, mat in enumerate(_materials(menu)):
         if mat is not None:
             comp.SetMaterial(k, mat)
     comp.SetTranslation(_vec(0.0, 0.0, 0.0))
@@ -525,6 +569,9 @@ def _spawn_pawn(pawn, loc, rot, menu, tree):
         ("level", lambda: (actor.SetExpLevel(pawn.GetExpLevel()), actor.SetGameStage(pawn.GetExpLevel()))),
         ("health", lambda: (actor.SetMaxHealth(SAINT_HEALTH), actor.SetHealth(SAINT_HEALTH))),
         ("no shield", lambda: actor.DestroyShieldArmor()),           # Wolf's; TPS's Saint has none (R7.2)
+        # his own voice: Wolf's archetype brings Wolf's name tag (PersonalAssistant); Saint's lines answer to
+        # PersonalAssistant2 in the same dialog group
+        ("voice", lambda: actor.SetDialogNameTag(_find("WillowDialogNameTag", SAINT_NAME_TAG))),
     )
     for label, fn in steps:
         try:
@@ -540,7 +587,24 @@ def _spawn_pawn(pawn, loc, rot, menu, tree):
     return actor
 
 
-def _spawn(pawn) -> None:
+def _digistruct_in(actor) -> None:
+    effect = _find(*DIGI_IN)
+    if effect is None:
+        _log_once("no-digi", f"{DIGI_IN[1]} not resident: no digistruct-in")
+        return
+    try:
+        beh = unrealsdk.construct_object("Behavior_CoordinatedEffect", actor, "WilhelmSaintDigiIn", 0, None)
+        beh.Effect = effect
+        beh.Status = unrealsdk.find_enum("EChangeStatus").CHANGE_Enable
+        beh.ApplyBehaviorToContext(ContextObject=actor, KernelInfo=unrealsdk.make_struct("BehaviorKernelInfo"),
+                                   SelfObject=actor, MyInstigatorObject=actor, OtherEventParticipantObject=None,
+                                   EventData=unrealsdk.make_struct("BehaviorParameters"))
+        _log_once("digi", "digistruct-in on Saint")
+    except Exception:  # noqa: BLE001
+        _log_once("digi-fail", "Saint's digistruct-in failed: " + traceback.format_exc().splitlines()[-1])
+
+
+def _spawn(pawn, at=None) -> None:
     menu = _find(*MENU_SAINT)
     # the menu Saint's tree is the one the build set (GD_SupportDrone is renamed under WilhelmCopy_ in the package)
     tree = (menu.AnimTreeTemplate if menu is not None else None) or _find(*SAINT_TREE)
@@ -550,7 +614,7 @@ def _spawn(pawn) -> None:
     L = pawn.Location
     yaw = int(pawn.Rotation.Yaw)
     o = _rotz(TO_FOLLOW[0], yaw)
-    loc = _vec(L.X + o[0], L.Y + o[1], L.Z + o[2])
+    loc = _vec(L.X + o[0], L.Y + o[1], L.Z + o[2]) if at is None else _vec(*at)
     if AS_PAWN:
         try:
             actor = _spawn_pawn(pawn, loc, _rot(0, yaw + 32768), menu, tree)
@@ -561,6 +625,8 @@ def _spawn(pawn) -> None:
             _drive(actor, (0.0, 0.0, 0.0))
             _state.update(actor=actor.Name, owner=pawn.Name, m=None)
             _remember(actor)
+            _state["hold_until"] = time.monotonic() + SUMMON_HOLD
+            _digistruct_in(actor)
             _log(f"spawned {actor.Name} (pawn)")
             _start_fx(actor)
             _play(actor, SOUND_IN)
@@ -576,7 +642,7 @@ def _spawn(pawn) -> None:
     comp.AnimSets = list(menu.AnimSets)
     if tree is not None:
         comp.SetAnimTreeTemplate(tree)
-    for k, mat in enumerate(menu.Materials):
+    for k, mat in enumerate(_materials(menu)):
         if mat is not None:
             comp.SetMaterial(k, mat)
     actor.SetDrawScale(SAINT_SCALE)
@@ -679,7 +745,16 @@ def _started(skill) -> None:
     ServerDestroySupportDrone at its end), not with Wolf's pawn, which outlived the skill (2026-10-07)."""
     if _ours(skill) and not _state.get("skill_on"):
         _state["skill_on"] = True
+        _state["thrown_until"] = time.monotonic() + THROWN_WAIT
+        apply_digi_scale()
         _log("action skill started")
+        from . import throw
+        throw.schedule()
+        try:
+            from . import voice
+            voice.trigger(skill.MyWillowPlayerPawn or None, voice.ACTION_SKILL_LINE)
+        except Exception:  # noqa: BLE001
+            _log_once("askill-line", "his action-skill line failed: " + traceback.format_exc().splitlines()[-1])
 
 
 def _ended(skill) -> None:
@@ -718,6 +793,25 @@ def _no_damage(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
     if is_saint(obj):
         return Block
     return None
+
+
+@hook("WillowGame.WillowProjectile:Explode", Type.PRE)
+def _spawner_burst(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    """His spawner projectile bursts (throw.py): Saint appears there, as TPS's IO did."""
+    try:
+        d = obj.Definition
+        if d is None or d.Name != SAINT_SPAWNER or not _state.get("skill_on"):
+            return
+        from mods_base import get_pc
+        pc = get_pc()
+        pawn = pc.Pawn if pc is not None else None
+        if pawn is None or obj.Instigator is None or obj.Instigator.Name != pawn.Name or _current() is not None:
+            return
+        L = obj.Location
+        _state["thrown_until"] = 0.0
+        _spawn(pawn, (L.X, L.Y, L.Z))
+    except Exception:  # noqa: BLE001
+        _log_once("burst-fail", "Saint at the burst failed: " + traceback.format_exc().splitlines()[-1])
 
 
 @hook("Engine.GameInfo:PreCommitMapChange", Type.PRE)
@@ -783,7 +877,10 @@ def tick(pc) -> None:
         # the full scan (_actor / _saints: find_all twice) only when he is missing or the skill just ended: run
         # every second it was a once-a-second hitch (2026-10-07)
         if want:
-            if _current() is None and _actor() is None and _state["spawn_failed"] < 3:
+            # thrown out (throw.py): he appears at his spawner's burst (_spawner_burst); the tick spawns him only if
+            # no burst came within THROWN_WAIT
+            if (time.monotonic() >= _state.get("thrown_until", 0.0) and _current() is None and _actor() is None
+                    and _state["spawn_failed"] < 3):
                 _spawn(pawn)
         elif _state.get("was_out") or _state["actor"]:
             saints = _saints()
@@ -976,6 +1073,14 @@ def frame(pc, dt: float) -> None:
                 _log_once("path-miss", f"Saint not found by path {_state.get('path')}: scanning (4/s at most)")
         if pawn is None or actor is None:
             return
+        if time.monotonic() < _state.get("hold_until", 0.0):
+            _drive(actor, (0.0, 0.0, 0.0))      # his summon: still where he appeared (the TPS glide starts after)
+            if _state.get("fx"):
+                try:
+                    _place_fx(actor, _fx_comp)
+                except Exception:  # noqa: BLE001
+                    pass
+            return
         dt = min(dt, 0.1)
         L = pawn.Location
         A = (L.X, L.Y, L.Z)
@@ -1062,4 +1167,4 @@ def status(pc) -> str:
             f"movement {'BROKEN' if _state['broken'] else 'ok'}, heal: {_state['heal']}")
 
 
-HOOKS = [_no_damage, _before_map_change, _base_started, _skill_started, _base_ended, _skill_ended]
+HOOKS = [_no_damage, _spawner_burst, _before_map_change, _base_started, _skill_started, _base_ended, _skill_ended]

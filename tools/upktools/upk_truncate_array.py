@@ -58,6 +58,13 @@ def main(src, dst, export_path, tag_path, new_count):
     rel_size, rel_from, rel_to, rel_count = size_pos - off, cut_from - off, cut_to - off, body - 4 - off
     struct.pack_into("<i", blob, rel_size, psize - removed)
     struct.pack_into("<i", blob, rel_count, new_count)
+    # a nested array: every array it sits in shrinks by as much (their size fields, 12 bytes before their bodies);
+    # left alone, WeaponActions / Actions of a weapon hold kept their old sizes and the export stopped parsing
+    # (Wilhelm's 1st-person melee, 2026-10-07)
+    for h_path, h_kind, h_body, h_len in hits:
+        if h_path != tag_path and h_kind in ("ArrayProperty", "StructArray") and h_body <= cut_from and cut_to <= h_body + h_len:
+            rel = h_body - 12 - off
+            struct.pack_into("<i", blob, rel, struct.unpack_from("<i", blob, rel)[0] - removed)
     blob = bytes(blob[:rel_from]) + bytes(blob[rel_to:])
     data = bytearray(t)
     new_off = len(data)

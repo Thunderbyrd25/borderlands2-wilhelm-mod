@@ -75,17 +75,30 @@ ROOTS = (
     "CD_Heads_Enforcer_MainGame",                   # CubeForCode, the head component's placeholder
     "cd_skins_enforcer_maingame",
     "Anim_Soldier",                                 # TPS's 3-sequence subset of Axton's FP set (his FP melee)
+    # his 1st-person unarmed punch: TPS's 1st_Person_Unarmed has it, BL2's same-named set (ours from Gaige's package,
+    # WilhelmCopy_ = his alone) does not; same 47 bone tracks in the same order, so the one sequence joins ours (9d)
+    "Anim_1st_Person.1st_Person_Unarmed.Melee_Unarmed",
+    # his voice and Wolf's / Saint's (2026-10-07): his player dialog group + 4 event tags, the PersonalAssistant
+    # group, name tags and 19 event tags; his name tag DialogName_PL_Enforcer comes from TPS's Startup (DIALOG_STARTUP)
+    "GD_Cork_Dialog_Player.VOBD_Player_Enforcer",
+    "GD_Cork_Dialog_Friend_PA",
 ) + (
     # gate 2: Wolf (the action skill's native pet slot spawns him from his balance; docs/wilhelm-port.md "Gate 2")
     "GD_Cork_PersonalAssistant",                    # pawn, AI, class, body, anims, flags, pools, shield skill
     "GD_Balance_SkillActors.PersonalAssistant",     # Pawn_Balance_PersonalAssistant
     "Weap_Co_WilhelmDrone",                         # Wolf's and Saint's meshes, physics, materials, textures
+    "Common_Co_Materials.MasterMaterials.Master_CreatureEthereal",   # their materials' master (TPS-only)
     "Anim_Co_WilhelmDrone",
     "GD_ProbeShared",                               # TPS's probe enemies' shared body, death, stagger, stances
     "GD_Enforcer_Skills.Projectiles.AirPower_Projectile",
     "GD_Enforcer_Skills.Projectiles.AirPower_Projectile_Corrosive",
     "GD_Enforcer_Skills.Projectiles.Projectile_OmegaStrike",
     "GD_Enforcer_Skills.Projectiles.Projectile_OmegaStrike_Child",
+    "GD_Enforcer_Skills.Projectiles.Projectile_WolfSpawner",      # the throw-out (tools/wilhelm_skills.py WOLF_SPAWNER)
+    # Saint's digistruct-in: TPS's own curves and timing; its OverrideMaterial (his ethereal TPS material, SKIP_PATHS)
+    # comes through None, so the curves run on his current (BL2 Master_Player) material
+    "GD_CoordinatedEffects.Digistruct_In_Saint",
+    "GD_Enforcer_Skills.Projectiles.Projectile_SaintSpawner",
     "GD_Explosions.explosive.Explosion_ExplosiveMaster_Loader_RPG",     # his rockets' damage
     "GD_PlayerVehicleShared.DamageMultipliers.Init_PlayerVehicleProjectileDamage",
     # shared definitions his AI reads, not in Gaige's package (in BL2 they are map-cooked); moved under
@@ -152,13 +165,15 @@ BL2_FX_SOURCES = ("Boss_Cliffs_CombatLoader", "TundraTrain_Dynamic", "Grass_P") 
 # exports under the roots that are not copied by path: the drone instances of TPS's Master_CreatureEthereal (BL2
 # has no such master and no shaders for it; the drones draw their _Menu instances of BL2's Master_Player until
 # the ethereal look is ported) and the digistruct-out one (gate 2b)
-SKIP_PATHS = ("Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone",
-              "Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone_DigistructOut",
-              "Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_SupportDrone")
+# Wolf's and Saint's own ethereal materials are copied (2026-10-08, user: "Port TPS materials"): their master
+# Common_Co_Materials...Master_CreatureEthereal (a TPS-only path, WilhelmCopy_ in the package) with TPS's shaders
+# converted into his package's cache (tools/wilhelm_shaders.py). The digistruct-out one stays out: its master sits at
+# Common_Materials.Creature.Master_CreatureDigistruct, a path BL2 cooks too (Common_Materials keeps its name).
+SKIP_PATHS = ("Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone_DigistructOut",)
 # a copied mesh's material list replaced (its own names TPS-only materials)
 MESH_MATERIALS = {
-    "Weap_Co_WilhelmDrone.Mesh.Skel_Wilhelm_CombatDrone": ["Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone_Menu"],
-    "Weap_Co_WilhelmDrone.Mesh.Skel_Wilhelm_SupportDrone": ["Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_SupportDrone_Menu"],
+    "Weap_Co_WilhelmDrone.Mesh.Skel_Wilhelm_CombatDrone": ["Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone"],
+    "Weap_Co_WilhelmDrone.Mesh.Skel_Wilhelm_SupportDrone": ["Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_SupportDrone"],
 }
 # TPS-only behaviours inside a copied graph: copied, emptied and re-classed (their class import overwritten by
 # STALE_IMPORTS) so the graph keeps a real, harmless node where TPS had one (the Jack mod's retype pass).
@@ -214,12 +229,12 @@ MARKER = ("GD_Enforcer_Streaming.Pawn_Enforcer", None, "GD_Tulip_Mechro_Streamin
 # arrays whose only elements became None in the copy (TPS-only attributes, his dialog group, breathing sounds):
 # emptied rather than left holding None for native code to walk
 EMPTY_ARRAYS = (("GD_Enforcer_Streaming.Pawn_Enforcer", "AttributeStartingValues"),
-                ("GD_Enforcer_Streaming.BodyClass_Enforcer", "DialogGroups"),
                 ("GD_Enforcer_Streaming.BodyClass_Enforcer", "BreathingLoops"),
-                # Wolf: the enemy shield pool (BL2 map data), his dialog group and pain lines (dialog: gate 2b)
-                ("GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant", "DefaultItemPoolList"),
-                ("GD_Cork_PersonalAssistant.Character.BodyClass_Cork_PersonalAssistant", "DialogGroups"),
-                ("GD_Cork_PersonalAssistant.Character.BodyClass_Cork_PersonalAssistant", "PainDialogLines"))
+                # Wolf: the enemy shield pool (BL2 map data). His and Wilhelm's DialogGroups / PainDialogLines stay:
+                # their dialog is copied now (ROOTS, DIALOG_STARTUP)
+                ("GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant", "DefaultItemPoolList"))
+# TPS Startup objects his dialog needs (step 1c): his player name tag (BodyClass_Enforcer.DialogName)
+DIALOG_STARTUP = ("GD_Cork_Dialog_Player.VOBD_Player_Enforcer.DialogName_PL_Enforcer",)
 # class imports nothing uses once the nodes are retyped; their entries are overwritten with a copy of a resolvable
 # import (the upk_dedupe_packages way) so the table names no class BL2 lacks
 STALE_IMPORTS = {"WillowGame.OzWillowAnimNode_OptimizeCondition": "Engine.AnimNodeBlend",
@@ -622,7 +637,7 @@ def main():
     tps_startup = wc.decompressed(wc.TPS_SOURCES["main"], "Startup")
     sp = Pkg(tps_startup)
     from_startup = [sp.full_path(j + 1) for j in range(len(sp.exports))
-                    if any(sp.full_path(j + 1) == r or sp.full_path(j + 1).startswith(r + ".") for r in ws.STARTUP_ROOTS)]
+                    if any(sp.full_path(j + 1) == r or sp.full_path(j + 1).startswith(r + ".") for r in ws.STARTUP_ROOTS + DIALOG_STARTUP)]
     copy(cur, tps_startup, step(1, "tps_startup_copy"), from_startup, export_outers=True)
     tool("upk_relayout", step(1, "tps_startup_copy"), step(1, "tps_startup"))
     cur = step(1, "tps_startup")
@@ -691,7 +706,7 @@ def main():
         tool("upk_truncate_array", cur, out, export, tag, keep)
         log(f"  {export}.{tag} cut to {keep}")
         cur = out
-    neutralize = NEUTRALIZE + tuple(ws.tps_only(src))
+    neutralize = NEUTRALIZE + tuple(ws.tps_only(src)) + ws.SAINT_SPAWNER_STUBS + (ws.GAIGE_POP_SPAWN, ws.WOLF_SPAWN_NODE)
     if neutralize:
         out = step(9, "neutralized")
         tool("upk_neutralize", cur, out, "--retype=WillowGame.Behavior_DebugMessage", "--exact", *neutralize)
@@ -798,6 +813,26 @@ def main():
     cur = step(59, "heal_constraints")
     log(f"  {ws.SAINT_MESH}: {ws.SAINT_TREE}, offset {ws.SAINT_OFFSET}; attachments {ws.MENU_ONLY_ATTACHMENTS} off "
         f"{ws.SAINT_SWITCH}")
+
+    log("9d. the throw-out: spawner projectiles' mesh (BL2's) (tools/wilhelm_skills.py)")
+    tool("upk_relayout", cur, step(60, "throw_eof"))
+    tool("upk_add_import", step(60, "throw_eof"), step(61, "throw_import"), f"{ws.SPAWNER_MESH}|Engine|StaticMesh")
+    cur = step(61, "throw_import")
+    for k, comp in enumerate(ws.SPAWNER_MESH_COMPONENTS):
+        tool("upk_set_tag", cur, step(62 + k, "throw_mesh"), comp, "StaticMesh", ws.SPAWNER_MESH)
+        cur = step(62 + k, "throw_mesh")
+    tool("upk_relayout", cur, step(66, "unarmed_eof"))
+    tool("upk_append_array", step(66, "unarmed_eof"), step(67, "unarmed_seq"), "Anim_1st_Person.1st_Person_Unarmed",
+         "Sequences", "Anim_1st_Person.1st_Person_Unarmed.Melee_Unarmed")
+    cur = step(67, "unarmed_seq")
+    # his 1st-person melee: TPS's third entry (Melee_Unarmed, under a TPS-only OzInstanceDataExpressionEvaluator "no
+    # weapon" check, stripped by SKIP_CLASSES) was left unconditioned, playing an anim his arms lack; the armed
+    # 'Melee' entry before it is TPS's punch
+    tool("upk_truncate_array", cur, step(65, "melee1st"), "GD_Enforcer_Streaming.WeaponHolds1st.WeaponHold1st_Enforcer_Default",
+         "WeaponActions[0].Actions[0].Animations", 2)
+    cur = step(65, "melee1st")
+    # (Wolf's spawner's own population node is stubbed: Mods/Wilhelm/throw.py spawns him at the burst, saved as
+    # 'DeathTrap')
 
     log("10. tables to EOF")
     final = os.path.join(WORK, OUT_NAME)

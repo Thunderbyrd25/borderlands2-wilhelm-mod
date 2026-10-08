@@ -71,6 +71,7 @@ RENAMED = {"CD_Mechro_Head_Default": "CD_Wilhelm_Head_Default", "CD_Mechro_Skin_
            "GD_Tulip_Mechro_Streaming_SF": "GD_Wilhelm_SF"}
 COPY_PREFIX = "WilhelmCopy_"
 DEFS = "GD_DefaultCustoms_Wilhelm.Wilhelm"
+BODY_CLASS = "GD_Enforcer_Streaming.BodyClass_Enforcer"
 DEFAULTS = (  # kind, Gaige's package, her data path, our data path, definition leaf, display name, the data's tags
     ("head", "CD_Mechro_Head_Default_SF", "CD_Mechro_Head_Default.Default", "CD_Wilhelm_Head_Default.Default",
      "Head_Default", "Wilhelm", {"HeadMesh": "CD_Heads_Enforcer_MainGame.Skel_Enf000|SkeletalMesh"}),
@@ -188,6 +189,14 @@ def build() -> str:
             c.tool("upk_set_str", d, prop, text)
             c.tool("upk_relayout")
 
+    log("4c. his body's custom head / skin slots: his defaults, not TPS's")
+    # BodyComposition.Attachments[54] / [55] (IDT_CustomHead / IDT_CustomSkin) named TPS's GD_DefaultCustoms_MainGame.
+    # Enforcer.Head_Default / Skin_Default: unresolved (None) alone, but the Claptastic Voyage mod's CV_TPSBase_SF ships
+    # that path with PackageName CD_Enforcer_Head_Default, a file BL2 lacks: "I/O failure operating on
+    # 'CD_Enforcer_Head_Default_SF'" loading a Wilhelm save (2026-10-07)
+    for slot, leaf in ((54, "Head_Default"), (55, "Skin_Default")):
+        c.tool("upk_set_tag", BODY_CLASS, f"BodyComposition.Attachments[{slot}].Data.Object",
+               f"{DEFS}.{leaf}|CustomizationDefinition")
     log("4b. BL2's enum values for TPS-only ones (tools/enum_audit.py: his body atlas group drew him flat green)")
     import enum_audit
     todo = enum_audit.fixes(c.cur)
@@ -202,8 +211,15 @@ def build() -> str:
     log("5. dead bytes out, tables at the end")
     c.tool("upk_compact")
     c.tool("upk_relayout")
+    log("6. Wolf's and Saint's ethereal materials' TPS shaders, converted to BL2's format (tools/wilhelm_shaders.py; "
+        "after compact: absolute offsets)")
+    import wilhelm_shaders
+    shaded = os.path.join(WORK, "shaders.upk")
+    r = wilhelm_shaders.add_cache(c.cur, shaded, TPS_STREAMING, log)
+    if r["missing"]:
+        raise SystemExit(f"drone materials without a shader map: {r['missing']}")
     out = os.path.join(WORK, OUT_NAME)
-    shutil.copyfile(c.cur, out)
+    shutil.copyfile(shaded, out)
     return out
 
 
@@ -212,7 +228,8 @@ def check(out: str) -> None:
     paths = [pkg.full_path(j + 1) for j in range(len(pkg.exports))]
     tops = {p.split(".")[0] for p in paths}
     allowed = OWN_NAMESPACES | KEEP | set(RENAMED.values())
-    stray = sorted(t for t in tops if t not in allowed and not t.startswith((COPY_PREFIX, "ObjectReferencer")))
+    stray = sorted(t for t in tops if t not in allowed and t != "SeekFreeShaderCache"     # the drones' (step 6)
+                   and not t.startswith((COPY_PREFIX, "ObjectReferencer")))
     if stray:
         raise SystemExit(f"top-level names not of Wilhelm's own: {stray[:10]}")
     gaige = sorted(t for t in tops if any(k in t for k in ("Tulip", "Mechro")) and not t.startswith(COPY_PREFIX))

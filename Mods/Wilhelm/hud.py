@@ -28,6 +28,9 @@ BAR, HEALTH, SHIELD = CLIP + ".bar", CLIP + ".DroneHealth", CLIP + ".DroneShield
 DRAIN_FRAMES = 96
 END_FRAME = 97
 END_SECONDS = 0.7
+# the burst (frames 97-110 at 24 fps, ~0.6 s) starts this long before the bar runs out, so it plays while the skill is
+# still on: held off at the end, the HUD dropped the clip anyway and nothing showed (2026-10-07)
+END_LEAD = 0.65
 PERIOD = 0.1
 _state = {"next": 0.0, "on": False, "failed": False, "logged": set(), "pending": None, "passthrough": False}
 
@@ -99,8 +102,8 @@ def _drone_frames(pc) -> tuple:
 @hook("WillowGame.WillowPawn:NotifyHUDOfEnableActionSkill", Type.PRE)
 def _hud_off(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
     """His skill's HUD-off: the bar's end burst plays, the notify follows END_SECONDS later (_send_pending)."""
-    if _state["passthrough"] or args.bEnable or not character.is_wilhelm(obj):
-        return None
+    if _state["passthrough"] or args.bEnable or not character.is_wilhelm(obj) or _state.get("burst"):
+        return None                                  # (the burst already played as the bar ran out)
     try:
         from mods_base import get_pc
         pc = get_pc()
@@ -180,10 +183,23 @@ def frame(pc) -> None:
                 _show(movie, SHIELD, False)
             return
         _state["on"] = True
-        bar = 1 + int(round(min(1.0, t) * (DRAIN_FRAMES - 1)))
-        if not _seek(movie, BAR, bar):
-            _log_once("no-clip", f"{BAR} not in the HUD: his meter clip is not loaded (Gaige's or Axton's bar shows)")
-            return
+        try:
+            duration = float(pc.GetActionSkillDuration())
+        except Exception:  # noqa: BLE001
+            duration = 35.0
+        if duration > 0 and (1.0 - min(1.0, t)) * duration <= END_LEAD:
+            if not _state.get("burst"):
+                clip = _clip(movie, BAR)
+                if clip is not None:
+                    clip.GotoAndPlayI(frame=END_FRAME)
+                    _state["burst"] = True
+                    _log_once("burst", "his bar's end burst plays as the skill runs out")
+        else:
+            _state["burst"] = False
+            bar = 1 + int(round(min(1.0, t) * (DRAIN_FRAMES - 1)))
+            if not _seek(movie, BAR, bar):
+                _log_once("no-clip", f"{BAR} not in the HUD: his meter clip is not loaded (Gaige's or Axton's bar shows)")
+                return
         _log_once("driving", "driving his meter (bar + Wolf's health / shield)")
         for path, value in zip((HEALTH, SHIELD), _drone_frames(pc)):
             if value > 0:

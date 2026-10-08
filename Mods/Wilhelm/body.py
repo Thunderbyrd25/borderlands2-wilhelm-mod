@@ -31,7 +31,7 @@ from unrealsdk.commands import add_command
 from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from . import character, customs, hud, menucam, package, rooting, saint, wolf
+from . import character, customs, hud, menucam, package, reactions, rooting, saint, throw, wolf
 
 SWITCHES = {"fist": "PowerFistActive", "legs": "ShockAbsorbersActive", "cannon": "VengeanceCannonTrained"}
 _state = {"switches": {}, "blocked": {}, "next_check": 0.0}
@@ -95,6 +95,8 @@ def _switch_guard(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
 def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     saint.frame(obj, float(args.DeltaTime))
     hud.frame(obj)
+    throw.frame(obj)
+    reactions.frame(obj)
     now = time.monotonic()
     if now < _state["next_check"]:
         return
@@ -218,6 +220,11 @@ def _command(line: str, cmd_len: int) -> None:
     try:
         if what == "status":
             _status()
+        elif what == "digi":
+            _log(saint.apply_digi_scale(float(words[1]) if len(words) > 1 else None))
+        elif what == "say" and len(words) > 1:
+            from . import voice
+            _log("say: " + voice.say(words[1]))
         elif what in SWITCHES:
             _switch(what, words[1] if len(words) > 1 else None)
         elif what == "view":

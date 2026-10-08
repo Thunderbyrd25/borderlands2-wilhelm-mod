@@ -56,6 +56,26 @@ COOLDOWN_ATTRIBUTE = "GD_Tulip_Mechromancer_Skills.Action.Cooldown_DeathTrap"
 # (no throw); TPS's OnWolfActivate plays Anim_ThrowDrones ("Throw_Drones", 1st person "Throw_Turret")
 SUMMON_MOVE_BEHAVIOR = "GD_Tulip_Mechromancer_Skills.Action.ActionSkill_DeathTrap.BehaviorProviderDefinition_15.Behavior_SpecialMove_10"
 SUMMON_MOVE = "GD_Enforcer_Streaming.Anims.Anim_ThrowDrones"
+# TPS's throw-out (research 2026-10-07): at +0.10 s two spawner projectiles leave him, 19 degrees left (Wolf) and right
+# (Saint) of his aim; ~0.3 s later each bursts (Digistruct_Completed_Part) and its drone appears there. Ours: the
+# projectiles are copied and fired by Mods/Wilhelm/throw.py; Gaige's immediate population spawn is stubbed; Wolf's
+# spawner saves him as 'DeathTrap' so Gaige's pet slot still binds him (DeathtrapActionSkill.SetInstanceData);
+# Saint's spawner's TPS-only interactive-object spawn is stubbed and Python spawns Saint at its burst.
+WOLF_SPAWNER = "GD_Enforcer_Skills.Projectiles.Projectile_WolfSpawner"
+SAINT_SPAWNER = "GD_Enforcer_Skills.Projectiles.Projectile_SaintSpawner"
+SPAWNER_MESH_COMPONENTS = (WOLF_SPAWNER + ".StaticMeshComponent_2140", SAINT_SPAWNER + ".StaticMeshComponent_3462")
+SPAWNER_MESH = "FX_WEP_Shared.Meshes.RL_Rocket_Child"      # BL2 Startup (TPS's RL_Rocket_Child_V2 is TPS-only)
+WOLF_SPAWN_NODE = WOLF_SPAWNER + ".BehaviorProviderDefinition_1.Behavior_SpawnFromPopulationSystem_3"
+# stubbed too: its graph places Wolf ~29,000 u off in BL2 (the offset math); throw.py spawns him at the burst with the
+# node's own factory (kept: a stubbed node keeps its child objects)
+_SAINT_BPD = SAINT_SPAWNER + ".BehaviorProviderDefinition_1."
+SAINT_SPAWNER_STUBS = (_SAINT_BPD + "Behavior_SpawnFromPopulationSystem_25",
+                       _SAINT_BPD + "Behavior_AddInstanceDataFromBehaviorContext_276",
+                       _SAINT_BPD + "Behavior_AddInstanceDataFromBehaviorContext_277",
+                       _SAINT_BPD + "Behavior_FollowAllegiance_25",
+                       _SAINT_BPD + "Behavior_SpawnParticleSystem_426")
+GAIGE_POP_SPAWN = ("GD_Tulip_Mechromancer_Skills.Action.ActionSkill_DeathTrap.BehaviorProviderDefinition_15."
+                   "Behavior_SpawnFromPopulationSystem_8")
 ACTION_FACTORY = ("GD_Tulip_Mechromancer_Skills.Action.ActionSkill_DeathTrap.BehaviorProviderDefinition_15."
                   "Behavior_SpawnFromPopulationSystem_8.PopulationFactoryBalancedAIPawn_0")
 ACTION_NAME = "Wolf and Saint"

@@ -41,6 +41,10 @@ OBJECT_KINDS = {"ObjectProperty", "ClassProperty", "ComponentProperty", "Interfa
 # indices (WillowAIDefinition.NodeList[n].Children = [1, 2, 14]). Remapped as objects they became export numbers
 # (6573 ...) and BL2's AI tick asserted on the first Wolf (Array.h 605, Wilhelm mod 2026-10-04).
 INT_ARRAYS_IN = {("Children", ".NodeList[")}
+# (array name, path fragment) where a name the catalogue calls "mixed" holds objects: a GearboxDialogGroup's Nodes are
+# its dialog acts (Nodes is an int array elsewhere). Left raw, Wolf's group kept TPS's export 10237 and BL2's load died
+# on "Bad export index 10236/9668"; Wilhelm's 58 pointed at random exports (2026-10-07).
+OBJECT_ARRAYS_IN = {("Nodes", "DialogGroup")}
 # 8-byte-element arrays that hold names: an array of 2n object refs is 8n bytes too, so the list is
 # explicit. upk_fix_name_arrays.py keeps the tags found in the port; without them a copied
 # BehaviorProviderDefinition.ImplementedCustomEvents came through raw (2026-09-26).
@@ -276,7 +280,8 @@ class Copier:
                         r = self.remap_block(data, r, body + blen, f"{where}.{pname}[{k}]")
                 elif count and blen == 4 * count and any(pname == n and ctx in where for n, ctx in INT_ARRAYS_IN):
                     pass                                    # ints by context (INT_ARRAYS_IN): left as they are
-                elif count and blen == 4 * count and (pname in OBJECT_ARRAYS or ARRAY_KINDS.get(pname) in ("object", "object4")):
+                elif count and blen == 4 * count and (pname in OBJECT_ARRAYS or ARRAY_KINDS.get(pname) in ("object", "object4")
+                                                      or any(pname == n and ctx in where for n, ctx in OBJECT_ARRAYS_IN)):
                     vals = [struct.unpack_from("<i", data, body + 4 * k)[0] for k in range(count)]
                     if all(-len(s.imports) <= v <= len(s.exports) for v in vals):
                         for k, v in enumerate(vals):
