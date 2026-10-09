@@ -167,6 +167,24 @@ FX_ROOTS = (
     "GD_Enforcer_Skills.Particles.Part_ZeroHour_RegenRing",
     # Laser Guided's marker on the painted enemy (hunterkiller.py; TPS: LaserGuided_Target's graph)
     "FX_CO_Enforcer.Particles.PS_LaserGuided_Target",
+    # Wolf's shield: his balance's DefaultItemPoolList (TPS: the enemy "Orb Shield", one Tediore enemy grade). BL2 cooks
+    # the same pool, balance and definition into map packages only (TundraTrain_Dynamic): BL2's copies, so his pool
+    # entry resolves (without it he had a ~1 point shield that "recharged" at once, user 2026-10-09)
+    "GD_ItempoolsEnemyUse.Shields.Pool_Shields_Standard_EnemyUse",
+    "GD_ItemGrades.Shields_Enemy.ItemGrade_Gear_Shield_Enemy_Standard",
+    "GD_Shields.A_Item_BaseEnemy.Shield_Enemy_Standard",
+    # and its size: his Pool_Shield's Init_DroneShield multiplies Init_EnemyShield_CapacityMaxValue, whose level curve
+    # (Init_EnemyBaseShieldMaxValue) and per-player term were not copied: None, so his shield was 2 points (the class's
+    # x2 alone, 2026-10-09). BL2 cooks the enemy shield formulas into map packages too: its own copies
+    "GD_Balance_HealthAndDamage.Shields.Init_EnemyBaseShieldMaxValue",
+    "GD_Balance_HealthAndDamage.Shields.Init_EnemyShield_AdditionalShieldCapacityPerPlayer",
+    "GD_Balance_HealthAndDamage.Shields.Init_EnemyShield_CapacityMaxValue",
+    "GD_Balance_HealthAndDamage.Shields.Init_EnemyShieldOnIdleRegenDelay",
+    "GD_Balance_HealthAndDamage.Shields.Init_EnemyShieldOnIdleRegenRate",
+    "GD_Balance_HealthAndDamage.AIParameters.Attribute_EnemyShieldMaxValueMultiplier",
+    "GD_Balance_HealthAndDamage.AIParameters.Attribute_EnemyShieldOnIdleRegenDelayMultiplier",
+    "GD_Balance_HealthAndDamage.AIParameters.Attribute_EnemyShieldOnIdleRegenRateMultiplier",
+    "GD_Balance.WeightingPlayerCount.Enemy_HealthBoost_PerPlayerPerPlaythroughByChampion",
     # his death: explosion and gibs
     "FX_CREA_Drone.Particles.Part_Surveyor_Explosion",
     "FX_CREA_EXPLoader.Particles.Part_Loader_Gib_Fire",
@@ -243,10 +261,9 @@ MARKER = ("GD_Enforcer_Streaming.Pawn_Enforcer", None, "GD_Tulip_Mechro_Streamin
 # arrays whose only elements became None in the copy (TPS-only attributes, his dialog group, breathing sounds):
 # emptied rather than left holding None for native code to walk
 EMPTY_ARRAYS = (("GD_Enforcer_Streaming.Pawn_Enforcer", "AttributeStartingValues"),
-                ("GD_Enforcer_Streaming.BodyClass_Enforcer", "BreathingLoops"),
-                # Wolf: the enemy shield pool (BL2 map data). His and Wilhelm's DialogGroups / PainDialogLines stay:
-                # their dialog is copied now (ROOTS, DIALOG_STARTUP)
-                ("GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant", "DefaultItemPoolList"))
+                # Wolf's enemy shield pool is copied now (FX_ROOTS, BL2's own copy); his and Wilhelm's DialogGroups /
+                # PainDialogLines stay: their dialog is copied (ROOTS, DIALOG_STARTUP)
+                ("GD_Enforcer_Streaming.BodyClass_Enforcer", "BreathingLoops"))
 # TPS Startup objects his dialog needs (step 1c): his player name tag (BodyClass_Enforcer.DialogName)
 DIALOG_STARTUP = ("GD_Cork_Dialog_Player.VOBD_Player_Enforcer.DialogName_PL_Enforcer",)
 # class imports nothing uses once the nodes are retyped; their entries are overwritten with a copy of a resolvable

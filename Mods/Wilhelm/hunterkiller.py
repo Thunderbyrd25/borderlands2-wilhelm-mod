@@ -31,6 +31,7 @@ ACTION_SKILL = "WilhelmCopy_GD_Tulip_Mechromancer_Skills.Action.Skill_DeathTrap"
 DESUMMON = ("Behavior_SetAIFlag", "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant."
                                   "AIBehaviorProviderDefinition_1.Behavior_SetAIFlag_260")
 HEALTH_MIN = ("AttributeDefinition", "D_Attributes.HealthResourcePool.HealthMinValue")
+
 # TPS's LaserGuided_Target scales ReceivedAmplifyDamageModifier, which BL2's damage never reads for gun hits (it
 # stayed 1.0 with the skill active, 2026-10-09); BL2's own "takes more damage" (Zer0's DeathMark_Marked) scales
 # these five, so the skill's one effect becomes five of the same (MT_Scale 0.25, TARGET_Self on the enemy's mind)
@@ -124,7 +125,12 @@ def desummon(wolf, why: str) -> None:
 
 # ---------------------------------------------------------------- events
 def on_wolf(pc, wolf) -> None:
-    """A Wolf of his was bound (throw.py): he never dies outright (TPS retires him at <= 2 health)."""
+    """A Wolf of his was bound (throw.py): he never dies outright (TPS retires him at <= 2 health). His shield comes
+    from his balance's own enemy pool (the gate copies BL2's); its size is logged once."""
+    try:
+        _log_once("shield", f"Wolf's shield: {float(wolf.GetMaxShieldStrength()):.0f} max")
+    except Exception:  # noqa: BLE001
+        pass
     attr = _find(*HEALTH_MIN)
     if attr is None or wolf is None:
         return
