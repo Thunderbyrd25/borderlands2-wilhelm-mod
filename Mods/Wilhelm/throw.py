@@ -27,7 +27,7 @@ SPLIT = 19.0
 START = (80.0, 0.0, 0.0)
 WOLF_SPAWN_NODE = "Projectile_WolfSpawner.BehaviorProviderDefinition_1.Behavior_SpawnFromPopulationSystem_3"
 WOLF_DROP = -50.0                      # TPS: Wolf appears 50 u under the burst
-_state = {"due": None, "n": 0, "logged": set(), "wolf_burst": None}
+_state = {"due": None, "n": 0, "logged": set(), "wolf_burst": None, "wolf_only": False}
 
 
 def _log_once(key: str, msg: str) -> None:
@@ -36,9 +36,10 @@ def _log_once(key: str, msg: str) -> None:
         character.diag(f"throw: {msg}")
 
 
-def schedule() -> None:
-    """His action skill started: the drones leave his hand THROW_DELAY from now."""
+def schedule(wolf_only: bool = False) -> None:
+    """His action skill started: the drones leave his hand THROW_DELAY from now (wolf_only: Scramble's new Wolf)."""
     _state["due"] = time.monotonic() + THROW_DELAY
+    _state["wolf_only"] = wolf_only
 
 
 def _direction(pitch: int, yaw: int, offset_deg: float):
@@ -54,7 +55,8 @@ def _fire(pc) -> None:
     r = pc.Rotation
     pitch = ((int(r.Pitch) + 32768) % 65536) - 32768
     fired = []
-    for path, side in ((WOLF_SPAWNER, -SPLIT), (SAINT_SPAWNER, SPLIT)):
+    pairs = ((WOLF_SPAWNER, -SPLIT),) if _state.get("wolf_only") else ((WOLF_SPAWNER, -SPLIT), (SAINT_SPAWNER, SPLIT))
+    for path, side in pairs:
         try:
             pdef = unrealsdk.find_object("ProjectileDefinition", path)
         except ValueError:
@@ -143,6 +145,8 @@ def _bind_wolf(pawn, burst) -> None:
         return
     data = unrealsdk.make_struct("InstanceDataUnion", Name="DeathTrap", Type=6, Object=best)
     pawn.SetInstanceData(data, True)
+    from . import hunterkiller
+    hunterkiller.on_wolf(pawn.Controller, best)
     bound = getattr(skill, "DeathTrap", None)
     _log_once("wolf-bound", f"Wolf {best.Name} at his burst ({round(dist ** 0.5)} u from it); pet slot "
                             f"{bound.Name if bound is not None else 'still empty'}")

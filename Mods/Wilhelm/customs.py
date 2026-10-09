@@ -200,11 +200,12 @@ def register(why: str = "") -> str:
         if added:
             notes.append(f"{len(added)} listed" + (f" ({', '.join(added)})" if len(added) <= 4 else ""))
         _state["listed_len"] = len(m.AllCustomizations)      # unlocks_tick re-registers when the list changes
-    profile = _find("PlayerSaveGame", f"{character.PACKAGE}.{character.SAVE_GAME}")
-    if profile is not None:
-        changed = _set_slots(profile, head, skin)
-        if changed:
-            notes.append("new-character save wears " + ", ".join(changed))
+    for leaf in (character.SAVE_GAME, character.BOOST_SAVE_GAME):      # his new-character saves, level 1 and 30
+        profile = _find("PlayerSaveGame", f"{character.PACKAGE}.{leaf}")
+        if profile is not None:
+            changed = _set_slots(profile, head, skin)
+            if changed:
+                notes.append(f"{leaf} wears " + ", ".join(changed))
     note = "; ".join(notes)
     if note:
         _log(note + (f" [{why}]" if why else ""))
@@ -475,16 +476,19 @@ def _main_libraries(mgr) -> dict:
 
 
 def libraries_joined() -> bool:
-    managers = _live("AssetLibraryManager")
-    if not managers:
-        return False
-    for mgr in managers:
+    """His sublibraries at their fixed indices (sublibs.py): one entry read per library. Every 5 s this used to scan
+    every AssetLibraryManager (find_all) and turn whole Sublibraries arrays into strings: a 17-29 ms hitch every
+    5 s (the CV mod's frame profiler, 2026-10-08)."""
+    from . import sublibs
+    pkg = _items_package()
+    for leaf, (sub_leaf, _cls, _key) in SUBLIBRARIES.items():
         try:
-            libs = _main_libraries(mgr)
-            for leaf, (sub_leaf, _cls, _key) in SUBLIBRARIES.items():
-                lib = libs.get(leaf)
-                if lib is None or not any(str(x) == f"{_items_package()}.{sub_leaf}" for x in lib.Sublibraries):
-                    return False
+            main = sublibs._find("PackageAssetLibrary", sublibs.LIBRARIES[leaf][1])
+            index = sublibs.index_of("Wilhelm", leaf, 0)
+            if main is None or len(main.Sublibraries) <= index:
+                return False
+            if str(main.Sublibraries[index]).lower() != f"{pkg}.{sub_leaf}".lower():
+                return False
         except Exception:  # noqa: BLE001
             return False
     return True
@@ -510,28 +514,10 @@ def join_item_libraries() -> str:
         if not objs:
             return f"libraries: his {key} are not resident"
         subs[leaf] = _sublibrary(pkg, sub_leaf, cls, objs)
-    notes = []
-    for mgr in _live("AssetLibraryManager"):
-        try:
-            libs = _main_libraries(mgr)
-            where = []
-            for leaf, sub in subs.items():
-                lib = libs.get(leaf)
-                if lib is None:
-                    where.append(f"{leaf}: no main library")
-                    continue
-                path = sub._path_name()
-                names = [str(x) for x in lib.Sublibraries]
-                if path not in names:
-                    lib.Sublibraries.append(path)
-                    names.append(path)
-                if not any(x is not None and x._path_name() == path for x in lib.SublibraryLinks):
-                    lib.SublibraryLinks.append(sub)
-                where.append(f"{leaf} #{names.index(path)}")
-            notes.append(f"{mgr.Name}: {', '.join(where)}")
-        except Exception:  # noqa: BLE001
-            notes.append(f"{mgr.Name}: " + traceback.format_exc().splitlines()[-1][:120])
-    return "libraries: " + ("; ".join(notes) if notes else "no AssetLibraryManager yet")
+    # a fixed block per mod (sublibs.py, shared by all our mods, never edited here): appended in load order, a saved
+    # item's sublibrary index moved with the installed mod set (2026-10-08). Wilhelm: ItemTypes 123, Balance 161.
+    from . import sublibs
+    return "libraries: " + ", ".join(sublibs.claim_all("Wilhelm", [(leaf, 0, sub) for leaf, sub in subs.items()]))
 
 
 def slot_machine_patched() -> bool:
@@ -622,17 +608,28 @@ def unlocks_tick(pc) -> None:
             register("the customization list changed")
     except Exception:  # noqa: BLE001
         pass
-    notes = []
-    if _class_id() is not None and not unlocks_bound():      # none until the roster registers him
-        notes.append(bind_unlocks())
-    if not libraries_joined():
-        notes.append(join_item_libraries())
-    if character.is_wilhelm(pc) and not slot_machine_patched():
-        notes.append(patch_slot_machine())
-    ensure_defaults_unlocked(pc)
-    ensure_unlock_all(pc)
+    notes, times = [], []
+
+    def timed(label, fn):
+        t0 = time.perf_counter()
+        r = fn()
+        times.append((label, (time.perf_counter() - t0) * 1000.0))
+        return r
+
+    if _class_id() is not None and not timed("bound", unlocks_bound):      # none until the roster registers him
+        notes.append(timed("bind", bind_unlocks))
+    if not timed("joined", libraries_joined):
+        notes.append(timed("join", join_item_libraries))
+    if character.is_wilhelm(pc) and not timed("slots", slot_machine_patched):
+        notes.append(timed("patch", patch_slot_machine))
+    timed("defaults", lambda: ensure_defaults_unlocked(pc))
+    timed("unlockall", lambda: ensure_unlock_all(pc))
     if notes:
         _log("; ".join(notes))
+    total = sum(ms for _, ms in times)
+    if total > 4.0 and now >= _unlock_state.get("cost_logged", 0.0):
+        _unlock_state["cost_logged"] = now + 60.0
+        character.diag("unlocks cost " + ", ".join(f"{k} {ms:.1f} ms" for k, ms in times) + f" (total {total:.1f} ms)")
 
 
 # --- the "Unlock all cosmetics" mod setting (the Jack mod's, 2026-09-17) ---------------------------------------------

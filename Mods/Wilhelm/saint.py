@@ -627,6 +627,8 @@ def _spawn(pawn, at=None) -> None:
             _remember(actor)
             _state["hold_until"] = time.monotonic() + SUMMON_HOLD
             _digistruct_in(actor)
+            from . import dreadnought
+            dreadnought.on_saint(pawn.Controller)
             _log(f"spawned {actor.Name} (pawn)")
             _start_fx(actor)
             _play(actor, SOUND_IN)
@@ -724,6 +726,11 @@ def _destroy(why: str) -> None:
         _log(f"destroyed {actor.Name} ({why}): {_kill(actor)}")
 
 
+def get_pc_safe():
+    from mods_base import get_pc
+    return get_pc()
+
+
 def _ours(skill, ending: bool = False) -> bool:
     """The action skill actor belongs to the local Wilhelm (its pawn is ours; at the end the pawn may already be
     cleared, then a running Saint skill counts)."""
@@ -748,8 +755,11 @@ def _started(skill) -> None:
         _state["thrown_until"] = time.monotonic() + THROWN_WAIT
         apply_digi_scale()
         _log("action skill started")
-        from . import throw
+        from . import throw, dreadnought
         throw.schedule()
+        dreadnought.on_cast(get_pc_safe())
+        from . import hunterkiller
+        hunterkiller.on_cast(get_pc_safe())
         try:
             from . import voice
             voice.trigger(skill.MyWillowPlayerPawn or None, voice.ACTION_SKILL_LINE)
@@ -763,6 +773,13 @@ def _ended(skill) -> None:
     if _ours(skill, ending=True) and _state.get("skill_on", True):
         _state["skill_on"] = False
         _log("action skill ended")
+        try:
+            from . import dreadnought
+            dreadnought.on_end(get_pc_safe())
+            from . import hunterkiller
+            hunterkiller.on_end(get_pc_safe())
+        except Exception:  # noqa: BLE001
+            _log_once("dn-end", "Zero Hour start failed: " + traceback.format_exc().splitlines()[-1])
 
 
 # both the base and Deathtrap's own function: an override that skips super() fires only its own (2026-10-07); one
@@ -864,6 +881,25 @@ def _retire_mounted(pawn) -> None:
         _log_once("mounted-fail", "switching the mounted Saint off failed: " + traceback.format_exc().splitlines()[-1])
 
 
+# Auxiliary Tanks' duration: TPS adds it through Skill_AirPower's own SkillDuration effect (35 + 2 a grade,
+# Init_AuxillaryTanks_DurationCalc); our action skill is Gaige's copy without it (user, 2026-10-08: "auxiliary tanks does
+# not work"). Its InitialDuration follows the grade instead, kept right by the 1 s tick so every cast starts with it.
+ACTION_SKILL_DEF = ("SkillDefinition", "WilhelmCopy_GD_Tulip_Mechromancer_Skills.Action.Skill_DeathTrap")
+AUX_TANKS = ("SkillDefinition", "GD_Enforcer_Skills.Dreadnought.AuxillaryTanks")
+BASE_DURATION, AUX_PER_GRADE = 35.0, 2.0
+
+
+def _keep_duration(pc) -> None:
+    d, aux = _find(*ACTION_SKILL_DEF), _find(*AUX_TANKS)
+    if d is None or aux is None:
+        return
+    grade = int(pc.GetSkillGradeByDef(aux))                  # (PlayerSkillTree has no getter in BL2)
+    want = BASE_DURATION + AUX_PER_GRADE * grade
+    if abs(float(d.InitialDuration) - want) > 0.01:
+        d.InitialDuration = want
+        _log(f"action skill duration {want:g} s (Auxiliary Tanks grade {grade})")
+
+
 def tick(pc) -> None:
     """From body's 1 s PlayerTick: one Saint while Wolf is out, none otherwise; the heal."""
     pawn = pc.Pawn
@@ -872,6 +908,10 @@ def tick(pc) -> None:
             _destroy("no Wilhelm pawn")
         return
     _retire_mounted(pawn)
+    try:
+        _keep_duration(pc)
+    except Exception:  # noqa: BLE001
+        _log_once("aux-fail", "Auxiliary Tanks duration failed: " + traceback.format_exc().splitlines()[-1])
     want = _state["skill_on"] if "skill_on" in _state else _wolf_out(pc)
     try:
         # the full scan (_actor / _saints: find_all twice) only when he is missing or the skill just ended: run

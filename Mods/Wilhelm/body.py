@@ -31,7 +31,7 @@ from unrealsdk.commands import add_command
 from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from . import character, customs, hud, menucam, package, reactions, rooting, saint, throw, wolf
+from . import character, customs, dreadnought, hud, hunterkiller, menucam, package, reactions, rooting, saint, throw, wolf
 
 SWITCHES = {"fist": "PowerFistActive", "legs": "ShockAbsorbersActive", "cannon": "VengeanceCannonTrained"}
 _state = {"switches": {}, "blocked": {}, "next_check": 0.0}
@@ -97,6 +97,8 @@ def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     hud.frame(obj)
     throw.frame(obj)
     reactions.frame(obj)
+    dreadnought.frame(obj)
+    hunterkiller.frame(obj)
     now = time.monotonic()
     if now < _state["next_check"]:
         return
@@ -214,12 +216,39 @@ def _trace_tick() -> None:
         _log("trace: window closed")
 
 
+def _skills_report() -> None:
+    """Every skill of his with a grade, and whether BL2 has it active now (for the skill pass: which TPS skills run
+    natively once Wolf is a real pet)."""
+    pc = get_pc()
+    if pc is None:
+        _log("skills: no controller")
+        return
+    tree, manager = pc.PlayerSkillTree, pc.GetSkillManager()
+    rows = []
+    for d in unrealsdk.find_all("SkillDefinition"):
+        try:
+            path = d._path_name()
+            if not path.startswith("GD_Enforcer_Skills.") or d.Name.startswith("Default__"):
+                continue
+            grade = int(pc.GetSkillGradeByDef(d))
+            active = bool(manager.IsSkillActive(SkillInstigator=pc, Definition=d))
+            if grade or active:
+                rows.append(f"{path.split('.', 1)[1]} grade {grade}{' ACTIVE' if active else ''}")
+        except Exception:  # noqa: BLE001
+            continue
+    _log("skills: " + ("; ".join(sorted(rows)) or "none with a grade or active"))
+
+
 def _command(line: str, cmd_len: int) -> None:
     words = line[cmd_len:].split()
     what = words[0].lower() if words else "status"
     try:
         if what == "status":
             _status()
+        elif what == "skills":
+            _skills_report()
+        elif what == "hurtwolf":
+            _log(hunterkiller.hurt_wolf(get_pc()))
         elif what == "digi":
             _log(saint.apply_digi_scale(float(words[1]) if len(words) > 1 else None))
         elif what == "say" and len(words) > 1:

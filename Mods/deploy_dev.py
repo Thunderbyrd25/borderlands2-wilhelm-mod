@@ -5,15 +5,18 @@ import json
 import os
 import shutil
 
-GAME = r"D:\Steam\steamapps\common\Borderlands 2"
+import sys as _sys
+_sys.path.insert(0, r"C:\Users\Isaac\Documents\bl2-mo2")
+import bl2_layout  # noqa: E402  our mods install through Mod Organizer 2 (2026-10-08): writes go to the mod's MO2 folder
+GAME = bl2_layout.GAME   # the real game folder; each mod deploys to bl2_layout.mod_root(mod)
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODS = ("Wilhelm",)
 
 for mod in MODS:
     src_dir = os.path.join(HERE, mod)
-    dst_dir = os.path.join(GAME, "sdk_mods", mod)
-    parked = os.path.join(GAME, "sdk_mods", "." + mod)   # bl2-mod-profiles parks an off mod as sdk_mods/.<Mod>
-    settings = os.path.join(GAME, "sdk_mods", "settings", mod + ".json")
+    dst_dir = os.path.join(bl2_layout.mod_root(mod), "sdk_mods", mod)
+    parked = os.path.join(bl2_layout.mod_root(mod), "sdk_mods", "." + mod)   # bl2-mod-profiles parks an off mod as sdk_mods/.<Mod>
+    settings = os.path.join(bl2_layout.mod_root(mod), "sdk_mods", "settings", mod + ".json")
     try:
         off = json.load(open(settings, encoding="utf-8")).get("enabled") is False
     except (OSError, ValueError):
@@ -35,7 +38,7 @@ for mod in MODS:
         shutil.copy2(src, os.path.join(dst_dir, name))
         copied.append(name)
     print(f"copied {copied} -> {dst_dir}")
-    settings = os.path.join(GAME, "sdk_mods", "settings", mod + ".json")
+    settings = os.path.join(bl2_layout.mod_root(mod), "sdk_mods", "settings", mod + ".json")
     if not os.path.exists(settings):
         with open(settings, "w", encoding="utf-8") as f:
             json.dump({"enabled": True}, f, indent=4)

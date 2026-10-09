@@ -10,7 +10,7 @@ Plays with Gaige's skills and Deathtrap until his are ported (docs/wilhelm-port.
 import unrealsdk
 from mods_base import build_mod
 
-from . import audio, body, character, customs, hud, melee, menucam, package, reactions, saint, throw, voice, wolf
+from . import audio, body, character, customs, hud, hunterkiller, melee, menucam, package, reactions, saint, throw, voice, wolf
 
 __version__ = "0.1.0"
 
@@ -22,7 +22,7 @@ _mod = build_mod(
     name="Wilhelm",
     description="Wilhelm, the Pre-Sequel's Enforcer, as a Borderlands 2 character built on Gaige (in development: "
                 "his look is in, he plays with Gaige's skills for now).",
-    hooks=character.HOOKS + package.HOOKS + customs.HOOKS + body.HOOKS + wolf.HOOKS + audio.HOOKS + saint.HOOKS + menucam.HOOKS + hud.HOOKS + voice.HOOKS + throw.HOOKS + reactions.HOOKS + melee.HOOKS,
+    hooks=character.HOOKS + package.HOOKS + customs.HOOKS + body.HOOKS + wolf.HOOKS + audio.HOOKS + saint.HOOKS + menucam.HOOKS + hud.HOOKS + voice.HOOKS + throw.HOOKS + reactions.HOOKS + melee.HOOKS + hunterkiller.HOOKS,
     options=[customs.make_option()],
 )
 unrealsdk.logging.info(f"{character.TAG} Wilhelm {__version__} loaded")

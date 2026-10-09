@@ -30,7 +30,10 @@ DRONE_TOPS = ("WilhelmCopy_Common_Co_Materials", "Common_Co_Materials", "Weap_Co
 
 
 def _is_drone(pkg, i: int) -> bool:
-    return pkg.path(i).split(".", 1)[0] in DRONE_TOPS
+    """The drones' materials and every effect material (Saint's tree's Energize / Overcharge / Zero Hour particles,
+    2026-10-08): BL2-keyed ones stay BL2's, the rest get TPS's shaders."""
+    top = pkg.path(i).split(".", 1)[0]
+    return top in DRONE_TOPS or top.startswith(("FX_", "WilhelmCopy_FX_"))
 
 
 def add_cache(in_path: str, out_path: str, tps_path: str = TPS_STREAMING, log=print) -> dict:

@@ -42,6 +42,17 @@ NAME_ID = "PlayerNameId_Wilhelm"
 CLASS_DEF = "CharClass_Wilhelm"
 SAVE_GAME = "Profile_Wilhelm"
 CHARACTER_NAME = "Wilhelm"
+# The level 30 boost (user, 2026-10-08: "add a boosted level 30 character option for wilhelm the same way we have on
+# nisha and jack"): Commander Lilith & the Fight for Sanctuary's boosted start, a second name id whose DefaultSaveGame is
+# a level 30 profile, built from Gaige's (her class mod dropped). Without the DLC's objects there is no boost.
+BOOST_NAME_ID = "PlayerNameId_Wilhelm30"
+BOOST_SAVE_GAME = "Profile_Wilhelm30"
+BOOST_CHARACTER_NAME = "Wilhelm30"
+BOOST_TEMPLATE_NAME_ID = "GD_Level30Character.Mechromancer.Mechromancer30"
+BOOST_TEMPLATE_PROFILE = "GD_Level30Character.Mechromancer.Profile_Mechromancer30"
+BOOST_DLC_CHAR_DEF = "GD_Level30Character.AnemoneDLCCharacterDef"
+BOOST_UI_SORT_ORDER = 114                 # shared order: our level 30 tiles at 112 + order (Wilhelm 8 -> 114)
+NAMES = (CHARACTER_NAME, BOOST_CHARACTER_NAME)
 PAWN_ARCHETYPE = "GD_Enforcer_Streaming.Pawn_Enforcer"
 # his skill tree (TPS's, copied into GD_Wilhelm_SF by tools/wilhelm_gate.py; tools/wilhelm_skills.py): a path STRING the
 # engine resolves when the skill screen opens (the Jack mod's characterslot.py); Gaige's was inherited until 2026-10-04
@@ -204,16 +215,19 @@ def apply_hud_art(name_id=None, why: str = "") -> None:
         name_id = next((n for n in g.PlayerNameIdentifiers if n is not None and n.Name == NAME_ID), None) if g else None
     if name_id is None:
         return
-    _bar_setup(name_id, why)
+    ids = [n for n in (name_id, boost_name_id()) if n is not None]     # his level 30 entry too
+    for nid in ids:
+        _bar_setup(nid, why)
     hud = next((m for m in unrealsdk.find_all("SwfMovie") if m.Name == HUD_AA_MOVIE), None)
     if hud is None:
         if why != "import":
             _log_once("hud-missing", f"{HUD_AA_MOVIE} not resident ({why}): Gaige's HUD action-skill art stays")
         return
-    if name_id.GFxActionSkillPortrait != hud:
-        # the start clip is _bar_setup's (his meter); clearing it here undid that every time (Maya's bar, 2026-10-07)
-        name_id.GFxActionSkillPortrait = hud
-        _log(f"HUD action-skill art -> {hud._path_name()} [{why}]")
+    for nid in ids:
+        if nid.GFxActionSkillPortrait != hud:
+            # the start clip is _bar_setup's (his meter); clearing it here undid that every time (Maya's bar)
+            nid.GFxActionSkillPortrait = hud
+            _log(f"HUD action-skill art -> {hud._path_name()} on {nid.Name} [{why}]")
 
 
 COOLDOWN_ATTRIBUTE = "WilhelmCopy_GD_Tulip_Mechromancer_Skills.Action.Cooldown_DeathTrap"   # 42 s (the build)
@@ -291,7 +305,7 @@ def is_wilhelm(controller_or_pawn) -> bool:
             name_id = pri.CharacterNameIdDef if pri is not None else None
         except Exception:  # noqa: BLE001
             continue
-        if name_id is not None and name_id.CharacterName == CHARACTER_NAME:
+        if name_id is not None and str(name_id.CharacterName) in NAMES:
             return True
     return False
 
@@ -331,6 +345,8 @@ def register(why: str = "") -> None:
         _apply_art(existing, why)
         apply_hud_art(existing, why)
         apply_cooldown(why)
+        _register_boost(g, existing, why)       # the DLC's objects can arrive after the first registration
+        _apply_art(boost_name_id(), why)
         _state["registered"] = True
         return
     gaige_class = _gaige("PlayerClassDefinition", GAIGE_CLASS)
@@ -399,6 +415,7 @@ def register(why: str = "") -> None:
     dlc.ContentPackages.append(package_def)
     dlc.AllContent.append(character_def)
     dlc.Characters.append(character_def)
+    _register_boost(g, name_id, why)
     _log(f"registered Wilhelm (package id {PACKAGE_DEF_ID}, {CLASS_DEF} from CharClass_Mechromancer)"
          + (f" [{why}]" if why else ""))
     _state["registered"] = True
@@ -406,6 +423,71 @@ def register(why: str = "") -> None:
     # install map his packs (audio.py), and only after that may his package make its banks (package.py)
     from . import package
     package.after_registration(why)
+
+
+_boost_state = {"logged": ""}
+
+
+def boost_name_id():
+    return _find("PlayerNameIdentifierDefinition", f"{PACKAGE}.{BOOST_NAME_ID}")
+
+
+def _register_boost(g, name_id, why: str) -> None:
+    """The level 30 entry beside his (idempotent; quiet while the Fight for Sanctuary objects are not resident)."""
+    existing = next((n for n in g.PlayerNameIdentifiers if n is not None and n.Name == BOOST_NAME_ID), None)
+    if existing is not None:
+        existing.UISortOrder = BOOST_UI_SORT_ORDER
+        return
+    template_id = _find("PlayerNameIdentifierDefinition", BOOST_TEMPLATE_NAME_ID)
+    template_prof = _find("PlayerSaveGame", BOOST_TEMPLATE_PROFILE)
+    dlc_char_def = _find("DownloadableCharacterDefinition", BOOST_DLC_CHAR_DEF)
+    cd = class_def()
+    if None in (template_id, template_prof, dlc_char_def, cd):
+        if _boost_state["logged"] != "absent":
+            _boost_state["logged"] = "absent"
+            diag("boost: the Fight for Sanctuary level 30 profiles are not resident (yet): no level 30 Wilhelm")
+        return
+    prof = _object("PlayerSaveGame", BOOST_SAVE_GAME, template_prof)
+    prof.PlayerClassDefinition = cd
+    prof.DLCPlayerClassPackageId = PACKAGE_DEF_ID
+    prof.bIsDlcPlayerClass = True
+    try:
+        ui = prof.UIPreferences
+        ui.CharacterName = CHARACTER_NAME
+        prof.UIPreferences = ui
+    except Exception:  # noqa: BLE001
+        pass
+    items = prof.ItemData                      # Gaige's class mod would do nothing on him
+    for i in range(len(items)):
+        try:
+            d = items[i].DefinitionData.ItemDefinition
+            if d is not None and "ClassMod" in d._path_name():
+                del items[i]
+                break
+        except Exception:  # noqa: BLE001
+            continue
+    name30 = _object("PlayerNameIdentifierDefinition", BOOST_NAME_ID, template_id)
+    copied = 0
+    for prop in dir(name_id):                  # his texts, icons, portrait and HUD wiring, as on his own entry
+        if prop.startswith(("GFxActionSkill", "Scaleform", "Localized", "CharacterIcon", "CoopCharacterIcon",
+                            "StatusMenuGFx", "PlayerRegistrationPortrait", "CharacterSelectionGFx",
+                            "XlastCharacterIdOffset", "Card")):
+            try:
+                setattr(name30, prop, getattr(name_id, prop))
+                copied += 1
+            except Exception:  # noqa: BLE001
+                pass
+    name30.CharacterName = BOOST_CHARACTER_NAME
+    name30.CharacterClassId = name_id.CharacterClassId
+    name30.UISortOrder = BOOST_UI_SORT_ORDER
+    name30.bShouldOwnDLCToBeVisible = True
+    name30.DlcCharDef = dlc_char_def
+    name30.DefaultSaveGame = prof
+    g.PlayerNameIdentifiers.append(name30)
+    if _boost_state["logged"] != "on":
+        _boost_state["logged"] = "on"
+        _log(f"boost: level 30 Wilhelm registered ({copied} name-id properties mirrored, profile level {prof.ExpLevel}, "
+             f"{len(prof.ItemData)} items, {len(prof.WeaponData)} weapons)" + (f" [{why}]" if why else ""))
 
 
 def registered() -> bool:
@@ -498,8 +580,9 @@ def _has_purchase_info(obj: UObject, args: WrappedStruct, ret, func: BoundFuncti
 @hook("WillowGame.WillowGlobals:GetDefaultPlayerSaveGame", Type.PRE)
 def _default_save(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
     """A new Wilhelm: the native lookup does not resolve a runtime name id's DefaultSaveGame."""
-    if str(args.CharacterName) == CHARACTER_NAME:
-        save = _find("PlayerSaveGame", f"{PACKAGE}.{SAVE_GAME}")
+    leaf = {CHARACTER_NAME: SAVE_GAME, BOOST_CHARACTER_NAME: BOOST_SAVE_GAME}.get(str(args.CharacterName))
+    if leaf is not None:
+        save = _find("PlayerSaveGame", f"{PACKAGE}.{leaf}")
         if save is not None:
             return Block, save
     return None

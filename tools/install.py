@@ -15,7 +15,10 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-GAME = r"D:\Steam\steamapps\common\Borderlands 2"
+import sys as _sys
+_sys.path.insert(0, r"C:\Users\Isaac\Documents\bl2-mo2")
+import bl2_layout  # noqa: E402  our mods install through Mod Organizer 2 (2026-10-08)
+GAME = bl2_layout.mod_root("Wilhelm")   # the mod's MO2 folder (laid out like the game root)
 DEST = os.path.join(GAME, "DLC", "Wilhelm", "Compat", "Content")
 # one package per head and skin (tools/wilhelm_customs.py), loaded by the mod when the game asks for one, and the
 # definitions / unlock items package beside them, loaded at the first frame

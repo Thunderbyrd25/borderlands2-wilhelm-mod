@@ -99,6 +99,9 @@ ROOTS = (
     # comes through None, so the curves run on his current (BL2 Master_Player) material
     "GD_CoordinatedEffects.Digistruct_In_Saint",
     "GD_Enforcer_Skills.Projectiles.Projectile_SaintSpawner",
+    "GD_Enforcer_Skills.Projectiles.Energize_Projectile",          # Saint's tree's visuals (dreadnought.py)
+    "GD_Enforcer_Skills.Projectiles.ZeroHour_HealingZone",
+    "GD_Enforcer_Skills.Projectiles.ZeroHour_HealingZone_InitialFire",
     "GD_Explosions.explosive.Explosion_ExplosiveMaster_Loader_RPG",     # his rockets' damage
     "GD_PlayerVehicleShared.DamageMultipliers.Init_PlayerVehicleProjectileDamage",
     # shared definitions his AI reads, not in Gaige's package (in BL2 they are map-cooked); moved under
@@ -153,6 +156,17 @@ FX_ROOTS = (
     "FX_CREA_Drone.Particles.Part_Drone_Reflective_Shield_Small_On",
     "FX_CO_Enforcer.Particles.PS_Saint_HoverJet",
     "FX_MysteryMeat.Particles.GameData.Part_Drone_ShieldBeam",
+    # Saint's tree's visuals (dreadnought.py drives the skills): Energize's flash and zap, Overcharge's nova and the
+    # Overcharged screen / body effects (Overcharge_Active's own graph), Zero Hour's explosion and zone ring
+    "FX_CO_Enforcer.Particles.PS_Energize_Flash",
+    "FX_CO_Enforcer.Particles.PS_Energize_Projectile",
+    "FX_CO_Enforcer.Particles.PS_Overcharge_Nova",
+    "FX_CO_Enforcer.Particles.PS_Overcharged_3rdPerson",
+    "FX_CO_Enforcer.Particles.PS_Overcharged_Screen",
+    "FX_CO_Enforcer.Particles.PS_ZeroHour_Explosion",
+    "GD_Enforcer_Skills.Particles.Part_ZeroHour_RegenRing",
+    # Laser Guided's marker on the painted enemy (hunterkiller.py; TPS: LaserGuided_Target's graph)
+    "FX_CO_Enforcer.Particles.PS_LaserGuided_Target",
     # his death: explosion and gibs
     "FX_CREA_Drone.Particles.Part_Surveyor_Explosion",
     "FX_CREA_EXPLoader.Particles.Part_Loader_Gib_Fire",
@@ -654,6 +668,14 @@ def main():
     targets += [p for p in ak if p not in targets]
     log(f"  {len(ak)} sound events")
     copy(cur, tps, step(2, "streaming"), targets, RENAMES, aliases={ws.TPS_ACTION_SKILL: ws.ACTION_SKILL})
+    # TPS StaticMeshes copied from his TPS file (FX_CO_Prototype.Mesh.SM_FX_ScreenMask, the Overcharged screen):
+    # verbatim they keep TPS's native layout and absolute offsets (the Lawbringer mod's Crackdown_Mesh died in a memcpy
+    # at load); converted with the CV converter as the Lawbringer gate does (upk_convert_tps_staticmesh.py)
+    tps_meshes = [p for p in targets if src.find(p) and src.class_of(src.find(p)).split(".")[-1] == "StaticMesh"]
+    if tps_meshes:
+        tool("upk_convert_tps_staticmesh", step(2, "streaming"), tps, step(2, "streaming_meshes"), *tps_meshes)
+        shutil.copyfile(step(2, "streaming_meshes"), step(2, "streaming"))
+        log(f"  TPS mesh layout -> BL2's: {tps_meshes}")
 
     log("3. his default head from CD_Enforcer_Head_Default_SF")
     tool("upk_relayout", step(2, "streaming"), step(2, "streaming_eof"))       # the copier appends after the tables
@@ -814,6 +836,19 @@ def main():
     log(f"  {ws.SAINT_MESH}: {ws.SAINT_TREE}, offset {ws.SAINT_OFFSET}; attachments {ws.MENU_ONLY_ATTACHMENTS} off "
         f"{ws.SAINT_SWITCH}")
 
+    log("9c2. Overcharge's sprite material on the additive master (black squares on the translucent one)")
+    # MI_FX_Overcharge (TPS) sets only a DXT1 (no alpha) Emissive_GP on BL2's translucent Mat_Basic_FX_Unlit_Tran_MS:
+    # every Overcharged sprite drew as an opaque black quad (2026-10-08; reparenting at runtime kept the compiled
+    # permutation). Its sibling MI_FX_Bolt draws the same kind of texture on the additive master: its parent and
+    # compiled tail (its texture list mapped to Overcharge's texture) go to MI_FX_Overcharge.
+    oc, bolt = "FX_CO_Enforcer.Materials.MI_FX_Overcharge", "FX_CO_Enforcer.Materials.MI_FX_Bolt"
+    tool("upk_relayout", cur, step(59, "oc_eof"))
+    tool("upk_set_tag", step(59, "oc_eof"), step(59, "oc_parent"), oc, "Parent",
+         "FX_Shared_MasterShaders.Materials.Additive.Mat_FX_Unlit_Add_MS")
+    tool("upk_graft_tail", step(59, "oc_parent"), step(59, "oc_tail"), oc, bolt,
+         "--map=FX_CO_Enforcer.Textures.T_FX_Overcharge02_E=FX_CO_Enforcer.Textures.T_FX_Overcharge_E")
+    cur = step(59, "oc_tail")
+
     log("9d. the throw-out: spawner projectiles' mesh (BL2's) (tools/wilhelm_skills.py)")
     tool("upk_relayout", cur, step(60, "throw_eof"))
     tool("upk_add_import", step(60, "throw_eof"), step(61, "throw_import"), f"{ws.SPAWNER_MESH}|Engine|StaticMesh")
@@ -879,7 +914,8 @@ def main():
         running = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Borderlands2.exe"], capture_output=True, text=True).stdout
         if "Borderlands2.exe" in running:
             raise SystemExit("Borderlands 2 is running: close it, then install")
-        dst_dir = os.path.join(args.bl2, INSTALL_DIR)
+        import install                                  # the mod's MO2 folder (2026-10-08); --bl2 is only read
+        dst_dir = os.path.join(install.GAME, INSTALL_DIR)
         os.makedirs(dst_dir, exist_ok=True)
         shutil.copyfile(final, os.path.join(dst_dir, OUT_NAME))
         log(f"installed {os.path.join(dst_dir, OUT_NAME)}")

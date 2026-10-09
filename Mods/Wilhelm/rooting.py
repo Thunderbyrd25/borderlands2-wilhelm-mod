@@ -38,7 +38,11 @@ EXTRA = ("WilhelmCopy_FX_CREA_Constructor.Particles.Digistruct_Completed_Part", 
          "WilhelmCopy_FX_CREA_Drone.Particles.Part_Probe_HoverJet_Loop",
          "WilhelmCopy_FX_CO_Enforcer.Particles.PS_Saint_HoverJet",
          "WilhelmCopy_FX_MysteryMeat.Particles.GameData.Part_Drone_ShieldBeam",
-         "WilhelmCopy_GD_CoordinatedEffects.Digistruct_In_Saint")
+         "WilhelmCopy_GD_CoordinatedEffects.Digistruct_In_Saint",
+         "WilhelmCopy_FX_CO_Enforcer.Particles.PS_Energize_Flash",
+         "WilhelmCopy_FX_CO_Enforcer.Particles.PS_Overcharge_Nova",
+         "WilhelmCopy_FX_CO_Enforcer.Particles.PS_ZeroHour_Explosion",
+         "WilhelmCopy_FX_CO_Enforcer.Particles.PS_LaserGuided_Target")
 SKIP_CLASSES = {"Package", "Class", "ShaderCache", "ObjectReferencer"}
 SENTINEL = ("AIPawnBalanceDefinition", "GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant")
 RF_ROOTSET = 0x4000
