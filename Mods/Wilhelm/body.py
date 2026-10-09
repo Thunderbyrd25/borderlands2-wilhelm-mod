@@ -31,7 +31,7 @@ from unrealsdk.commands import add_command
 from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from . import character, customs, dreadnought, hud, hunterkiller, menucam, package, reactions, rooting, saint, throw, wolf
+from . import character, customs, dreadnought, hud, hunterkiller, shields, menucam, package, reactions, rooting, saint, throw, wolf
 
 SWITCHES = {"fist": "PowerFistActive", "legs": "ShockAbsorbersActive", "cannon": "VengeanceCannonTrained"}
 _state = {"switches": {}, "blocked": {}, "next_check": 0.0}
@@ -99,6 +99,7 @@ def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     reactions.frame(obj)
     dreadnought.frame(obj)
     hunterkiller.frame(obj)
+    shields.frame(obj)
     now = time.monotonic()
     if now < _state["next_check"]:
         return
