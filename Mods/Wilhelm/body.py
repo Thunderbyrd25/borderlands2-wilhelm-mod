@@ -247,6 +247,10 @@ def _command(line: str, cmd_len: int) -> None:
             _status()
         elif what == "skills":
             _skills_report()
+        elif what == "points":
+            from . import progression
+            for line in progression.report(get_pc()):
+                _log(line)
         elif what == "hurtwolf":
             _log(hunterkiller.hurt_wolf(get_pc()))
         elif what == "digi":

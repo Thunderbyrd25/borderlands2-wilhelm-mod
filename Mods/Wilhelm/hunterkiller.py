@@ -35,7 +35,13 @@ HEALTH_MIN = ("AttributeDefinition", "D_Attributes.HealthResourcePool.HealthMinV
 RECEIVED = tuple("D_Attributes.DamageSourceModifiers.Received" + k + "DamageModifier"
                  for k in ("Bullet", "Grenade", "Melee", "Rocket", "StatusEffect"))
 AMPLIFY = ("AttributeDefinition", RECEIVED[0])
-PRESS_AFTER_CAST = 0.5          # the press that casts is not a paint (only presses while he's out)
+PRESS_AFTER_CAST = 0.5
+# Omega Strike: TPS fires each child missile once, in a direction its parent's graph works out from instance data that
+# does not come through in BL2 (the missiles often missed, 2026-10-08). No homing in TPS either: the child is aimed once,
+# here, the frame after it spawns, at the painted enemy or the enemy nearest it.
+OMEGA_CHILD = "Projectile_OmegaStrike_Child"
+OMEGA_RANGE = 3000.0
+OMEGA_SPEED = 3500.0          # the press that casts is not a paint (only presses while he's out)
 MARKER = "WilhelmCopy_FX_CO_Enforcer.Particles.PS_LaserGuided_Target"   # TPS: on the painted enemy (SnapZoom)
 LOCK_SOUND = "Ak_Play_Cork_FX_Enforcer_LaserGuided_Lock"
 LOW_HEALTH = 2.0
@@ -45,7 +51,7 @@ PAINT_CONE = math.cos(math.radians(12.0))
 PAINT_RANGE = 8000.0
 PERIOD = 0.1
 _state = {"next": 0.0, "respawned": False, "retired": set(), "painted": None, "marker": None, "logged": set(),
-          "cast_at": 0.0}
+          "cast_at": 0.0, "wolf": None, "missiles": [], "aimed": 0}
 
 
 def _log(msg: str) -> None:
@@ -386,14 +392,22 @@ def frame(pc) -> None:
         _track_painted()
     except Exception:  # noqa: BLE001
         _log_once("track-fail", "painted tracking failed: " + traceback.format_exc().splitlines()[-1])
+    if _state["missiles"]:
+        try:
+            _aim_missiles(pc)
+        except Exception:  # noqa: BLE001
+            _state["missiles"] = []
+            _log_once("omega-fail", "Omega Strike aim failed: " + traceback.format_exc().splitlines()[-1])
     now = time.monotonic()
     if now < _state["next"]:
         return
     _state["next"] = now + PERIOD
     try:
         if not character.is_wilhelm(pc) or float(pc.ActionSkillTime) < 0:
+            _state["wolf"] = None
             return
         w = _wolf(pc)
+        _state["wolf"] = w._path_name() if w is not None else None
         if w is not None and float(w.GetHealth()) <= LOW_HEALTH:
             _wolf_low(pc, w)
     except Exception:  # noqa: BLE001
@@ -432,4 +446,66 @@ def _track_painted() -> None:
         comp.SetTranslation(_above(t))
 
 
-HOOKS = [_press, _died]
+@hook("WillowGame.WillowProjectile:PostBeginPlay", Type.POST, hook_identifier="wilhelm_hk_projectile")
+def _projectile(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    """Wolf's projectiles as they spawn (only while he is out): aimed next frame, once the spawn node set them off."""
+    wolf = _state.get("wolf")
+    if not wolf:
+        return
+    try:
+        inst = obj.Instigator
+        if inst is not None and inst._path_name() == wolf:
+            _state["missiles"].append(obj._path_name())
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _nearest_enemy(pc, L, limit):
+    me = pc.Pawn
+    best, best_d = None, limit * limit
+    p = pc.WorldInfo.PawnList
+    while p is not None:
+        try:
+            if p.Class.Name == "WillowAIPawn" and p.GetHealth() > 0 and me.IsEnemy(p):
+                d = (p.Location.X - L.X) ** 2 + (p.Location.Y - L.Y) ** 2 + (p.Location.Z - L.Z) ** 2
+                if d < best_d:
+                    best, best_d = p, d
+        except Exception:  # noqa: BLE001
+            pass
+        p = p.NextPawn
+    return best
+
+
+def _aim_missiles(pc) -> None:
+    paths, _state["missiles"] = _state["missiles"], []
+    for path in paths:
+        m = _find("WillowProjectile", path)
+        if m is None or m.bDeleteMe:
+            continue
+        d = m.Definition
+        if d is None or d.Name != OMEGA_CHILD:
+            continue
+        L = m.Location
+        t = _painted_pawn()
+        if t is None or float(t.GetHealth()) <= 0:
+            t = _nearest_enemy(pc, L, OMEGA_RANGE)
+        if t is None:
+            continue
+        T = t.Location
+        v = (T.X - L.X, T.Y - L.Y, T.Z - L.Z)
+        n = math.sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2) or 1.0
+        old = m.Velocity
+        speed = math.sqrt(old.X ** 2 + old.Y ** 2 + old.Z ** 2) or OMEGA_SPEED
+        m.Velocity = unrealsdk.make_struct("Vector", X=v[0] / n * speed, Y=v[1] / n * speed, Z=v[2] / n * speed)
+        pitch = math.atan2(v[2], math.hypot(v[0], v[1]))
+        yaw = math.atan2(v[1], v[0])
+        m.Rotation = unrealsdk.make_struct("Rotator", Pitch=int(pitch * 32768 / math.pi) & 0xFFFF,
+                                           Yaw=int(yaw * 32768 / math.pi) & 0xFFFF, Roll=0)
+        _state["aimed"] += 1
+        if _state["aimed"] <= 4:
+            on = (old.X * v[0] + old.Y * v[1] + old.Z * v[2]) / (n * speed)
+            _log(f"Omega Strike: child aimed at {t.Name} ({n:.0f} u; it was {math.degrees(math.acos(max(-1, min(1, on)))):.0f} "
+                 f"degrees off)")
+
+
+HOOKS = [_press, _died, _projectile]
