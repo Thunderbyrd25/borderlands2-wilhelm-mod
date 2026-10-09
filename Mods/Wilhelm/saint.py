@@ -393,7 +393,11 @@ def _fx_comp(k):
     paths = _state.get("fx") or []
     if k >= len(paths) or paths[k] is None:
         return None
-    return _find("ParticleSystemComponent", paths[k])
+    comp = _find("ParticleSystemComponent", paths[k])
+    if comp is not None and k < len(BODY_FX) and not _pool_comp_is(comp, BODY_FX[k][0]):
+        paths[k] = None                 # finished and handed out again: never move or stop someone else's emitter
+        return None
+    return comp
 
 
 def _start_fx(actor) -> None:
@@ -453,10 +457,16 @@ def _beam_target(pawn):
     return (L.X, L.Y, L.Z)
 
 
+# no beam on summon: the "few seconds" seen in TPS were a hurt Wilhelm being healed (user, 2026-10-09)
+BEAM_INTRO = 0.0
+
+
 def _wants_beam(pawn) -> bool:
-    """TPS's two constraints: alive and not in FFYL, below full health."""
+    """TPS's two constraints: alive and not in FFYL, below full health; and the first seconds after he appears."""
     if not _state.get("skill_on"):
         return False
+    if time.monotonic() < _state.get("beam_intro_until", 0.0):
+        return True
     try:
         injured = bool(pawn.IsInjured())
     except Exception:  # noqa: BLE001
@@ -480,14 +490,75 @@ def _beam_comp():
     return _find("ParticleSystemComponent", path) if path else None
 
 
-def _beam(actor, pawn, shift) -> None:
-    """On / off and its points, every frame."""
+# The beam is TPS's own: Skill_SupportDroneHealthRegen's Behavior_FireBeam (bLockTarget, Eye -> SnapZoom - 75 u,
+# FireMode_ProbeShared_Shield: LBL_Always, Speed 500), which BL2 runs as script on any ILightProjectileManagerOwner,
+# and Saint is a WillowAIPawn. The hand-placed particle looked like a cone, TPS's beam bends as it follows (user,
+# 2026-10-09). Fired once when wanted, Behavior_DestroyBeams when not.
+FIRE_MODE = ("FiringModeDefinition", "GD_ProbeShared.FiringModes.FireMode_ProbeShared_Shield")
+HEAL_DAMAGE_TYPE = ("WillowDamageTypeDefinition", "GD_Healing.DamageType.DmgType_Healing_Impact_NoDoT")
+BEAM_TARGET_OFFSET = (0.0, 0.0, -75.0)
+
+
+def _apply_on(beh, actor, instigator) -> None:
+    beh.ApplyBehaviorToContext(ContextObject=actor, KernelInfo=unrealsdk.make_struct("BehaviorKernelInfo"),
+                               SelfObject=actor, MyInstigatorObject=instigator, OtherEventParticipantObject=None,
+                               EventData=unrealsdk.make_struct("BehaviorParameters"))
+
+
+def _fire_beam(actor, pawn) -> bool:
+    mode = _find(*FIRE_MODE)
+    if mode is None:
+        _log_once("no-firemode", f"{FIRE_MODE[1]} not resident: no heal beam")
+        return False
+    beh = unrealsdk.construct_object("Behavior_FireBeam", actor, "WilhelmSaintBeam", 0, None)
+    beh.FiringModeDefinition = mode
+    beh.bLockTarget = True
+    beh.SourceSocket = BEAM_FROM
+    beh.TargetSocket = BEAM_TO
+    beh.TargetOffset = _vec(*BEAM_TARGET_OFFSET)
+    beh.NumBeams = 1
+    dt = _find(*HEAL_DAMAGE_TYPE)
+    if dt is not None:
+        beh.DamageTypeDefinition = dt
+    ctx = beh.TargetContext
+    ctx.BehaviorContext = unrealsdk.find_enum("EBehaviorContext").BCONTEXT_MyInstigator
+    beh.TargetContext = ctx
+    _apply_on(beh, actor, pawn)
+    return True
+
+
+def _destroy_beams(actor) -> None:
+    beh = unrealsdk.construct_object("Behavior_DestroyBeams", actor, "WilhelmSaintBeamOff", 0, None)
+    beh.bDestroyAllBeams = True
+    _apply_on(beh, actor, actor)
+
+
+def _beam(actor, pawn, shift, lead=(0.0, 0.0, 0.0)) -> None:
+    """TPS's FireBeam on / off, every frame (cheap when nothing changes)."""
+    want = _wants_beam(pawn)
+    on = _state.get("fb_on")
+    if want and not on:
+        if _fire_beam(actor, pawn):
+            _state["fb_on"] = actor._path_name()
+            _log_once("fb-on", "heal beam: TPS's FireBeam on Saint")
+    elif not want and on:
+        try:
+            _destroy_beams(actor)
+        except Exception:  # noqa: BLE001
+            _log_once("fb-off-fail", "heal beam off failed: " + traceback.format_exc().splitlines()[-1])
+        _state["fb_on"] = None
+    return
+
+
+def _old_beam(actor, pawn, shift, lead=(0.0, 0.0, 0.0)) -> None:
+    """The hand-placed particle beam (before 2026-10-09's FireBeam), kept for comparison."""
     comp = _beam_comp()
     if not _wants_beam(pawn):
         if comp is not None:
             _beam_off()
         return
     start, end = _eye(actor, shift), _beam_target(pawn)
+    end = (end[0] + lead[0], end[1] + lead[1], end[2] + lead[2])
     sv, ev = _vec(*start), _vec(*end)
     if comp is None:
         ps = _find(*BEAM_FX)
@@ -522,6 +593,15 @@ def _beam(actor, pawn, shift) -> None:
 
 
 def _beam_off() -> None:
+    on = _state.get("fb_on")
+    _state["fb_on"] = None
+    if on:
+        a = _find("WillowAIPawn", on)
+        if a is not None and not a.bDeleteMe:
+            try:
+                _destroy_beams(a)
+            except Exception:  # noqa: BLE001
+                pass
     comp = _beam_comp()
     if comp is not None:
         try:
@@ -532,10 +612,20 @@ def _beam_off() -> None:
     _state.update(beam=None, beam_emitters=None)
 
 
+def _pool_comp_is(comp, template_path: str) -> bool:
+    """A pool emitter we remember by path is still ours only while it plays our template: a finished one goes back to
+    the pool and is handed out again (Zero Hour's ring was switched off by Saint's exit, 2026-10-09)."""
+    try:
+        t = comp.Template
+        return t is not None and t.Name == template_path.rsplit(".", 1)[-1]
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _stop_fx() -> None:
     for k in range(len(_state.get("fx") or [])):
         comp = _fx_comp(k)
-        if comp is not None:
+        if comp is not None and k < len(BODY_FX) and _pool_comp_is(comp, BODY_FX[k][0]):
             try:
                 comp.DeactivateSystem()
             except Exception:  # noqa: BLE001
@@ -693,6 +783,11 @@ def _spawn(pawn, at=None) -> None:
             _state.update(actor=actor.Name, owner=pawn.Name, m=None)
             _remember(actor)
             _state["hold_until"] = time.monotonic() + SUMMON_HOLD
+            _state["beam_intro_until"] = time.monotonic() + BEAM_INTRO
+            try:
+                _hide_scanner(actor)
+            except Exception:  # noqa: BLE001
+                pass
             _digistruct_in(actor)
             from . import dreadnought
             dreadnought.on_saint(pawn.Controller)
@@ -791,6 +886,47 @@ def _destroy(why: str) -> None:
             except Exception:  # noqa: BLE001
                 pass
         _log(f"destroyed {actor.Name} ({why}): {_kill(actor)}")
+
+
+# his two special moves (TPS: AnimTree_SupportDrone's SpecialMoveBlend; tps_re_saint.md R10.1), rooted (rooting.py:
+# only Python names them, so the engine dropped them: "not resident", 2026-10-09). Their graphs are emptied: played
+# from here their OnServerStop never fired (Zero Hour's explosion / zone / Destroy, 2026-10-09), so dreadnought.py does
+# that part at the anim's end; Overcharge's only says his line (voice.py does)
+MOVES = {"Overcharge": "GD_SupportDrone.Anims.Anim_Overcharge", "ZeroHour": "GD_SupportDrone.Anims.Anim_ZeroHour"}
+MOVE_SECONDS = 1.4667                   # both anims (tps_re_skills.md 2.5 / 2.6)
+
+
+def play_move(actor, which: str, keep_graph: bool = False) -> float:
+    """One of his special moves on Saint through his SMComponent (the Jack mod's route); its length, or 0."""
+    if actor is None:
+        return 0.0
+    leaf = MOVES[which]
+    sm = _find("WillowAnimDefinition", "WilhelmCopy_" + leaf) or _find("WillowAnimDefinition", leaf)
+    if sm is None:
+        _log_once("nomove:" + which, f"{leaf} not resident: Saint has no {which} anim")
+        return 0.0
+    try:
+        if not keep_graph:
+            sm.BehaviorProviderDefinition = None
+        comp = actor.SMComponent
+        r = comp.Play(NewSMD=sm, PlayRateScale=1.0, Duration=0.0, CallbackName="None", CallbackObject=None, Data=None)
+        seconds = float(r[0] if isinstance(r, tuple) else r or 0.0)
+        _log_once("move:" + which, f"Saint plays {which} ({seconds:g} s)")
+        return seconds if seconds > 0 else MOVE_SECONDS
+    except Exception:  # noqa: BLE001
+        _log_once("move-fail:" + which, f"Saint's {which} anim failed: " + traceback.format_exc().splitlines()[-1])
+        return 0.0
+
+
+def hold_for(seconds: float) -> None:
+    """Keep Saint past the skill's end (Zero Hour: his anim first, then the blast; dreadnought.py removes him)."""
+    _state["end_hold_until"] = time.monotonic() + seconds
+
+
+def remove_now(why: str) -> None:
+    _state["end_hold_until"] = 0.0
+    if _saints():
+        _destroy(why)
 
 
 def get_pc_safe():
@@ -935,6 +1071,31 @@ def _heal(pc, on: bool) -> None:
 MOUNTED_SWITCH = "IsInMainMenu"
 
 
+# Wolf's body particles came with the Wolf archetype Saint is spawned from, attached to his mesh (Mesh.Attachments,
+# not the actor's Components): his scanner (Part_Drone_Scanning_Beam, the light always shining from Saint's front, user
+# 2026-10-09 via `wilhelm saintfx m1`) and his Engine hover jet. TPS's Saint has neither (his own body particles are
+# BODY_FX, pool emitters): every particle on Saint's mesh is hidden, at spawn and from the 1 s tick (his AI may switch
+# them on again)
+
+
+def _hide_scanner(actor) -> None:
+    n = 0
+    names = []
+    for att in actor.Mesh.Attachments:
+        try:
+            comp = att.Component
+            if comp is None or comp.Class.Name != "ParticleSystemComponent" or comp.HiddenGame:
+                continue
+            comp.DeactivateSystem()
+            comp.SetHidden(True)
+            n += 1
+            names.append(comp.Template.Name if comp.Template is not None else "None")
+        except Exception:  # noqa: BLE001
+            continue
+    if n:
+        _log_once("scanner", f"Wolf's mesh particles hidden on Saint: {names}")
+
+
 def _retire_mounted(pawn) -> None:
     """The mounted Saint of the previous design (his pawn's menu Saint, shown by IsInMainMenu = 1) is switched off on
     every Wilhelm pawn, once: the switch kept its 1 and that Saint stayed in the world after the action skill
@@ -995,6 +1156,8 @@ def tick(pc) -> None:
             if (time.monotonic() >= _state.get("thrown_until", 0.0) and _current() is None and _actor() is None
                     and _state["spawn_failed"] < 3):
                 _spawn(pawn)
+        elif time.monotonic() < _state.get("end_hold_until", 0.0):
+            pass                                        # Zero Hour's anim still playing (dreadnought.py)
         elif _state.get("was_out") or _state["actor"]:
             saints = _saints()
             _log(f"skill over: {len(saints)} Saint(s) found ({[a.Name for a in saints]}; last spawned "
@@ -1002,6 +1165,9 @@ def tick(pc) -> None:
             if saints:
                 _destroy("action skill over")
         _state["was_out"] = want
+        s = _current()
+        if s is not None:
+            _hide_scanner(s)
         _heal(pc, want)
     except Exception:  # noqa: BLE001
         _log_once("tick-fail", "tick failed: " + traceback.format_exc().splitlines()[-1])
@@ -1172,6 +1338,12 @@ def _face(m, A, dt):
         m["reached"] = False
 
 
+def _lead(pawn, dt):
+    v = pawn.Velocity
+    dt = min(dt, 0.1)
+    return (v.X * dt, v.Y * dt, v.Z * dt)
+
+
 def frame(pc, dt: float) -> None:
     """Every PlayerTick: TPS's server tick (timer, zoom edge) and physCustom, then the engine is told how to get there."""
     if not _state["actor"] or _state["broken"] or dt <= 0:
@@ -1193,6 +1365,14 @@ def frame(pc, dt: float) -> None:
                     _place_fx(actor, _fx_comp)
                 except Exception:  # noqa: BLE001
                     pass
+            try:
+                _hide_scanner(actor)            # every frame of his summon hold: his AI switches Wolf's scanner on
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                _beam(actor, pawn, (0.0, 0.0, 0.0), _lead(pawn, dt))     # his summon beam starts in this hold
+            except Exception:  # noqa: BLE001
+                _log_once("beam", "the heal beam failed: " + traceback.format_exc().splitlines()[-1])
             return
         dt = min(dt, 0.1)
         L = pawn.Location
@@ -1241,7 +1421,7 @@ def frame(pc, dt: float) -> None:
             except Exception:  # noqa: BLE001
                 _log_once("fxplace", "placing Saint's particles failed: " + traceback.format_exc().splitlines()[-1])
         try:
-            _beam(actor, pawn, (P[0] - S.X, P[1] - S.Y, P[2] - S.Z))
+            _beam(actor, pawn, (P[0] - S.X, P[1] - S.Y, P[2] - S.Z), _lead(pawn, dt))
         except Exception:  # noqa: BLE001
             _log_once("beam", "the heal beam failed: " + traceback.format_exc().splitlines()[-1])
     except Exception:  # noqa: BLE001

@@ -42,7 +42,13 @@ EXTRA = ("WilhelmCopy_FX_CREA_Constructor.Particles.Digistruct_Completed_Part", 
          "WilhelmCopy_FX_CO_Enforcer.Particles.PS_Energize_Flash",
          "WilhelmCopy_FX_CO_Enforcer.Particles.PS_Overcharge_Nova",
          "WilhelmCopy_FX_CO_Enforcer.Particles.PS_ZeroHour_Explosion",
-         "WilhelmCopy_FX_CO_Enforcer.Particles.PS_LaserGuided_Target")
+         "WilhelmCopy_FX_CO_Enforcer.Particles.PS_LaserGuided_Target",
+         "WilhelmCopy_GD_SupportDrone.Anims.Anim_Overcharge",
+         "WilhelmCopy_GD_SupportDrone.Anims.Anim_ZeroHour",
+         "GD_Enforcer_Skills.Projectiles.ZeroHour_HealingZone",
+         "GD_Enforcer_Skills.Projectiles.ZeroHour_HealingZone_InitialFire",
+         "GD_ProbeShared.FiringModes.FireMode_ProbeShared_Shield",
+         "GD_Enforcer_Skills.Particles.Part_ZeroHour_RegenRing")
 SKIP_CLASSES = {"Package", "Class", "ShaderCache", "ObjectReferencer"}
 SENTINEL = ("AIPawnBalanceDefinition", "GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant")
 RF_ROOTSET = 0x4000

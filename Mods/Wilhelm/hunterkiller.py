@@ -203,7 +203,7 @@ def _marker_off() -> None:
     path = _state.get("marker")
     _state["marker"] = None
     comp = _find("ParticleSystemComponent", path) if path else None
-    if comp is not None:
+    if comp is not None and comp.Template is not None and comp.Template.Name == MARKER.rsplit(".", 1)[-1]:
         try:
             comp.DeactivateSystem()
         except Exception:  # noqa: BLE001

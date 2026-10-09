@@ -256,6 +256,68 @@ def _command(line: str, cmd_len: int) -> None:
             from . import hunterkiller
             w = hunterkiller._wolf(get_pc())
             _log(saint.digistruct_out(w, float(words[1]) if len(words) > 1 else 3.0) if w is not None else "no Wolf out")
+        elif what == "zone":
+            from . import dreadnought
+            pc = get_pc()
+            vals = [float(w) for w in words[1:]]
+            color = vals[0:3] if len(vals) >= 3 else None
+            if color:
+                dreadnought.RING_COLOR[:] = color
+                dreadnought.PULSE_COLOR[:] = vals[3:6] if len(vals) >= 6 else [c * 1.5 for c in color]
+            L, half = pc.Pawn.Location, float(pc.Pawn.CylinderComponent.CollisionHeight)
+            _log(dreadnought.ring_at(pc.Pawn, (L.X, L.Y, L.Z - half), 12.0))
+        elif what == "saintfx" and len(words) > 1 and words[1].startswith("m"):
+            s = saint._current()
+            k = int(words[1][1:])
+            att = list(s.Mesh.Attachments) if s is not None else []
+            if k >= len(att) or att[k].Component is None:
+                _log(f"Saint's mesh attachment {k}: none")
+            else:
+                comp = att[k].Component
+                hide = not bool(comp.HiddenGame)
+                comp.SetHidden(hide)
+                _log(f"Saint's mesh attachment {k} ({comp.Class.Name} at {att[k].BoneName}): "
+                     + ("hidden" if hide else "shown"))
+        elif what == "saintfx" and len(words) > 1:
+            k = int(words[1])
+            comp = saint._fx_comp(k)
+            if comp is None:
+                _log(f"Saint's body particle {k}: not playing")
+            else:
+                hide = not bool(comp.HiddenGame)
+                comp.SetHidden(hide)
+                _log(f"Saint's body particle {k} ({saint.BODY_FX[k][0].rsplit('.', 1)[-1]} at {saint.BODY_FX[k][1]}): "
+                     + ("hidden" if hide else "shown"))
+        elif what == "saintfx":
+            s = saint._current()
+            for k, fx in enumerate(saint.BODY_FX):
+                _log(f"Saint's body particle {k}: {fx[0].rsplit('.', 1)[-1]} at {fx[1]}")
+            if s is not None:
+                for k, att in enumerate(s.Mesh.Attachments):
+                    comp = att.Component
+                    try:
+                        what_ = comp.Class.Name if comp is not None else None
+                        if comp is not None and comp.Class.Name == "ParticleSystemComponent":
+                            what_ += f" {comp.Template.Name if comp.Template else None}"
+                        elif comp is not None and "Light" in comp.Class.Name:
+                            what_ += f" brightness {float(comp.Brightness):g}"
+                        _log(f"Saint's mesh attachment m{k}: {what_} at {att.BoneName}")
+                    except Exception:  # noqa: BLE001
+                        continue
+            if s is None:
+                _log("no Saint out")
+            else:
+                for comp in s.Components:
+                    try:
+                        cls = comp.Class.Name
+                        extra = ""
+                        if cls == "ParticleSystemComponent":
+                            extra = f" {comp.Template.Name if comp.Template else None} hidden {bool(comp.HiddenGame)}"
+                        elif "Light" in cls:
+                            extra = f" enabled {bool(comp.bEnabled)} brightness {float(comp.Brightness):g}"
+                        _log(f"Saint component {comp.Name} [{cls}]{extra}")
+                    except Exception:  # noqa: BLE001
+                        continue
         elif what == "hurtwolf":
             _log(hunterkiller.hurt_wolf(get_pc()))
         elif what == "digi":
