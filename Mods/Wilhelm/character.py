@@ -517,6 +517,8 @@ def _keep_class(cd) -> None:
         old = cd.SkillTreePath
         cd.SkillTreePath = SKILL_TREE
         _log(f"{CLASS_DEF}.SkillTreePath -> {SKILL_TREE} (was {old})")
+    from . import cybercommando
+    cybercommando.keep_cooldown(cd)
 
 
 def safe_register(why: str) -> None:

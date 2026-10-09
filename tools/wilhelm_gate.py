@@ -57,6 +57,12 @@ INSTALL_DIR = "DLC/Wilhelm/Compat/Content"
 
 # what the gate copies from the streaming package: these exports and everything under them
 ROOTS = (
+    # the two grade attributes TPS cooks into his streaming package (the rest come from TPS's Startup: DIALOG_STARTUP)
+    "GD_Enforcer_Skills.SkillGradeModifiers.PowerFist",
+    "GD_Enforcer_Skills.SkillGradeModifiers.VengeanceCannon",
+    # Power Fist's punch (SpecialMove_PowerFist_Master's Behavior_MeleeAttack.MeleeDefinition: x10 skill damage,
+    # radius 300, cone 90, explosive): not reached by the skill tree's roots, so the fist hit for nothing (2026-10-09)
+    "GD_Enforcer_Skills.Melee",
     "GD_Enforcer_Streaming.Pawn_Enforcer",
     "GD_Enforcer_Streaming.BodyClass_Enforcer",
     "GD_Enforcer_Streaming.Character",              # AnimTree_Enforcer, AnimTree_EnforcerHands
@@ -265,7 +271,12 @@ EMPTY_ARRAYS = (("GD_Enforcer_Streaming.Pawn_Enforcer", "AttributeStartingValues
                 # PainDialogLines stay: their dialog is copied (ROOTS, DIALOG_STARTUP)
                 ("GD_Enforcer_Streaming.BodyClass_Enforcer", "BreathingLoops"))
 # TPS Startup objects his dialog needs (step 1c): his player name tag (BodyClass_Enforcer.DialogName)
-DIALOG_STARTUP = ("GD_Cork_Dialog_Player.VOBD_Player_Enforcer.DialogName_PL_Enforcer",)
+DIALOG_STARTUP = ("GD_Cork_Dialog_Player.VOBD_Player_Enforcer.DialogName_PL_Enforcer",
+                  # his skills' grade attributes (InventoryAttributeDefinition: the player's grade in a skill, the
+                  # shape of BL2's own GD_*_Skills.SkillGradeModifiers.*): TPS keeps 24 in Startup, so every import of
+                  # one was None. Wolf's Init_DroneShield / Att_TotalHealthBonusFromSkills read ManandMachine and
+                  # Fortify, Init_Wilhelm20_ModLevel all of them (2026-10-09)
+                  "GD_Enforcer_Skills.SkillGradeModifiers")
 # class imports nothing uses once the nodes are retyped; their entries are overwritten with a copy of a resolvable
 # import (the upk_dedupe_packages way) so the table names no class BL2 lacks
 STALE_IMPORTS = {"WillowGame.OzWillowAnimNode_OptimizeCondition": "Engine.AnimNodeBlend",
