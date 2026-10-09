@@ -316,10 +316,21 @@ def _rot(p, y, r=0):
 
 
 # ---------------------------------------------------------------- sound
+# his sound events' packages: looked up by path first (rooting.py keeps them; unrooted, the engine dropped them and
+# every miss ran a find_all: Overcharge's nova and Energize's zap were silent, 2026-10-09)
+SOUND_PACKAGES = ("WilhelmCopy_Ake_Cork_FX_Player_Enforcer", "WilhelmCopy_Ake_Mon_Probe")
+
+
 def _play(actor, leaf: str) -> None:
     path = _state["sounds"].get(leaf)
     ev = _find("AkEvent", path) if path else None
-    if ev is None:
+    for pkg in SOUND_PACKAGES if ev is None else ():
+        ev = _find("AkEvent", f"{pkg}.{leaf}")
+        if ev is not None:
+            _state["sounds"][leaf] = ev._path_name()
+            break
+    if ev is None and leaf not in _state.setdefault("sound_scanned", set()):
+        _state["sound_scanned"].add(leaf)               # one scan per sound per session, never one per play
         for e in unrealsdk.find_all("AkEvent"):
             if e.Name == leaf:
                 ev = e

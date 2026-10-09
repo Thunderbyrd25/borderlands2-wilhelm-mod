@@ -48,7 +48,13 @@ EXTRA = ("WilhelmCopy_FX_CREA_Constructor.Particles.Digistruct_Completed_Part", 
          "GD_Enforcer_Skills.Projectiles.ZeroHour_HealingZone",
          "GD_Enforcer_Skills.Projectiles.ZeroHour_HealingZone_InitialFire",
          "GD_ProbeShared.FiringModes.FireMode_ProbeShared_Shield",
-         "GD_Enforcer_Skills.Particles.Part_ZeroHour_RegenRing")
+         "GD_Enforcer_Skills.Particles.Part_ZeroHour_RegenRing",
+         "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_Overcharge_Nova",
+         "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_Energize_Zap_01",
+         "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_ZeroHour",
+         "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_LaserGuided_Lock",
+         "WilhelmCopy_Ake_Mon_Probe.Ak_Play_Mon_Probe_Jet_Digi_Start",
+         "WilhelmCopy_Ake_Mon_Probe.Ak_Play_Mon_Probe_Jet_End_Saint")
 SKIP_CLASSES = {"Package", "Class", "ShaderCache", "ObjectReferencer"}
 SENTINEL = ("AIPawnBalanceDefinition", "GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant")
 RF_ROOTSET = 0x4000
