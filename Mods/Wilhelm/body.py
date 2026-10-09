@@ -252,6 +252,10 @@ def _command(line: str, cmd_len: int) -> None:
             from . import progression
             for line in progression.report(get_pc()):
                 _log(line)
+        elif what == "digiout":
+            from . import hunterkiller
+            w = hunterkiller._wolf(get_pc())
+            _log(saint.digistruct_out(w, float(words[1]) if len(words) > 1 else 3.0) if w is not None else "no Wolf out")
         elif what == "hurtwolf":
             _log(hunterkiller.hurt_wolf(get_pc()))
         elif what == "digi":

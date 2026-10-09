@@ -25,6 +25,8 @@ from . import character
 
 HK = "GD_Enforcer_Skills.HunterKiller."
 SCRAMBLE, LASER_GUIDED, LASER_TARGET, OMEGA = HK + "Scramble", HK + "LaserGuided", HK + "LaserGuided_Target", HK + "OmegaStrike"
+KILL_SWITCH = HK + "KillSwitch"
+DIGI_OUT_DELAY = 0.4            # into his desummon anim (TPS's StartDigistruct: 0.23-0.9 s)
 ACTION_SKILL = "WilhelmCopy_GD_Tulip_Mechromancer_Skills.Action.Skill_DeathTrap"
 DESUMMON = ("Behavior_SetAIFlag", "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant."
                                   "AIBehaviorProviderDefinition_1.Behavior_SetAIFlag_260")
@@ -113,6 +115,9 @@ def desummon(wolf, why: str) -> None:
     try:
         _apply(beh, wolf)
         _log_once("desummon:" + why, f"Wolf desummoned ({why})")
+        pc = get_pc()
+        if pc is not None and _grade(pc, KILL_SWITCH) <= 0:
+            _state["digi_out"] = (wolf._path_name(), time.monotonic() + DIGI_OUT_DELAY)
     except Exception:  # noqa: BLE001
         _log_once("desummon-fail", "Desummon failed: " + traceback.format_exc().splitlines()[-1])
 
@@ -392,6 +397,18 @@ def frame(pc) -> None:
         _track_painted()
     except Exception:  # noqa: BLE001
         _log_once("track-fail", "painted tracking failed: " + traceback.format_exc().splitlines()[-1])
+    from . import saint
+    saint.digi_out_tick()
+    pending = _state.get("digi_out")
+    if pending and time.monotonic() >= pending[1]:
+        _state["digi_out"] = None
+        try:
+            w = _find("WillowAIPawn", pending[0])
+            if w is not None and not w.bDeleteMe:
+                from . import saint
+                _log_once("digi-out", saint.digistruct_out(w))
+        except Exception:  # noqa: BLE001
+            _log_once("digi-out-fail", "digistruct-out failed: " + traceback.format_exc().splitlines()[-1])
     if _state["missiles"]:
         try:
             _aim_missiles(pc)

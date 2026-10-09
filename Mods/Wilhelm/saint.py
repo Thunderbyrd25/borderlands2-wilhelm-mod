@@ -106,6 +106,73 @@ def apply_digi_scale(scale: float = None) -> str:
             e.EffectDuration = tps * DIGI_SCALE
             out.append(f"{path.rsplit('.', 1)[-1]} {e.EffectDuration:g} s")
     return f"digistruct scale {DIGI_SCALE:g}: " + (", ".join(out) or "effects not resident")
+# Wolf's digistruct-out: his desummon anims fire TPS's Digistruct_Out_Probe (StartDigistruct, 0.23-0.9 s in), whose
+# OverrideMaterial (Mati_Wilhelm_CombatDrone_DigistructOut on Master_CreatureDigistruct, a path BL2 cooks with other
+# shaders) is not shipped, so its curves (tuned for that master: threshold 3 -> 7 in world space) ran on his ethereal
+# material and showed nothing (user: the anim plays, no dissolve, 2026-10-09). It is pointed at his ethereal material
+# with Saint's digistruct-in curves reversed (enable 0 -> 1, threshold 10 -> 1), TPS's 0.7 s
+DIGI_OUT = ("CoordinatedEffectDefinition", "WilhelmCopy_GD_CoordinatedEffects.Digistruct_Out_Probe")
+WOLF_MATERIAL = ("MaterialInstanceConstant", "Weap_Co_WilhelmDrone.Materials.Mati_Wilhelm_CombatDrone")
+DIGI_OUT_CURVES = {"p_DigiStructEnable": (0.0, 1.0), "p_DigistructThreshold": (10.0, 1.0)}
+DIGI_OUT_SECONDS = 0.7
+
+
+def prepare_digi_out() -> str:
+    """His desummon anims' own Digistruct_Out_Probe emptied (no curves, no override): it reached nothing, and when it
+    ended it put his material back, so he reappeared after the tick's dissolve (user, 2026-10-09). Idempotent."""
+    effect = _find(*DIGI_OUT)
+    if effect is None:
+        return "Wolf's digistruct-out: effect not resident"
+    if len(effect.MaterialScalarParameters) == 0 and effect.OverrideMaterial is None:
+        return "already set"
+    effect.MaterialScalarParameters = []
+    effect.OverrideMaterial = None
+    return "Wolf's desummon anims' digistruct effect emptied (the tick dissolves him)"
+
+
+# The coordinated effect never reached his mesh: it draws a per-pawn MaterialInstanceConstant (parent his
+# Mati_Wilhelm_CombatDrone), made at spawn, and the effect's override showed nothing on it (2026-10-09, `wilhelm
+# digiout`). So the curves are driven on the mesh's own instances from the tick (the Jack mod's clone dissolve:
+# p_DigistructToggle 1 and the ramp), from his StartDigistruct time to his removal
+_digi_out = {}          # mesh MIC path -> (start, seconds)
+
+
+def digistruct_out(actor, seconds: float = None) -> str:
+    if actor is None:
+        return "no Wolf"
+    seconds = seconds or DIGI_OUT_SECONDS
+    mesh = actor.Mesh
+    n = 0
+    for i in range(int(mesh.GetNumElements())):
+        m = mesh.GetMaterial(i)
+        if m is not None and m.Class.Name == "MaterialInstanceConstant" and m.Outer is not None                 and m.Outer.Name == mesh.Name:
+            _digi_out[m._path_name()] = (time.monotonic(), seconds)
+            n += 1
+    return f"digistruct-out on {actor.Name}: {n} material(s) over {seconds:g} s"
+
+
+def digi_out_tick() -> None:
+    if not _digi_out:
+        return
+    now = time.monotonic()
+    for path, (start, seconds) in list(_digi_out.items()):
+        m = _find("MaterialInstanceConstant", path)
+        if m is None:
+            _digi_out.pop(path, None)
+            continue
+        frac = min(1.0, (now - start) / seconds)
+        en, th = DIGI_OUT_CURVES["p_DigiStructEnable"], DIGI_OUT_CURVES["p_DigistructThreshold"]
+        try:
+            m.SetScalarParameterValue(ParameterName="p_DigistructToggle", Value=1.0)
+            m.SetScalarParameterValue(ParameterName="p_DigiStructEnable", Value=en[0] + (en[1] - en[0]) * frac)
+            m.SetScalarParameterValue(ParameterName="p_DigistructThreshold", Value=th[0] + (th[1] - th[0]) * frac)
+        except Exception:  # noqa: BLE001
+            _digi_out.pop(path, None)
+            continue
+        if frac >= 1.0 and now - start > seconds + 15.0:
+            _digi_out.pop(path, None)       # held at the end until he is gone (the MIC goes with him); 15 s cap
+
+
 THROWN_WAIT = 1.5                        # seconds the tick waits for his spawner's burst before spawning him itself
 SAINT_SPAWNER = "Projectile_SaintSpawner"
 SAINT_NAME_TAG = "WilhelmCopy_GD_Cork_Dialog_Friend_PA.Names.DialogName_PersonalAssistant2"
@@ -754,6 +821,12 @@ def _started(skill) -> None:
         _state["skill_on"] = True
         _state["thrown_until"] = time.monotonic() + THROWN_WAIT
         apply_digi_scale()
+        try:
+            r = prepare_digi_out()
+            if r != "already set":
+                _log(r)
+        except Exception:  # noqa: BLE001
+            _log_once("digi-out-fail", "Wolf's digistruct-out failed: " + traceback.format_exc().splitlines()[-1])
         _log("action skill started")
         from . import throw, dreadnought
         throw.schedule()
