@@ -193,8 +193,85 @@ def keep_voice(pc, why: str) -> None:
         voice.trigger(pawn, UPGRADE_LINE)
 
 
+# Laser Sight (LezerFighter): TPS limits it to lasers with GD_PlayerShared.SkillConstraints.SkillConstraint_LaserOnly
+# (a WeaponEquippedExpressionEvaluator on WT_Laser), TPS-only: its constraint loads as [None]. The user's rule
+# (2026-10-09): with the lasers mod, lasers only (its weapon types' own WeaponType value); without it, every weapon,
+# full strength. Its second constraint (on foot / riding in back) stays.
+LASER_SIGHT = SKILLS + "LezerFighter"
+LASER_WT = ("WeaponTypeDefinition", "GD_Cork_Weap_Lasers.A_Weapons.WT_Dahl_Laser")
+_laser_sight = {"done": None}
+
+
+# their card text follows what they do here (user, 2026-10-10)
+LASER_TEXT = {
+    "lasers": ("Increases [skill]Gun Damage[-skill] and [skill]Magazine Size[-skill] with all [skill]Laser "
+               "Weapons[-skill].", ("Laser Damage: $NUMBER$", "Laser Magazine Size: $NUMBER$")),
+    "all": ("Increases [skill]Gun Damage[-skill] and [skill]Magazine Size[-skill] with all weapons.",
+            ("Gun Damage: $NUMBER$", "Magazine Size: $NUMBER$")),
+}
+DFA_TEXT = ("Your [skill]melee attacks[-skill] release an [skill]explosive nova[-skill] around you.",
+            "Nova Radius: Rank $NUMBER$")
+
+
+def _set_text(d, description: str, lines) -> None:
+    if str(d.SkillDescription) != description:
+        d.SkillDescription = description
+    for pres, text in zip(list(d.SkillEffectPresentations), lines):
+        if pres is not None and str(pres.Description) != text:
+            pres.Description = text
+
+
+def keep_texts() -> None:
+    d = _find("SkillDefinition", DEATH_FROM_ABOVE)
+    if d is not None:
+        _set_text(d, DFA_TEXT[0], (DFA_TEXT[1],))
+    d = _find("SkillDefinition", LASER_SIGHT)
+    if d is not None:
+        mode = "lasers" if _find(*LASER_WT) is not None else "all"
+        _set_text(d, *LASER_TEXT[mode])
+
+
+def keep_laser_sight() -> None:
+    d = _find("SkillDefinition", LASER_SIGHT)
+    if d is None:
+        return
+    wt = _find(*LASER_WT)
+    mode = "lasers" if wt is not None else "all"
+    key = f"{d._path_name()}:{mode}"
+    if _laser_sight["done"] == key:
+        return
+    cons = list(d.SkillConstraints)
+    dead = [i for i, c in enumerate(cons)
+            if c.Evaluator is None and (not list(c.EvaluatorDefinitions)
+                                        or all(e is None for e in c.EvaluatorDefinitions))]
+    ours = [i for i, c in enumerate(cons) if c.Evaluator is not None
+            and c.Evaluator.Class.Name == "WeaponEquippedExpressionEvaluator"]
+    if mode == "all":
+        d.SkillConstraints = [c for i, c in enumerate(cons) if i not in dead and i not in ours]
+        _log_once("lasersight-all", "Laser Sight: no lasers mod, every weapon")
+    else:
+        idx = (dead + ours)[0] if dead or ours else None
+        ev = unrealsdk.construct_object("WeaponEquippedExpressionEvaluator", d, "WilhelmLaserOnly", 0, None)
+        ev.WeaponType = wt.WeaponType
+        if idx is None:
+            _log_once("lasersight-noslot", "Laser Sight: no constraint slot to point at lasers")
+            return
+        c = cons[idx]
+        c.Evaluator = ev
+        c.EvaluatorDefinitions = []
+        cons[idx] = c
+        d.SkillConstraints = cons
+        _log_once("lasersight-lasers", f"Laser Sight: lasers mod found, lasers only (WeaponType {int(wt.WeaponType)})")
+    _laser_sight["done"] = key
+
+
 def tick(pc) -> None:
     """From body's 1 s tick (Wilhelm only)."""
+    try:
+        keep_laser_sight()
+        keep_texts()
+    except Exception:  # noqa: BLE001
+        _log_once("lasersight-fail", "Laser Sight setup failed: " + traceback.format_exc().splitlines()[-1])
     try:
         keep_voice(pc, "tick")
     except Exception:  # noqa: BLE001
@@ -1164,5 +1241,83 @@ def _vc_capture(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> 
         _vc["capture"].append(obj)
 
 
-HOOKS = [_vc_capture, _standin_built, _menu_mesh, _menu_view, _menu_cam, _menu_skills, _menu_skill_act, _standin_customized,
+# ---------------------------------------------------------------- Death From Above
+# TPS: +100 radius a grade to his Slam (PlayerEvents_Enforcer's 'Slam' sequence; BL2 has no slam). The user's version
+# (2026-10-10): an explosive nova on every melee hit, radius 300 + 100 / grade, damage 1x skill damage (ranks: radius
+# only, user 2026-10-10)
+# (TPS's Init_PlayerSkillDamage, in his package). The blast is the engine's: one of his own explosive projectiles
+# (Omega Strike's child, Explosion_ExplosiveMaster_Loader_RPG) fired into the ground at his feet from the next tick,
+# its Damage / DamageRadius set (its Explode reads ProjectileDamageRadius x 1.2). Never damage dealt from Python:
+# a kill inside such a call froze the game in the Extra Skill Trees mod.
+DEATH_FROM_ABOVE = SKILLS + "DeathFromAbove"
+DFA_PROJECTILE = "GD_Enforcer_Skills.Projectiles.Projectile_OmegaStrike_Child"
+SKILL_DAMAGE = ("AttributeInitializationDefinition",
+                "WilhelmCopy_GD_Balance_HealthAndDamage.HealthAndDamage.Init_PlayerSkillDamage")
+DFA_RADIUS_BASE, DFA_RADIUS_PER_GRADE, DFA_EXPLODE_SCALE = 300.0, 100.0, 1.2
+MELEE_SOURCES = ("WillowDmgSource_Melee", "WillowDmgSource_MeleeWithBlade")
+_dfa = {"due": False, "capture": None}
+
+
+def _dfa_nova(pc) -> None:
+    from . import dreadnought
+    g = _grade(pc, DEATH_FROM_ABOVE)
+    pawn = pc.Pawn
+    if g <= 0 or pawn is None:
+        return
+    init = _find(*SKILL_DAMAGE)
+    damage = 0.0
+    if init is not None:
+        ev = unrealsdk.find_class("AttributeInitializationDefinition").ClassDefaultObject
+        data = unrealsdk.make_struct("AttributeInitializationData", BaseValueConstant=1.0, BaseValueAttribute=None,
+                                     InitializationDefinition=init, BaseValueScaleConstant=1.0)
+        r = ev.EvaluateInitializationData(InitializationData=data, ContextSource=pawn)
+        damage = float(r[0] if isinstance(r, tuple) else r)
+    radius = DFA_RADIUS_BASE + DFA_RADIUS_PER_GRADE * g
+    _dfa["capture"] = []
+    try:
+        dreadnought._projectile(pawn, DFA_PROJECTILE, (0.0, 0.0, -1.0), (0.0, 0.0, 0.0))
+    finally:
+        got, _dfa["capture"] = _dfa["capture"], None
+    for proj in got:
+        try:
+            proj.Damage = damage
+            proj.DamageRadius = radius / DFA_EXPLODE_SCALE
+        except Exception:  # noqa: BLE001
+            _log_once("dfa-dress-fail", "nova setup failed: " + traceback.format_exc().splitlines()[-1])
+    _log_once("dfa", f"Death From Above nova: {damage:.0f} damage, radius {radius:.0f} ({len(got)} blast)")
+
+
+def dfa_frame(pc) -> None:
+    """From body's PlayerTick: the nova a melee hit asked for (never inside the damage call)."""
+    if not _dfa["due"]:
+        return
+    _dfa["due"] = False
+    try:
+        _dfa_nova(pc)
+    except Exception:  # noqa: BLE001
+        _log_once("dfa-fail", "Death From Above failed: " + traceback.format_exc().splitlines()[-1])
+
+
+@hook("WillowGame.WillowAIPawn:TakeDamage", Type.POST, hook_identifier="wilhelm_dfa_melee")
+def _dfa_hit(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    try:
+        dt = args.DamageType
+        if dt is None or dt.Name not in MELEE_SOURCES:
+            return
+        inst = args.InstigatedBy
+        pc = get_pc()
+        if inst is None or pc is None or inst != pc or not character.is_wilhelm(pc):
+            return
+        _dfa["due"] = True
+    except Exception:  # noqa: BLE001
+        pass
+
+
+@hook("WillowGame.WillowProjectile:PostBeginPlay", Type.POST, hook_identifier="wilhelm_dfa_capture")
+def _dfa_capture(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    if _dfa["capture"] is not None:
+        _dfa["capture"].append(obj)
+
+
+HOOKS = [_dfa_hit, _dfa_capture, _vc_capture, _standin_built, _menu_mesh, _menu_view, _menu_cam, _menu_skills, _menu_skill_act, _standin_customized,
          _standin_init, _can_sprint, _keep_sprint, _fire_started, _fire_stopped]

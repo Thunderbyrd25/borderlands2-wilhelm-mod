@@ -102,6 +102,7 @@ def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     shields.frame(obj)
     if character.is_wilhelm(obj):
         cybercommando.vc_frame(obj)
+        cybercommando.dfa_frame(obj)
     now = time.monotonic()
     if now < _state["next_check"]:
         return
