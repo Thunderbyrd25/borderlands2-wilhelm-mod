@@ -6,7 +6,10 @@ Claptastic Voyage mod's cv_shadercache (TPS shaders run in BL2 once two paramete
 the Lawbringer (Nisha) mod's tools/nisha_shaders.py, limited to the drones' materials (user, 2026-10-08: "Port TPS
 materials": their digistruct in/out needs their own master).
 
-    python tools/wilhelm_shaders.py <in.upk> <out.upk>      (tools/wilhelm_package.py runs it as its last step)
+    python tools/wilhelm_shaders.py <in.upk> <out.upk> [<tps source.upk> ...]   (tools/wilhelm_package.py runs it last)
+
+Sources (2026-10-10): GD_Enforcer_Streaming_SF's cache, then TPS Startup's for the Vengeance Cannon's muzzle flash
+(FX_CO_Wep_Laser, a Startup package in TPS); merged into one cache by tools/wilhelm_shadercache.py (BL2 reads one).
 
 Maps written: TPS's maps whose key is a drone Material / static-permutation MIC key BL2 lacks. Keys BL2 has stay
 BL2's. The blob holds absolute file offsets, so this runs after the last step that moves export data (upk_compact).
@@ -22,7 +25,7 @@ NISHA_TOOLS = os.path.join(os.path.dirname(REPO), "borderlands2-lawbringer-mod",
 sys.path.insert(0, HERE)
 sys.path.insert(0, CV_TOOLS)
 sys.path.insert(0, NISHA_TOOLS)
-import nisha_shaders as ns                           # noqa: E402
+import wilhelm_shadercache as wsc                    # noqa: E402
 
 TPS_STREAMING = os.path.join(REPO, "work", "tps", "GD_Enforcer_Streaming_SF.upk")
 # the drones' materials: the ethereal master's namespace (WilhelmCopy_ after the package rename) and their own
@@ -36,16 +39,14 @@ def _is_drone(pkg, i: int) -> bool:
     return top in DRONE_TOPS or top.startswith(("FX_", "WilhelmCopy_FX_"))
 
 
-def add_cache(in_path: str, out_path: str, tps_path: str = TPS_STREAMING, log=print) -> dict:
-    """nisha_shaders.add_cache with its material filter swapped for the drones'."""
-    saved = ns.is_fx
-    ns.is_fx = _is_drone
-    try:
-        return ns.add_cache(in_path, out_path, tps_path, log)
-    finally:
-        ns.is_fx = saved
+def add_cache(in_path: str, out_path: str, tps_path=TPS_STREAMING, log=print) -> dict:
+    """The package's one SeekFreeShaderCache: the effect / drone materials' maps (_is_drone) from one TPS source
+    cache or several (a list: GD_Enforcer_Streaming_SF first, then TPS's Startup for the Vengeance Cannon's muzzle
+    flash; tools/wilhelm_shadercache.py merges them, the first source holding a key wins)."""
+    paths = [tps_path] if isinstance(tps_path, str) else list(tps_path)
+    return wsc.add_cache(in_path, out_path, paths, _is_drone, log)
 
 
 if __name__ == "__main__":
-    r = add_cache(sys.argv[1], sys.argv[2])
+    r = add_cache(sys.argv[1], sys.argv[2], sys.argv[3:] or TPS_STREAMING)
     sys.exit(1 if r["missing"] else 0)

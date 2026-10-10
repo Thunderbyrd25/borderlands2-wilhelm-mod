@@ -58,7 +58,19 @@ EXTRA = ("WilhelmCopy_FX_CREA_Constructor.Particles.Digistruct_Completed_Part", 
          "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_00",
          "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_01",
          "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_02",
-         "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_04")
+         "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_04",
+         "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_VengeanceCannon_Equip",
+         "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_VengeanceCannon_Unequip",
+         "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_Vengeance_Fire",
+         "GD_Enforcer_Skills.Projectiles.Projectile_VengeanceCannon",
+         "WilhelmCopy_Weap_Co_Vengeance.GestaltDef_VengeanceCannon_GestaltSkeletalMesh",
+         "GD_Enforcer_Streaming.AnimTree_VengeanceCannon3rdP",
+         "Anim_Co_1st_Person.1st_Person_Enforcer_VengeanceCannon",
+         "GD_Enforcer_Streaming.Anims1st.WeaponAnim_VengeanceCannon_Equip",
+         "GD_Enforcer_Streaming.Anims1st.WeaponAnim_VengeanceCannon_Fire",
+         "GD_Enforcer_Streaming.Anims1st.WeaponAnim_VengeanceCannon_PutDown",
+         "FX_WEP_Alien.Particles.Part_AR_Alien_Incediary_Muzzleflash",
+         "WilhelmCopy_FX_CO_Wep_Laser.Particles.Muzzle.Part_Laser_Muzzle_Incendiary")
 SKIP_CLASSES = {"Package", "Class", "ShaderCache", "ObjectReferencer"}
 SENTINEL = ("AIPawnBalanceDefinition", "GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant")
 RF_ROOTSET = 0x4000

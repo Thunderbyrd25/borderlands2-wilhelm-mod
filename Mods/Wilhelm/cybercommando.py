@@ -29,6 +29,13 @@ Cyber Commando (his middle tree) where TPS's data needs help in BL2 (docs: the C
     build: TPS's native picks their TRUE child while he fires on the run, BL2 leaves them on FALSE (the sprint pose:
     the gun stayed down, 2026-10-09). They are blended to TRUE while he fires sprinting and back when he stops.
 
+  Vengeance Cannon: its trigger is native (shield broken after full -> VengeanceCannon_Active, 12 s; _Cooldown 30 s)
+    and the shoulder cannon is his body switch; the shooting was a TPS weapon in TPS's extra weapon slot
+    (Laser_VengenceCannon, an OzVengeanceCannonWeaponTypeDefinition: stubs in BL2). Fired here instead: while
+    _Active runs and his gun fires, TPS's Projectile_VengeanceCannon every 0.7 s (the weapon's FireRate) toward his
+    crosshair, its damage the weapon's: 3.2 x Init_WeaponDamage, status 0.3 x, incendiary (the projectile's own
+    explosion and tracer, BL2 Startup's). Equip / unequip sounds at the skill's start and end.
+
   Augments on the menus' stand-in: the inventory / status screens draw a PlayerStandIn built from his body class, which
   the skill graphs never reach (the fist showed in play, not in the inventory, 2026-10-09). Its three switches are set
   from his grades when its body composition is built.
@@ -136,7 +143,9 @@ def dress_body_copies(pawn, fist: bool, legs: bool) -> list:
                         changed.append(f"{body.Name} {name} -> {want}")
                 # a part attached mid-menu (the skill's own switch flip when Power Fist is bought there) misses its
                 # body's owner-no-see and draw flags: the world body's fist floated under his hand (2026-10-09)
-                if name in ARM_PARTS + LEG_PARTS + (SHOULDER, "Skel_VengeanceCannon"):
+                # (not the shoulder cannon: Vengeance Cannon shows it to him in first person, this re-hid it each
+                # second, 2026-10-10)
+                if name in ARM_PARTS + LEG_PARTS + (SHOULDER,):
                     for f in ("bOwnerNoSee", "bOnlyOwnerSee"):
                         try:
                             if getattr(c, f) != getattr(body, f):
@@ -595,6 +604,8 @@ def _fire_sprint(pc, on: bool) -> int:
 
 @hook("WillowGame.WillowPlayerController:StartFire", Type.POST, hook_identifier="wilhelm_shock_raise")
 def _fire_started(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    if int(args.FireModeNum) == 0:
+        _vc["held"] = True
     try:
         if obj.bInSprintState and _shock_on(obj):
             n = _fire_sprint(obj, True)
@@ -605,6 +616,8 @@ def _fire_started(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -
 
 @hook("WillowGame.WillowPlayerController:StopFire", Type.POST, hook_identifier="wilhelm_shock_lower")
 def _fire_stopped(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    if int(args.FireModeNum) == 0:
+        _vc["held"] = False
     try:
         if _shock_on(obj):
             _fire_sprint(obj, False)
@@ -612,5 +625,544 @@ def _fire_stopped(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -
         pass
 
 
-HOOKS = [_standin_built, _menu_mesh, _menu_view, _menu_cam, _menu_skills, _menu_skill_act, _standin_customized,
+# ---------------------------------------------------------------- Vengeance Cannon
+VC_ACTIVE = SKILLS + "VengeanceCannon_Active"
+VC_PROJECTILE = "GD_Enforcer_Skills.Projectiles.Projectile_VengeanceCannon"
+VC_INTERVAL = 0.7
+VC_DAMAGE_SCALE, VC_STATUS_SCALE = 3.2, 0.3
+WEAPON_DAMAGE = ("AttributeInitializationDefinition", "GD_Balance_HealthAndDamage.HealthAndDamage.Init_WeaponDamage")
+VC_SOUND = "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_VengeanceCannon_"
+VC_FIRE_SOUND = "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_Vengeance_Fire"
+VC_AIM = 6000.0
+_vc = {"check": 0.0, "active": False, "next": 0.0, "capture": None, "damage": (0.0, 0.0), "comp": None,
+       "idle_at": 0.0, "hide_at": 0.0}
+# His cannon as TPS shows it (TPS's own code, read from its exe 2026-10-10: OzWillowVengeanceCannonWeapon adds only
+# PlayFireEffects; the rest is WillowWeapon script; its AimIK / limits / aim speed are never used: no aiming):
+#   first person: the weapon's gestalt mesh on the arms' AdditionalMainWeapon socket, no offset, owner-only,
+#     bInWorldForeground, no shadow, the arms' light environment, no FOV of its own (the foreground FOV is the main
+#     gun's); it plays the first-person set (Equip unfolds by its Root keys, Fire moves the turret bones);
+#   third person: the body's 'VengeanceCannon' part (owner never sees it): equip = EquippedSwitch 1 (Idle) then
+#     CustomAnimSlot 'VengeanceCannon_Equip'; fire = slot 'VengeanceCannon_Fire'; put-down = switch 0, slot UnEquip;
+#   shots: from the weapon's 'Muzzle' (gestalt: Vengeance_Barrel_Muzzle) along his aim.
+# Both meshes run AnimTree_VengeanceCannon3rdP (EquippedSwitch over Equip / Idle, under a slot whose default name is
+# CustomAnimSlot), the first-person one with the first-person set (same sequence names). A hand-built
+# AnimNodeSequence crashed the engine (2026-10-09): only a tree asset is instanced.
+VC_MESH = "WilhelmCopy_Weap_Co_Vengeance.GestaltDef_VengeanceCannon_GestaltSkeletalMesh"
+VC_ANIMSET = "Anim_Co_1st_Person.1st_Person_Enforcer_VengeanceCannon"
+VC_TREE = "GD_Enforcer_Streaming.AnimTree_VengeanceCannon3rdP"
+VC_SOCKET = "AdditionalMainWeapon"
+VC_MUZZLE = "Vengeance_Barrel_Muzzle"
+VC_CANNON_MESH = "Skel_VengeanceCannon"
+VC_BODY_MUZZLE = "Muzzle"
+# its muzzle flash: none in the cannon's own data (TPS's laser weapon defaults); BL2's E-tech incendiary flash, the
+# family of the tracer its shot already draws (Startup)
+VC_FLASH = "WilhelmCopy_FX_CO_Wep_Laser.Particles.Muzzle.Part_Laser_Muzzle_Incendiary"
+VC_FLASH_AHEAD, VC_FLASH_SCALE, VC_FLASH_SCALE_1P = 40.0, 1.0, 1.0      # TPS's own flash at its own size
+# its muzzle light, TPS's own (WT_Vengeance_Cannon.MuzzleFlashLightTemplate = WillowPointLight_16): radius 1024,
+# falloff 10, brightness 1 -> 0 and colour (255,224,192) -> (255,160,128) over 0.1 s. Its TimeShift keys are a
+# TPS-only property (the lasers mod's finding), so the fade is run here, on a point light at the cannon's muzzle
+VC_LIGHT_RADIUS, VC_LIGHT_FALLOFF, VC_LIGHT_TIME = 1024.0, 10.0, 0.1
+VC_LIGHT_FROM, VC_LIGHT_TO = (255, 224, 192), (255, 160, 128)
+
+
+def _vc_cannon(pawn):
+    """His body's shoulder cannon (third person), on the world copy of his body."""
+    best = None
+    for body in pawn.Components:
+        try:
+            if body is None or body.Class.Name != "SkeletalMeshComponent" or body.SkeletalMesh is None \
+                    or body.SkeletalMesh.Name != BODY_MESH:
+                continue
+            for att in body.Attachments:
+                c = att.Component
+                if c is not None and getattr(c, "SkeletalMesh", None) is not None \
+                        and c.SkeletalMesh.Name == VC_CANNON_MESH:
+                    if best is None or int(body.DepthPriorityGroup) == int(pawn.Mesh.DepthPriorityGroup):
+                        best = c
+        except Exception:  # noqa: BLE001
+            continue
+    return best
+
+
+def _vc_first_person(pawn, make: bool):
+    comp = _find("SkeletalMeshComponent", _vc["comp"]) if _vc["comp"] else None
+    if comp is not None or not make:
+        return comp
+    arms = getattr(pawn, "Arms", None)
+    mesh, aset, tree = _find("SkeletalMesh", VC_MESH), _find("AnimSet", VC_ANIMSET), _find("WillowAnimTree", VC_TREE)
+    if arms is None or mesh is None or aset is None or tree is None:
+        _log_once("vc-1p-missing", f"first-person cannon parts not resident ({VC_MESH}, {VC_ANIMSET}, {VC_TREE})")
+        return None
+    comp = unrealsdk.construct_object("SkeletalMeshComponent", pawn, "WilhelmCannon1P", 0, None)
+    comp.SetSkeletalMesh(mesh)
+    comp.AnimSets = [aset]
+    comp.SetAnimTreeTemplate(tree)
+    comp.bOnlyOwnerSee = True
+    comp.bInWorldForeground = True
+    comp.CastShadow = False
+    comp.bCastDynamicShadow = False
+    try:
+        if arms.LightEnvironment is not None:
+            comp.SetLightEnvironment(arms.LightEnvironment)
+        comp.SetDepthPriorityGroup(int(arms.DepthPriorityGroup))
+    except Exception:  # noqa: BLE001
+        pass
+    arms.AttachComponentToSocket(comp, VC_SOCKET)
+    _vc["comp"] = comp._path_name()
+    return comp
+
+
+def _vc_tree_play(comp, anim: str, switch=None) -> float:
+    """TPS's calls on a cannon mesh: EquippedSwitch to `switch` (instant), then `anim` on CustomAnimSlot. The equip
+    plays on the switch's own Equip sequence (the slot call alone showed nothing, 2026-10-10), then Idle after it."""
+    if comp is None or comp.Animations is None:
+        return 0.0
+    if anim == "VengeanceCannon_Equip":
+        sw = comp.FindAnimNode("EquippedSwitch")
+        if sw is not None:
+            sw.SetBlendTarget(0.0, 0.0)
+            seq = sw.Children[0].Anim
+            if seq is not None:
+                seq.PlayAnim(bLoop=False, InRate=1.0, StartTime=0.0)
+                length = float(seq.AnimSeq.SequenceLength) if seq.AnimSeq is not None else 0.0
+                _vc["idle_at"] = time.monotonic() + max(0.05, length)
+                return length
+    if switch is not None:
+        sw = comp.FindAnimNode("EquippedSwitch")
+        if sw is not None:
+            sw.SetBlendTarget(float(switch), 0.0)
+            if switch == 1:
+                idle = sw.Children[1].Anim
+                if idle is not None:
+                    idle.PlayAnim(bLoop=True, InRate=1.0, StartTime=0.0)
+    slot = comp.FindAnimNode("CustomAnimSlot")
+    if slot is None:
+        tree = comp.Animations
+        slot = tree.Children[0].Anim if len(tree.Children) else None
+    if slot is None:
+        return 0.0
+    r = slot.PlayCustomAnim(AnimName=anim, Rate=1.0, BlendInTime=0.05, BlendOutTime=0.05, bLooping=False,
+                            bOverride=True)
+    return float(r[0] if isinstance(r, tuple) else r or 0.0)
+
+
+def _vc_fold(comp) -> bool:
+    """The folded pose TPS puts down to: EquippedSwitch 0 on the Equip sequence held at its first frame (ours had
+    played it through to make the equip show, so it stayed unfolded, 2026-10-10)."""
+    try:
+        sw = comp.FindAnimNode("EquippedSwitch") if comp is not None and comp.Animations is not None else None
+        if sw is None:
+            return False
+        sw.SetBlendTarget(0.0, 0.0)
+        seq = sw.Children[0].Anim
+        if seq is not None:
+            seq.StopAnim()
+            seq.SetPosition(0.0, False)
+        return True
+    except Exception:  # noqa: BLE001
+        _log_once("vc-fold-fail", "cannon fold failed: " + traceback.format_exc().splitlines()[-1])
+        return False
+
+
+def _vc_idle(pawn) -> None:
+    """After the equip: EquippedSwitch to Idle (looping) on both cannons."""
+    for comp in (_vc_first_person(pawn, False), _vc_cannon(pawn)):
+        try:
+            sw = comp.FindAnimNode("EquippedSwitch") if comp is not None and comp.Animations is not None else None
+            if sw is not None:
+                sw.SetBlendTarget(1.0, 0.1)
+                idle = sw.Children[1].Anim
+                if idle is not None:
+                    idle.PlayAnim(bLoop=True, InRate=1.0, StartTime=0.0)
+        except Exception:  # noqa: BLE001
+            continue
+
+
+def _vc_light(pawn, third: bool = False):
+    """The muzzle light of the cannon fired from: the first-person cannon's, or in third person the body cannon's
+    (one each, made once)."""
+    key = "light3" if third else "light"
+    light = _find("PointLightComponent", _vc[key]) if _vc.get(key) else None
+    if light is not None:
+        return light
+    host, sock = (_vc_cannon(pawn), VC_BODY_MUZZLE) if third else (_vc_first_person(pawn, False), VC_MUZZLE)
+    if host is None:
+        return None
+    light = unrealsdk.construct_object("PointLightComponent", pawn, "WilhelmCannonLight3P" if third
+                                       else "WilhelmCannonLight", 0, None)
+    light.Radius = VC_LIGHT_RADIUS
+    light.FalloffExponent = VC_LIGHT_FALLOFF
+    light.CastShadows = False
+    light.Brightness = 0.0
+    host.AttachComponentToSocket(light, sock)
+    _vc[key] = light._path_name()
+    return light
+
+
+def _vc_light_set(light, k: float) -> None:
+    """k = 0 at the shot, 1 when it is out."""
+    k = max(0.0, min(1.0, k))
+    c = tuple(int(VC_LIGHT_FROM[i] + (VC_LIGHT_TO[i] - VC_LIGHT_FROM[i]) * k) for i in range(3))
+    color = unrealsdk.make_struct("Color", R=c[0], G=c[1], B=c[2], A=0)
+    try:
+        light.SetLightProperties(NewBrightness=1.0 - k, NewLightColor=color, NewLightFunction=None)
+    except Exception:  # noqa: BLE001
+        light.Brightness = 1.0 - k
+        light.LightColor = color
+
+
+def _vc_light_tick(pawn) -> None:
+    at = _vc.get("light_at")
+    if not at:
+        return
+    key = _vc.get("light_key", "light")
+    light = _find("PointLightComponent", _vc[key]) if _vc.get(key) else None
+    if light is None:
+        _vc["light_at"] = 0.0
+        return
+    k = (time.monotonic() - at) / VC_LIGHT_TIME
+    _vc_light_set(light, k)
+    if k >= 1.0:
+        _vc["light_at"] = 0.0
+
+
+def _vc_flash(pawn, at=None, direction=None) -> None:
+    """The muzzle flash at the muzzle's world point, along the shot (attached to the socket it never showed,
+    2026-10-10)."""
+    import math
+    ps = _find("ParticleSystem", VC_FLASH)
+    if ps is None:
+        _log_once("vc-noflash", f"{VC_FLASH} not resident: no muzzle flash")
+        return
+    if at is None:
+        return
+    d = direction or (1.0, 0.0, 0.0)
+    pitch = int(math.atan2(d[2], math.hypot(d[0], d[1])) * 32768 / math.pi)
+    yaw = int(math.atan2(d[1], d[0]) * 32768 / math.pi)
+    # first person (TPS: the flash rides the first-person weapon mesh): attached to the cannon's muzzle and drawn as it
+    # is, foreground and owner-only; flags set before it is re-registered (set after spawning, they never applied:
+    # nothing showed in first person, 2026-10-10)
+    third = _vc_third(pawn)
+    try:
+        light = _vc_light(pawn, third)
+        if light is not None:
+            _vc_light_set(light, 0.0)
+            _vc["light_at"] = time.monotonic()
+            _vc["light_key"] = "light3" if third else "light"
+            _log_once("vc-light", "muzzle light on (TPS's WillowPointLight_16 values)")
+    except Exception:  # noqa: BLE001
+        _log_once("vc-light-fail", "muzzle light failed: " + traceback.format_exc().splitlines()[-1])
+    fp = _vc_first_person(pawn, False)
+    if fp is not None and not third:
+        try:
+            ffx = pawn.WorldInfo.MyEmitterPool.SpawnEmitterMeshAttachment(
+                EmitterTemplate=ps, Mesh=fp, AttachPointName=VC_MUZZLE, bAttachToSocket=True)
+            if ffx is not None:
+                ffx.bOnlyOwnerSee = True
+                ffx.bInWorldForeground = True
+                ffx.SetDepthPriorityGroup(int(fp.DepthPriorityGroup))
+                ffx.SetScale(VC_FLASH_SCALE_1P)                 # fainter than TPS's at 1 (2026-10-10)
+                ffx.SetHidden(True)
+                ffx.SetHidden(False)
+                ffx.ActivateSystem(True)
+                _log_once("vc-flash-1p", f"first-person muzzle flash: {ffx.Name} on {VC_MUZZLE}")
+        except Exception:  # noqa: BLE001
+            _log_once("vc-flash-1p-fail", "first-person muzzle flash failed: "
+                      + traceback.format_exc().splitlines()[-1])
+    if not third:
+        return
+    # third person (TPS's AttachThirdPersonMuzzleFlash): on the body cannon's Muzzle socket, following it
+    body = _vc_cannon(pawn)
+    if body is not None:
+        try:
+            tfx = pawn.WorldInfo.MyEmitterPool.SpawnEmitterMeshAttachment(
+                EmitterTemplate=ps, Mesh=body, AttachPointName=VC_BODY_MUZZLE, bAttachToSocket=True)
+            if tfx is not None:
+                tfx.SetScale(VC_FLASH_SCALE)
+                _log_once("vc-flash-3p", f"third-person muzzle flash: {tfx.Name} on {VC_BODY_MUZZLE}")
+                return
+        except Exception:  # noqa: BLE001
+            _log_once("vc-flash-3p-fail", "third-person muzzle flash failed: "
+                      + traceback.format_exc().splitlines()[-1])
+    # fallback: the world flash at the muzzle point
+    try:
+        fx = pawn.WorldInfo.MyEmitterPool.SpawnEmitter(
+            EmitterTemplate=ps, SpawnLocation=unrealsdk.make_struct("Vector", X=at[0], Y=at[1], Z=at[2]),
+            SpawnRotation=unrealsdk.make_struct("Rotator", Pitch=pitch, Yaw=yaw, Roll=0))
+        if fx is not None:
+            fx.SetScale(VC_FLASH_SCALE)
+        cam = pawn.Location
+        dist = math.sqrt((at[0] - cam.X) ** 2 + (at[1] - cam.Y) ** 2 + (at[2] - cam.Z) ** 2)
+        _log_once("vc-flash", f"muzzle flash: {fx.Name if fx is not None else None}, {dist:.0f} u from his origin")
+    except Exception:  # noqa: BLE001
+        _log_once("vc-flash-fail", "muzzle flash failed: " + traceback.format_exc().splitlines()[-1])
+
+
+def _vc_show(pawn, on: bool) -> None:
+    if pawn is None:
+        return
+    body = _vc_cannon(pawn)
+    if on:
+        fp = _vc_first_person(pawn, True)
+        if fp is not None:
+            fp.SetHidden(False)
+        length = _vc_tree_play(fp, "VengeanceCannon_Equip", switch=1)
+        _vc_tree_play(body, "VengeanceCannon_Equip", switch=1)
+        _log_once("vc-1p", f"cannon equipped (first person {length:.2f} s, body cannon {body is not None})")
+    else:
+        fp = _vc_first_person(pawn, False)
+        length = _vc_tree_play(fp, "VengeanceCannon_UnEquip", switch=0)
+        _vc_tree_play(body, "VengeanceCannon_UnEquip", switch=0)
+        _vc["hide_at"] = time.monotonic() + max(0.1, length)
+
+
+def _vc_slot_play(pawn, anim: str, loop: bool) -> float:
+    """Fire on both cannon meshes."""
+    length = _vc_tree_play(_vc_first_person(pawn, False), anim)
+    _vc_tree_play(_vc_cannon(pawn), anim)
+    return length
+
+
+def _vc_view_point(pc, m):
+    """A first-person (foreground FOV) point to the world point drawn at the same screen spot and depth: TPS's
+    GetPhysicalFireStartLoc passes the muzzle through the controller for this (the trail left the barrel there; ours
+    started off the bottom of the view, 2026-10-10). Camera space: depth kept, sideways / up scaled by
+    tan(world FOV / 2) / tan(foreground FOV / 2)."""
+    import math
+    try:
+        r = pc.GetPlayerViewPoint(out_Location=unrealsdk.make_struct("Vector"),
+                                  out_rotation=unrealsdk.make_struct("Rotator"))
+        cam, rot = r[0], r[1]
+    except Exception:  # noqa: BLE001
+        try:
+            r = pc.GetPlayerViewPoint(unrealsdk.make_struct("Vector"), unrealsdk.make_struct("Rotator"))
+            cam, rot = r[0], r[1]
+        except Exception:  # noqa: BLE001
+            _log_once("vc-view-fail", "view point unreadable: " + traceback.format_exc().splitlines()[-1])
+            return m
+    # the call's tuple order differs from the parameter order: picked by type (a Vector read as the rotation stopped
+    # every shot, 2026-10-10)
+    parts = r if isinstance(r, tuple) else (r,)
+    cam = next((x for x in parts if hasattr(x, "X") and hasattr(x, "Z")), None)
+    rot = next((x for x in parts if hasattr(x, "Pitch")), None)
+    if cam is None or rot is None:
+        _log_once("vc-view-parts", f"view point parts unreadable: {[type(x).__name__ for x in parts]}")
+        return m
+    try:
+        world = float(pc.GetFOVAngle())
+        fore = float(pc.GetFOVAngleForeground())
+    except Exception:  # noqa: BLE001
+        return m
+    if world <= 0 or fore <= 0:
+        return m
+    k = math.tan(math.radians(world) / 2) / math.tan(math.radians(fore) / 2)
+    pitch, yaw, roll = (rot.Pitch * math.pi / 32768.0, rot.Yaw * math.pi / 32768.0, rot.Roll * math.pi / 32768.0)
+    cp, sp, cy, sy = math.cos(pitch), math.sin(pitch), math.cos(yaw), math.sin(yaw)
+    fwd = (cp * cy, cp * sy, sp)
+    right = (-sy, cy, 0.0)
+    up = (-sp * cy, -sp * sy, cp)
+    d = (m[0] - cam.X, m[1] - cam.Y, m[2] - cam.Z)
+    x = sum(d[i] * fwd[i] for i in range(3))
+    y = sum(d[i] * right[i] for i in range(3)) * k
+    z = sum(d[i] * up[i] for i in range(3)) * k
+    _log_once("vc-fov", f"first-person muzzle: FOV {world:.0f} / foreground {fore:.0f}, lateral x{k:.2f}")
+    c = (cam.X, cam.Y, cam.Z)
+    return tuple(c[i] + fwd[i] * x + right[i] * y + up[i] * z for i in range(3))
+
+
+def _vc_third(pawn) -> bool:
+    return bool(getattr(pawn.Controller, "bBehindView", False)) if pawn is not None else False
+
+
+def _vc_muzzle(pawn, third: bool = False):
+    """World location of the cannon's muzzle: the first-person cannon's, or in third person the body cannon's
+    'Muzzle' (bone Barrel; TPS's third-person flash and shot start there)."""
+    comp, sock = (_vc_cannon(pawn), VC_BODY_MUZZLE) if third else (_vc_first_person(pawn, False), VC_MUZZLE)
+    if comp is None:
+        return None
+    try:
+        r = comp.GetSocketWorldLocationAndRotation(InSocketName=sock,
+                                                   OutLocation=unrealsdk.make_struct("Vector"),
+                                                   OutRotation=unrealsdk.make_struct("Rotator"))
+        if isinstance(r, tuple) and r[0]:
+            return r[1]
+    except Exception:  # noqa: BLE001
+        _log_once("vc-muzzle-fail", "cannon muzzle unreadable: " + traceback.format_exc().splitlines()[-1])
+    return None
+
+
+def _vc_active(pc) -> bool:
+    now = time.monotonic()
+    if now >= _vc["check"]:
+        _vc["check"] = now + 0.25
+        was = _vc["active"]
+        d = _find("SkillDefinition", VC_ACTIVE)
+        try:
+            _vc["active"] = d is not None and \
+                pc.GetSkillManager().GetActiveSkillForInstigatorByDefinition(pc, d) is not None
+        except Exception:  # noqa: BLE001
+            _vc["active"] = False
+        if _vc["active"] != was:
+            _vc_sound(pc.Pawn, "Equip" if _vc["active"] else "Unequip")
+            try:
+                _vc_show(pc.Pawn, _vc["active"])
+            except Exception:  # noqa: BLE001
+                _log_once("vc-1p-fail", "first-person cannon failed: " + traceback.format_exc().splitlines()[-1])
+            if _vc["active"]:
+                _vc["damage"] = _vc_damage(pc)
+                _log_once("vc-on", f"Vengeance Cannon active: {_vc['damage'][0]:.0f} damage a shot")
+    return _vc["active"]
+
+
+def _vc_sound(pawn, which: str) -> None:
+    ev = _find("AkEvent", VC_SOUND + which)
+    if ev is not None and pawn is not None:
+        try:
+            pawn.PlayAkEvent(InSoundCue=ev, bNotReplicated=True)
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _vc_damage(pc):
+    init = _find(*WEAPON_DAMAGE)
+    if init is None:
+        return (0.0, 0.0)
+    ev = unrealsdk.find_class("AttributeInitializationDefinition").ClassDefaultObject
+    out = []
+    for scale in (VC_DAMAGE_SCALE, VC_STATUS_SCALE):
+        data = unrealsdk.make_struct("AttributeInitializationData", BaseValueConstant=1.0, BaseValueAttribute=None,
+                                     InitializationDefinition=init, BaseValueScaleConstant=scale)
+        r = ev.EvaluateInitializationData(InitializationData=data, ContextSource=pc.Pawn)
+        out.append(float(r[0] if isinstance(r, tuple) else r))
+    return tuple(out)
+
+
+def _vc_dress(proj) -> None:
+    dmg, status = _vc["damage"]
+    try:
+        proj.Damage = dmg
+        proj.StatusEffectDamage = status
+        proj.StatusEffectChanceModifier = 1.0
+    except Exception:  # noqa: BLE001
+        _log_once("vc-dress-fail", "cannon shot damage failed: " + traceback.format_exc().splitlines()[-1])
+
+
+FIRE_INTERVAL = ("AttributeDefinition", "D_Attributes.Weapon.WeaponFireInterval")
+
+
+def _vc_rate_scale(pc) -> float:
+    """His fire-rate bonuses on the cannon: TPS's cannon is a weapon, so they speed it up (it felt faster there,
+    2026-10-10). The equipped gun's modified fire interval over its base value, clamped to 0.25..1.5."""
+    try:
+        attr = _find(*FIRE_INTERVAL)
+        w = pc.Pawn.Weapon
+        if attr is None or w is None:
+            return 1.0
+        cur = attr.GetValue(w)
+        cur = float(cur[0] if isinstance(cur, tuple) else cur)
+        base = attr.GetBaseValue(w)
+        base = float(base[0] if isinstance(base, tuple) else base)
+        if cur <= 0 or base <= 0:
+            return 1.0
+        scale = max(0.25, min(1.5, cur / base))
+        _log_once(f"vc-rate:{scale:.2f}", f"cannon fire interval x{scale:.2f} (his fire-rate bonuses)")
+        return scale
+    except Exception:  # noqa: BLE001
+        _log_once("vc-rate-fail", "fire-rate read failed: " + traceback.format_exc().splitlines()[-1])
+        return 1.0
+
+
+def _vc_fire(pc) -> None:
+    import math
+    from . import dreadnought
+    pawn = pc.Pawn
+    r = pc.Rotation
+    pitch, yaw = r.Pitch * math.pi / 32768.0, r.Yaw * math.pi / 32768.0
+    view = (math.cos(pitch) * math.cos(yaw), math.cos(pitch) * math.sin(yaw), math.sin(pitch))
+    L = pawn.Location
+    eye = float(pawn.BaseEyeHeight) if hasattr(pawn, "BaseEyeHeight") else 60.0
+    third = _vc_third(pawn)
+    m = _vc_muzzle(pawn, third)
+    start = (m.X, m.Y, m.Z) if m is not None else (L.X, L.Y, L.Z + eye)
+    if m is not None and not third:
+        try:                                # a failure here never stops the shot
+            start = _vc_view_point(pc, start)
+        except Exception:  # noqa: BLE001
+            _log_once("vc-view-err", "first-person muzzle correction failed: "
+                      + traceback.format_exc().splitlines()[-1])
+    aim = (L.X + view[0] * VC_AIM, L.Y + view[1] * VC_AIM, L.Z + eye + view[2] * VC_AIM)
+    d = (aim[0] - start[0], aim[1] - start[1], aim[2] - start[2])
+    n = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2) or 1.0
+    # the spawn node adds RelativeLocation rotated by his pawn's rotation (Behavior_SpawnProjectile.
+    # SpawnChildProjectiles): the world offset is turned back into his frame
+    w = (start[0] - L.X, start[1] - L.Y, start[2] - L.Z)
+    pr = pawn.Rotation
+    py, pp = pr.Yaw * math.pi / 32768.0, pr.Pitch * math.pi / 32768.0
+    cy, sy, cp, sp = math.cos(py), math.sin(py), math.cos(pp), math.sin(pp)
+    x1, y1 = w[0] * cy + w[1] * sy, -w[0] * sy + w[1] * cy          # undo yaw
+    local = (x1 * cp + w[2] * sp, y1, -x1 * sp + w[2] * cp)          # undo pitch
+    _vc["capture"] = []
+    try:
+        dreadnought._projectile(pawn, VC_PROJECTILE, (d[0] / n, d[1] / n, d[2] / n), local)
+    finally:
+        got, _vc["capture"] = _vc["capture"], None
+    for proj in got:
+        _vc_dress(proj)
+    try:
+        _vc_slot_play(pawn, "VengeanceCannon_Fire", False)
+        _vc_flash(pawn, start, (d[0] / n, d[1] / n, d[2] / n))
+        fire = _find("AkEvent", VC_FIRE_SOUND)              # TPS: WT_Vengeance_Cannon.FireSounds
+        if fire is not None:
+            pawn.PlayAkEvent(InSoundCue=fire, bNotReplicated=True)
+        else:
+            _log_once("vc-nofiresound", f"{VC_FIRE_SOUND} not resident")
+    except Exception:  # noqa: BLE001
+        pass
+    _log_once("vc-fire", f"Vengeance Cannon fired from {'its muzzle' if m is not None else 'his eye'} "
+                         f"({len(got)} shot captured)")
+
+
+def vc_frame(pc) -> None:
+    """From body's PlayerTick (Wilhelm only)."""
+    try:
+        now = time.monotonic()
+        _vc_light_tick(pc.Pawn)
+        if _vc["idle_at"] and now >= _vc["idle_at"]:
+            _vc["idle_at"] = 0.0
+            _vc_idle(pc.Pawn)
+        if _vc["hide_at"] and now >= _vc["hide_at"]:
+            _vc["hide_at"] = 0.0
+            comp = _vc_first_person(pc.Pawn, False) if pc.Pawn is not None else None
+            if comp is not None:
+                comp.SetHidden(True)
+                _vc_fold(comp)
+            _vc_fold(_vc_cannon(pc.Pawn) if pc.Pawn is not None else None)
+        if not _vc_active(pc):
+            # retracted while the skill is not running: once per body cannon (a new pawn, a respawn)
+            if pc.Pawn is not None and not _vc["hide_at"] and now >= _vc.get("fold_check", 0.0):
+                _vc["fold_check"] = now + 1.0
+                body = _vc_cannon(pc.Pawn)
+                if body is not None and _vc.get("folded") != body._path_name() and _vc_fold(body):
+                    _vc["folded"] = body._path_name()
+                    _log_once("vc-folded", "shoulder cannon retracted (skill not running)")
+            return
+        _vc["folded"] = None
+        if not _vc.get("held") or pc.Pawn is None or pc.Pawn.Weapon is None:
+            return                              # the fire button (StartFire / StopFire): IsFiring() read false here
+        now = time.monotonic()
+        if now < _vc["next"]:
+            return
+        _vc["next"] = now + VC_INTERVAL * _vc_rate_scale(pc)
+        _vc_fire(pc)
+    except Exception:  # noqa: BLE001
+        _log_once("vc-fail", "Vengeance Cannon failed: " + traceback.format_exc().splitlines()[-1])
+
+
+@hook("WillowGame.WillowProjectile:PostBeginPlay", Type.POST, hook_identifier="wilhelm_vc_capture")
+def _vc_capture(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    if _vc["capture"] is not None:
+        _vc["capture"].append(obj)
+
+
+HOOKS = [_vc_capture, _standin_built, _menu_mesh, _menu_view, _menu_cam, _menu_skills, _menu_skill_act, _standin_customized,
          _standin_init, _can_sprint, _keep_sprint, _fire_started, _fire_stopped]

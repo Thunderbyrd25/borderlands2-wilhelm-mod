@@ -63,6 +63,9 @@ ROOTS = (
     # Power Fist's punch (SpecialMove_PowerFist_Master's Behavior_MeleeAttack.MeleeDefinition: x10 skill damage,
     # radius 300, cone 90, explosive): not reached by the skill tree's roots, so the fist hit for nothing (2026-10-09)
     "GD_Enforcer_Skills.Melee",
+    # Vengeance Cannon's shot (cybercommando.py fires it: TPS's weapon in WST_AdditionalMain, its
+    # OzVengeanceCannonWeaponTypeDefinition, is TPS-only); its tracer and explosion are BL2 Startup's
+    "GD_Enforcer_Skills.Projectiles.Projectile_VengeanceCannon",
     "GD_Enforcer_Streaming.Pawn_Enforcer",
     "GD_Enforcer_Streaming.BodyClass_Enforcer",
     "GD_Enforcer_Streaming.Character",              # AnimTree_Enforcer, AnimTree_EnforcerHands
@@ -176,6 +179,9 @@ FX_ROOTS = (
     # Wolf's shield: his balance's DefaultItemPoolList (TPS: the enemy "Orb Shield", one Tediore enemy grade). BL2 cooks
     # the same pool, balance and definition into map packages only (TundraTrain_Dynamic): BL2's copies, so his pool
     # entry resolves (without it he had a ~1 point shield that "recharged" at once, user 2026-10-09)
+    # Vengeance Cannon's first-person mesh (TPS's weapon gestalt at his arms' AdditionalMainWeapon socket; the
+    # third-person Skel_VengeanceCannon filled his view, 2026-10-09): copied and converted with its materials
+    "Weap_Co_Vengeance.GestaltDef_VengeanceCannon_GestaltSkeletalMesh",
     "GD_ItempoolsEnemyUse.Shields.Pool_Shields_Standard_EnemyUse",
     "GD_ItemGrades.Shields_Enemy.ItemGrade_Gear_Shield_Enemy_Standard",
     "GD_Shields.A_Item_BaseEnemy.Shield_Enemy_Standard",
@@ -277,6 +283,14 @@ DIALOG_STARTUP = ("GD_Cork_Dialog_Player.VOBD_Player_Enforcer.DialogName_PL_Enfo
                   # one was None. Wolf's Init_DroneShield / Att_TotalHealthBonusFromSkills read ManandMachine and
                   # Fortify, Init_Wilhelm20_ModLevel all of them (2026-10-09)
                   "GD_Enforcer_Skills.SkillGradeModifiers")
+# effects TPS cooks into its Startup (step 1c, with every material / texture they reach that BL2's Startup lacks:
+# tools/wilhelm_fx.closure over TPS's Startup). The Vengeance Cannon's muzzle flash (cybercommando.py): TPS's
+# WT_Vengeance_Cannon.MuzzleFlashPSTemplates names gd_co_effects.Laser.Laser_Muzzles_Basic, whose incendiary entry is
+# this system (2026-10-10). Its four materials and the static-permutation MIC Mati_Laser_New_MuzzleSide are TPS-only:
+# their shaders come from TPS Startup's own cache (tools/wilhelm_shaders.py merges it into the package's). The MIC is
+# copied, not swapped for its parent: its static set turns sw_UseAngleFade on (the parent's is off), it lists no
+# textures, and the copier re-indexes its static parameter names (checked: static_set_audit, audit.txt)
+STARTUP_FX_ROOTS = ("FX_CO_Wep_Laser.Particles.Muzzle.Part_Laser_Muzzle_Incendiary",)
 # class imports nothing uses once the nodes are retyped; their entries are overwritten with a copy of a resolvable
 # import (the upk_dedupe_packages way) so the table names no class BL2 lacks
 STALE_IMPORTS = {"WillowGame.OzWillowAnimNode_OptimizeCondition": "Engine.AnimNodeBlend",
@@ -619,6 +633,90 @@ def int_array_audit(path, source, prefixes):
     return bad
 
 
+def startup_bl2_refs(src, paths, bl2_have, bl2_root):
+    """[(path, class)] of the objects BL2 always has loaded (its Startup / WillowGame exports) that the copied exports
+    `paths` of a TPS Startup-like source name (tags and material texture lists) as source EXPORTS."""
+    refs = set()
+    for p in paths:
+        j = src.find(p)
+        try:
+            wilhelm_fx._refs(wi.export_props(src, j), refs)
+        except Exception:  # noqa: BLE001
+            pass
+        refs.update(wilhelm_fx.material_tail_textures(src, j))
+    exported = {src.full_path(j + 1) for j in range(len(src.exports))}
+    want = sorted(r for r in refs if r in bl2_have and r not in paths and r in exported)
+    out = []
+    for name in ("Startup", "WillowGame"):
+        pk = Pkg(wilhelm_fx.cooked(bl2_root, name))
+        at = {}
+        for j in range(len(pk.exports), 0, -1):
+            at[pk.full_path(j)] = j
+        for r in want:
+            if r in at and r not in {o for o, _ in out}:
+                out.append((r, pk.class_of(at[r])))
+    return out
+
+
+def mic_tail(pk, j):
+    """(tail bytes, texture paths, static set as strings or None, offsets of its FName slots) of a cooked
+    static-permutation MIC's native tail, read with pk's own tables: the texture list (count at +32 after the tags)
+    and the FStaticParameterSet that ends the export (the CV port's cv_shadercache.static_key layout)."""
+    size, off = pk.exports[j - 1][-2], pk.exports[j - 1][-1]
+    end = wi._props_end(pk, off + 4, off + size)
+    t = pk.t[end:off + size]
+    n, = struct.unpack_from("<i", t, 32)
+    tex = [pk.full_path(struct.unpack_from("<i", t, 36 + 4 * k)[0]) for k in range(n)]
+    for p in range(len(t) - 32, 36 + 4 * n - 1, -1):
+        q, key, slots, ok = p + 16, [t[p:p + 16]], [], True
+        for extra in (24, 36, 21, 24):
+            if q + 4 > len(t):
+                ok = False
+                break
+            c, = struct.unpack_from("<i", t, q)
+            q += 4
+            if not 0 <= c <= 64 or q + c * (8 + extra) > len(t):
+                ok = False
+                break
+            arr = []
+            for _ in range(c):
+                i, num = struct.unpack_from("<ii", t, q)
+                if not 0 <= i < len(pk.names):
+                    ok = False
+                    break
+                slots.append(q)
+                arr.append((pk.names[i], num, t[q + 8:q + 8 + extra]))
+                q += 8 + extra
+            if not ok:
+                break
+            key.append(tuple(arr))
+        if ok and q == len(t):
+            return t, tex, tuple(key), slots
+    return t, tex, None, []
+
+
+def static_set_audit(path, source, paths):
+    """Each copied MaterialInstanceConstant with a static permutation: its texture list and static parameter set,
+    read with our tables, must equal the source's read with the source's, and its tail bytes may differ only in the
+    set's FName slots (a TPS MIC tail left with TPS name indices is "Bad name index" at load: the cryo mod's
+    Mat_Blood_Cubed_INST01, 2026-10-09)."""
+    ours, src = Pkg(path), Pkg(source)
+    bad = []
+    for p in paths:
+        j = src.find(p)
+        if not j or not src.class_of(j).endswith("MaterialInstanceConstant"):
+            continue
+        if not wi.export_props(src, j).get("bHasStaticPermutationResource"):
+            continue
+        ta, xa, ka, slots = mic_tail(src, j)
+        tb, xb, kb, _ = mic_tail(ours, ours.find(p))
+        named = {s + k for s in slots for k in range(8)}
+        diff = [k for k in range(min(len(ta), len(tb))) if ta[k] != tb[k] and k not in named]
+        if ka is None or (xa, ka) != (xb, kb) or len(ta) != len(tb) or diff:
+            bad.append(f"{p}: source {xa} {ka}, ours {xb} {kb}, other bytes changed at {diff[:8]}")
+    return bad
+
+
 def donor_texture_map(path, donor, roles):
     """--map pairs for upk_graft_tail: each texture in the donor tail's list that `roles` names."""
     import upk_graft_tail as gt
@@ -677,9 +775,24 @@ def main():
     log("1c. his HUD action-skill art from TPS's Startup (tools/wilhelm_skills.py STARTUP_ROOTS)")
     import wilhelm_customs as wc
     tps_startup = wc.decompressed(wc.TPS_SOURCES["main"], "Startup")
-    sp = Pkg(tps_startup)
+    sp = tsp = Pkg(tps_startup)
+    pre_startup = cur
     from_startup = [sp.full_path(j + 1) for j in range(len(sp.exports))
                     if any(sp.full_path(j + 1) == r or sp.full_path(j + 1).startswith(r + ".") for r in ws.STARTUP_ROOTS + DIALOG_STARTUP)]
+    bl2_have = wilhelm_fx.bl2_startup_paths(args.bl2)
+    startup_fx, need = wilhelm_fx.closure(sp, STARTUP_FX_ROOTS, bl2_have | set(from_startup))
+    if need:
+        raise SystemExit(f"TPS Startup effects reach objects neither file has: {need}")
+    from_startup += [p for p in startup_fx if p not in from_startup]
+    log(f"  {len(startup_fx)} effect exports under {list(STARTUP_FX_ROOTS)}")
+    # what they name that BL2's Startup has (Mat_MuzzleFlashDistortion, Mati_Glow_Modulate_Angle_Fade ...): exports in
+    # TPS's Startup, so the copier has no import to copy and nulled them; imported by path first, BL2's own objects
+    shared = startup_bl2_refs(sp, startup_fx, bl2_have, args.bl2)
+    if shared:
+        tool("upk_add_import", cur, step(1, "tps_startup_imports"), *(f"{p}|{c.split('.')[0]}|{c.split('.')[-1]}"
+                                                                        for p, c in shared))
+        cur = step(1, "tps_startup_imports")
+        log(f"  BL2 Startup objects they name, imported: {[p for p, _ in shared]}")
     copy(cur, tps_startup, step(1, "tps_startup_copy"), from_startup, export_outers=True)
     tool("upk_relayout", step(1, "tps_startup_copy"), step(1, "tps_startup"))
     cur = step(1, "tps_startup")
@@ -801,6 +914,11 @@ def main():
     tool("upk_reinline_from_tps", out, step(11, "hudaatex"), tps_startup, tfc_dir, f"{ws.HUD_AA_TEXTURE}={ws.HUD_AA_TEXTURE}")
     cur = step(11, "hudaatex")
     log(f"  inlined {ws.AA_TPS_TEXTURE} (TPS streaming), {ws.HUD_AA_TEXTURE} (TPS Startup)")
+    startup_tex = [p for p in startup_fx if tsp.class_of(tsp.find(p)).split(".")[-1] == "Texture2D"]
+    if startup_tex:
+        tool("upk_reinline_from_tps", cur, step(11, "startupfxtex"), tps_startup, tfc_dir, *[f"{p}={p}" for p in startup_tex])
+        cur = step(11, "startupfxtex")
+        log(f"  inlined from TPS Startup: {startup_tex}")
     fx_tail = cur
 
     log("9. BL2-compiled permutation tails on the material instances")
@@ -908,6 +1026,8 @@ def main():
             s = set(take)
             return [p for p in take if p.rpartition(".")[0] not in s]
         fx_checks = tuple(("upk_verify_copy", (final, p, "--prefix=" + ",".join(tops(t)))) for p, t in fx_plan[:-1])
+        fx_checks += (("upk_verify_copy", (final, tps_startup, "--prefix=" + ",".join(tops(startup_fx)))),
+                      ("upk_check_tails", (final, tps_startup, pre_startup)))
         for name, a in (("upk_verify_copy", (final, tps, "--prefix=" + ",".join(r for r in ROOTS if r not in RENAMES))),
                         ("upk_verify_copy", (final, tps, "--prefix=" + ",".join(tops(fx_tps)))),
                         *fx_checks,
@@ -919,7 +1039,7 @@ def main():
             fh.write(f"==== {name} {' '.join(os.path.basename(str(x)) for x in a)}\n")
             fh.write(tool(name, *a, check=False))
         bad = parse_audit(final, tuple(ROOTS) + tuple(RENAMES.values()) + HEAD_PATHS
-                          + tuple(p for _, t in fx_plan for p in t))
+                          + tuple(p for _, t in fx_plan for p in t) + tuple(startup_fx))
         fh.write(f"==== tagged blocks of the copied exports: {len(bad)} that do not parse\n")
         fh.writelines(b + "\n" for b in bad)
         twins = export_import_twins(final)
@@ -929,9 +1049,15 @@ def main():
         ints = int_array_audit(final, tps, tuple(r for r in ROOTS if r not in RENAMES) + tuple(fx_tps))
         for fx_src, take in fx_plan[:-1]:
             ints += int_array_audit(final, fx_src, tuple(take))
+        ints += int_array_audit(final, tps_startup, tuple(startup_fx))
         fh.write(f"==== small-int arrays changed by the copy (ints taken for objects): {len(ints)}\n")
         fh.writelines(b + "\n" for b in ints)
         bad += ints
+        mics = static_set_audit(final, tps_startup, startup_fx)
+        fh.write(f"==== TPS Startup material instances whose native tail (texture list, static set) differs from the "
+                 f"source's once read with each file's tables: {len(mics)}\n")
+        fh.writelines(b + "\n" for b in mics)
+        bad += mics
     if bad:
         raise SystemExit(f"{len(bad)} copied exports do not parse (audit.txt); not installing")
     size = os.path.getsize(final)

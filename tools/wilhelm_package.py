@@ -214,8 +214,11 @@ def build() -> str:
     log("6. Wolf's and Saint's ethereal materials' TPS shaders, converted to BL2's format (tools/wilhelm_shaders.py; "
         "after compact: absolute offsets)")
     import wilhelm_shaders
+    import wilhelm_customs as wc
     shaded = os.path.join(WORK, "shaders.upk")
-    r = wilhelm_shaders.add_cache(c.cur, shaded, TPS_STREAMING, log)
+    # two TPS caches, merged (BL2 reads one per package): his streaming package's, then TPS Startup's for the effects
+    # the gate copies from there (the Vengeance Cannon's muzzle flash, FX_CO_Wep_Laser; 2026-10-10)
+    r = wilhelm_shaders.add_cache(c.cur, shaded, [TPS_STREAMING, wc.decompressed(wc.TPS_SOURCES["main"], "Startup")], log)
     if r["missing"]:
         raise SystemExit(f"drone materials without a shader map: {r['missing']}")
     out = os.path.join(WORK, OUT_NAME)
