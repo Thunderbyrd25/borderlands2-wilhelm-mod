@@ -54,7 +54,11 @@ EXTRA = ("WilhelmCopy_FX_CREA_Constructor.Particles.Digistruct_Completed_Part", 
          "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_ZeroHour",
          "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_LaserGuided_Lock",
          "WilhelmCopy_Ake_Mon_Probe.Ak_Play_Mon_Probe_Jet_Digi_Start",
-         "WilhelmCopy_Ake_Mon_Probe.Ak_Play_Mon_Probe_Jet_End_Saint")
+         "WilhelmCopy_Ake_Mon_Probe.Ak_Play_Mon_Probe_Jet_End_Saint",
+         "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_00",
+         "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_01",
+         "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_02",
+         "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_04")
 SKIP_CLASSES = {"Package", "Class", "ShaderCache", "ObjectReferencer"}
 SENTINEL = ("AIPawnBalanceDefinition", "GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant")
 RF_ROOTSET = 0x4000

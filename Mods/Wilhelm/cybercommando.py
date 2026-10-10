@@ -15,6 +15,20 @@ Cyber Commando (his middle tree) where TPS's data needs help in BL2 (docs: the C
   the fist (`wilhelm standin`, 2026-10-09). On every copy of his body the arm part wears the fist mesh (shoulder
   hidden) with Power Fist learned and the legs part the power legs with Shock Absorbers, from the 1 s tick.
 
+  His voice (TPS: Wilhelm20_VoiceUpgrades, run from PlayerEvents_Enforcer on Oz skill events with Oz voice-filter
+  nodes, none of which exist in BL2): Att_CyberCommando_ModLevel counts his learned augments (Power Fist, Shock
+  Absorbers, Vengeance Cannon), and its switch posts a voice filter event on him, 0 -> VO_Mod_00, 1 -> 01, 2 -> 02,
+  3 -> 04, with his "upgrade" line the first time each level is reached. Done here from the 1 s tick and on skill
+  changes: posted when his pawn or the count changes, the line when the count goes up.
+
+  Shock Absorbers: its bonus needs him firing while sprinting (TPS-native WillowPlayerPawn.AbleToFireWhileSprinting
+    Skill). BL2's WillowPlayerPawn.CanSprint / CanContinueSprinting refuse a sprint while a weapon fires, so the bonus
+    never met a shot. With the skill learned both answer as BL2's own checks would, minus "a weapon is firing" (zoom,
+    crouch, melee, shared actions and injury still end it). His first-person hands tree (TPS's AnimTree_EnforcerHands)
+    has two 'FireWhileSprintingSwitch' nodes, TPS's OzWillowAnimNode_OptimizeCondition retyped to AnimNodeBlend in the
+    build: TPS's native picks their TRUE child while he fires on the run, BL2 leaves them on FALSE (the sprint pose:
+    the gun stayed down, 2026-10-09). They are blended to TRUE while he fires sprinting and back when he stops.
+
   Augments on the menus' stand-in: the inventory / status screens draw a PlayerStandIn built from his body class, which
   the skill graphs never reach (the fist showed in play, not in the inventory, 2026-10-09). Its three switches are set
   from his grades when its body composition is built.
@@ -24,7 +38,7 @@ import traceback
 
 import unrealsdk
 from mods_base import get_pc, hook
-from unrealsdk.hooks import Type
+from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 from . import character
@@ -39,6 +53,10 @@ ARMS_FIST = "Char_Co_Enforcer.Mesh.Skel_Enforcer_Arms_PowerFist"
 # augment skill -> his BodyComposition switch (BodyClass_Enforcer)
 AUGMENTS = (("PowerFist", "PowerFistActive"), ("ShockAbsorbers", "ShockAbsorbersActive"),
             ("VengeanceCannon", "VengeanceCannonTrained"))
+VOICE = "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_"
+VOICE_BY_LEVEL = ("00", "01", "02", "04")
+UPGRADE_LINE = "VOBD_PL_Upgrade"
+_voice = {"pawn": None, "level": None}
 _logged = set()
 
 
@@ -137,8 +155,41 @@ def dress_body_copies(pawn, fist: bool, legs: bool) -> list:
     return changed
 
 
+def augment_level(pc) -> int:
+    return sum(1 for leaf, _sw in AUGMENTS if _grade(pc, SKILLS + leaf) > 0)
+
+
+def keep_voice(pc, why: str) -> None:
+    """His voice filter for his augment count, posted when his pawn or the count changes."""
+    pawn = pc.Pawn
+    if pawn is None:
+        return
+    level = augment_level(pc)
+    path = pawn._path_name()
+    if _voice["pawn"] == path and _voice["level"] == level:
+        return
+    first = _voice["pawn"] != path
+    went_up = not first and _voice["level"] is not None and level > _voice["level"]
+    _voice.update(pawn=path, level=level)
+    ev = _find("AkEvent", VOICE + VOICE_BY_LEVEL[min(level, 3)])
+    if ev is None:
+        _log_once("voice-missing", f"{VOICE}{VOICE_BY_LEVEL[min(level, 3)]} not resident: no voice upgrade")
+        return
+    from . import audio
+    audio.bind("voice upgrade")
+    pawn.PlayAkEvent(InSoundCue=ev, bNotReplicated=True)
+    _log_once(f"voice:{level}", f"voice upgrade level {level} ({why})")
+    if went_up:
+        from . import voice
+        voice.trigger(pawn, UPGRADE_LINE)
+
+
 def tick(pc) -> None:
     """From body's 1 s tick (Wilhelm only)."""
+    try:
+        keep_voice(pc, "tick")
+    except Exception:  # noqa: BLE001
+        _log_once("voice-fail", "voice upgrade failed: " + traceback.format_exc().splitlines()[-1])
     try:
         pawn = pc.Pawn
         if pawn is not None:
@@ -415,6 +466,8 @@ def _menu_skills(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) ->
         pc = get_pc()
         if pc is not None and pc.Pawn is not None:
             _dress_pawn(pc.Pawn, "skills changed")
+            if character.is_wilhelm(pc):
+                keep_voice(pc, "skills changed")
     except Exception:  # noqa: BLE001
         _log_once("menu-skill-fail", "skills-screen augments failed: " + traceback.format_exc().splitlines()[-1])
 
@@ -442,5 +495,122 @@ def _standin_init(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -
         _log_once("standin-fail3", "stand-in augments failed: " + traceback.format_exc().splitlines()[-1])
 
 
+SHOCK_ABSORBERS = SKILLS + "ShockAbsorbers"
+_shock = {"pc": None, "until": 0.0, "on": False}
+
+
+def _shock_on(pc) -> bool:
+    """His Shock Absorbers grade, re-read at most once a second (these checks run every frame while he sprints)."""
+    now = time.monotonic()
+    key = pc._path_name()
+    if _shock["pc"] != key or now >= _shock["until"]:
+        _shock.update(pc=key, until=now + 1.0,
+                      on=character.is_wilhelm(pc) and _grade(pc, SHOCK_ABSORBERS) > 0)
+    return _shock["on"]
+
+
+def _zoomed(weapon) -> bool:
+    try:
+        return weapon is not None and bool(weapon.bZoomed())
+    except Exception:  # noqa: BLE001
+        return False
+
+
+@hook("WillowGame.WillowPlayerPawn:CanSprint", Type.PRE, hook_identifier="wilhelm_shock_cansprint")
+def _can_sprint(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    pc = obj.Controller
+    if pc is None or not _shock_on(pc):
+        return None
+    cls = pc.PlayerClass
+    if cls is None or cls.SprintSettings is None or pc.bInSprintState or pc.bPerformingMeleeAttack \
+            or _zoomed(obj.Weapon):
+        return None                     # BL2's own answer (false for these)
+    _log_once("shock-sprint", "Shock Absorbers: sprinting while firing allowed")
+    return Block, True
+
+
+@hook("WillowGame.WillowPlayerPawn:CanContinueSprinting", Type.PRE, hook_identifier="wilhelm_shock_keepsprint")
+def _keep_sprint(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    pc = obj.Controller
+    if pc is None or not _shock_on(pc):
+        return None
+    if int(pc.bDuck) != 0 or obj.bDeleteMe or obj.bIsDead or (obj.bIsInjured and not obj.bCanSprintWhileInjured) \
+            or _zoomed(obj.Weapon) or pc.bPerformingSharedWeaponAction:
+        return None
+    try:                                        # held fire into a sprint: the hands follow the weapon, not the button
+        firing = bool(obj.Weapon is not None and obj.Weapon.IsFiring())
+        if firing != _shock.get("firing"):
+            _shock["firing"] = firing
+            _fire_sprint(pc, firing)
+    except Exception:  # noqa: BLE001
+        pass
+    return Block, True
+
+
+FIRE_SPRINT_NODE = "FireWhileSprintingSwitch"
+FIRE_SPRINT_BLEND = 0.15
+
+
+def _fire_sprint_nodes(pawn) -> list:
+    arms = getattr(pawn, "Arms", None)
+    tree = arms.Animations if arms is not None else None
+    if tree is None:
+        return []
+    nodes = []
+    try:
+        ret = tree.GetNodes(bForceRefresh=False)
+        found = ret if isinstance(ret, (list, tuple)) else []
+        nodes = [n for n in found if n is not None and str(n.NodeName) == FIRE_SPRINT_NODE]
+    except Exception:  # noqa: BLE001
+        nodes = []
+    if not nodes:
+        # two of them, one under each Posture node of the condition above (TPS's other OptimizeCondition): FindAnimNode
+        # gives the first, the other is reached through its grandparent (only one was set: no change, 2026-10-09)
+        first = arms.FindAnimNode(FIRE_SPRINT_NODE)
+        if first is not None:
+            nodes = [first]
+            try:
+                for posture in first.ParentNodes:
+                    for top in posture.ParentNodes:
+                        for child in top.Children:
+                            node = child.Anim
+                            for sub in (node.Children if node is not None and hasattr(node, "Children") else ()):
+                                cand = sub.Anim
+                                if cand is not None and str(cand.NodeName) == FIRE_SPRINT_NODE and cand not in nodes:
+                                    nodes.append(cand)
+            except Exception:  # noqa: BLE001
+                _log_once("fs-walk-fail", "second FireWhileSprintingSwitch: " + traceback.format_exc().splitlines()[-1])
+    return nodes
+
+
+def _fire_sprint(pc, on: bool) -> int:
+    pawn = pc.Pawn
+    if pawn is None:
+        return 0
+    nodes = _fire_sprint_nodes(pawn)
+    for n in nodes:
+        n.SetBlendTarget(1.0 if on else 0.0, FIRE_SPRINT_BLEND)
+    return len(nodes)
+
+
+@hook("WillowGame.WillowPlayerController:StartFire", Type.POST, hook_identifier="wilhelm_shock_raise")
+def _fire_started(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    try:
+        if obj.bInSprintState and _shock_on(obj):
+            n = _fire_sprint(obj, True)
+            _log_once(f"shock-raise{n}", f"Shock Absorbers: firing on the run, {n} FireWhileSprintingSwitch node(s) -> TRUE")
+    except Exception:  # noqa: BLE001
+        _log_once("shock-raise-fail", "gun raise failed: " + traceback.format_exc().splitlines()[-1])
+
+
+@hook("WillowGame.WillowPlayerController:StopFire", Type.POST, hook_identifier="wilhelm_shock_lower")
+def _fire_stopped(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    try:
+        if _shock_on(obj):
+            _fire_sprint(obj, False)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 HOOKS = [_standin_built, _menu_mesh, _menu_view, _menu_cam, _menu_skills, _menu_skill_act, _standin_customized,
-         _standin_init]
+         _standin_init, _can_sprint, _keep_sprint, _fire_started, _fire_stopped]
