@@ -70,6 +70,7 @@ EXTRA = ("WilhelmCopy_FX_CREA_Constructor.Particles.Digistruct_Completed_Part", 
          "GD_Enforcer_Streaming.Anims1st.WeaponAnim_VengeanceCannon_Fire",
          "GD_Enforcer_Streaming.Anims1st.WeaponAnim_VengeanceCannon_PutDown",
          "FX_WEP_Alien.Particles.Part_AR_Alien_Incediary_Muzzleflash",
+         "GD_Enforcer_Streaming.Character.EnforcerInjuredDefinitionOverride",
          "WilhelmCopy_FX_CO_Wep_Laser.Particles.Muzzle.Part_Laser_Muzzle_Incendiary")
 SKIP_CLASSES = {"Package", "Class", "ShaderCache", "ObjectReferencer"}
 SENTINEL = ("AIPawnBalanceDefinition", "GD_Balance_SkillActors.PersonalAssistant.Pawn_Balance_PersonalAssistant")

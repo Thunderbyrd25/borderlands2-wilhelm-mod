@@ -138,14 +138,20 @@ def plan(tps, roots, bl2_root, sources, skip=frozenset()):
     pending = set(roots)
     while pending:
         pending -= done
-        for pk, paths in srcs:
-            present = sorted(w for w in pending if w in paths)
-            if not present:
-                continue
-            take, missing = closure(pk, present, have | done)
-            taken[pk.path] |= set(take)
-            done |= set(take) | set(present)
-            pending = (pending - set(take) - set(present)) | (set(missing) - done)
+        # BL2 sources in order, again while one of them still supplies something: a later source's closure can need an
+        # object only an earlier one cooks (Outwash_Dynamic's Henry shield -> TundraTrain's Gradient_TopBottom_Dif)
+        progress = True
+        while progress and pending:
+            progress = False
+            for pk, paths in srcs:
+                present = sorted(w for w in pending if w in paths)
+                if not present:
+                    continue
+                take, missing = closure(pk, present, have | done)
+                taken[pk.path] |= set(take)
+                done |= set(take) | set(present)
+                pending = (pending - set(take) - set(present)) | (set(missing) - done)
+                progress = True
         if not pending:
             break
         left = sorted(w for w in pending if w not in t_paths)

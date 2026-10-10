@@ -519,6 +519,7 @@ def _keep_class(cd) -> None:
         _log(f"{CLASS_DEF}.SkillTreePath -> {SKILL_TREE} (was {old})")
     from . import cybercommando
     cybercommando.keep_cooldown(cd)
+    cybercommando.keep_injured_override(cd)
 
 
 def safe_register(why: str) -> None:

@@ -31,7 +31,7 @@ from unrealsdk.commands import add_command
 from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from . import character, customs, cybercommando, dreadnought, hud, hunterkiller, shields, menucam, package, reactions, rooting, saint, throw, wolf
+from . import character, customs, cybercommando, dreadnought, elements, hud, hunterkiller, shields, menucam, package, reactions, rooting, saint, throw, wolf
 
 SWITCHES = {"fist": "PowerFistActive", "legs": "ShockAbsorbersActive", "cannon": "VengeanceCannonTrained"}
 _state = {"switches": {}, "blocked": {}, "next_check": 0.0}
@@ -103,6 +103,7 @@ def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     if character.is_wilhelm(obj):
         cybercommando.vc_frame(obj)
         cybercommando.dfa_frame(obj)
+        elements.frame(obj)
     now = time.monotonic()
     if now < _state["next_check"]:
         return
@@ -322,6 +323,10 @@ def _command(line: str, cmd_len: int) -> None:
                         _log(f"Saint component {comp.Name} [{cls}]{extra}")
                     except Exception:  # noqa: BLE001
                         continue
+        elif what == "dot":
+            from . import elements
+            kind = words[1].lower() if len(words) > 1 else "fire"
+            _log(elements.dot_self(get_pc(), kind))
         elif what == "standin":
             _log(cybercommando.dress_all("console"))
         elif what == "hurtwolf":

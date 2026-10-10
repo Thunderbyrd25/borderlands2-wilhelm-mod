@@ -112,6 +112,12 @@ ROOTS = (
     "GD_Enforcer_Skills.Projectiles.ZeroHour_HealingZone",
     "GD_Enforcer_Skills.Projectiles.ZeroHour_HealingZone_InitialFire",
     "GD_Explosions.explosive.Explosion_ExplosiveMaster_Loader_RPG",     # his rockets' damage
+    # Kinetic Armor's feedback blast (KineticArmor's Behavior_Explode_0.Definition; TPS-only, so it loaded as None and
+    # the skill exploded with nothing, 2026-10-10): its scales name BL2 Startup's explosion particles and camera anims
+    "GD_Explosions.explosive.Explosion_Explosive_KineticShieldSkill",
+    # Termination Protocols (his FFYL): the nuke's sound projectile and the skill's environment tag (2026-10-10)
+    "GD_Enforcer_Skills.Projectiles.Projectile_TerminationProtocols_Audio",
+    "GD_Enforcer_Streaming.EnvironmentTags",
     "GD_PlayerVehicleShared.DamageMultipliers.Init_PlayerVehicleProjectileDamage",
     # shared definitions his AI reads, not in Gaige's package (in BL2 they are map-cooked); moved under
     # WilhelmCopy_ by tools/wilhelm_package.py like everything inherited, so they never shadow BL2's
@@ -201,11 +207,32 @@ FX_ROOTS = (
     "FX_CREA_Drone.Particles.Part_Surveyor_Explosion",
     "FX_CREA_EXPLoader.Particles.Part_Loader_Gib_Fire",
     "FX_CREA_EXPLoader.Particles.Part_XPLoaderInjuredState_SmokeEject",
-    # not FX_VEH_Shared...Part_VehicleGibs: its chunk StaticMeshes name their materials in native element data the
-    # copier does not remap (VehicleParticle_01 -> a raw index of Mat_BanditTechnical, 2026-10-04)
+    # Termination Protocols (2026-10-10): the Termovision screen overlay (the skill's Behavior_ScreenParticle_66..71),
+    # its sparks and shield shimmer, the nuke (Anim_Injured_Detonate's Behavior_SpawnParticleSystem_2: TPS's
+    # Part_VehicleGibs; Wolf's AI names it too), and the aura beams' sound / impact (FiringModeDef_
+    # TerminationProtocolsAura, WillowDamageArea_13: BL2 map objects, BL2's copies from Ice_P).
+    # Part_VehicleGibs was left out on 2026-10-04 (its chunk StaticMeshes' element materials kept raw indices); BL2's
+    # copy (TundraTrain_Dynamic) now goes through step 1b's upk_convert_tps_staticmesh --bl2 like every BL2 mesh here.
+    # Henry's shield (BL2's, Outwash_Dynamic) meshes a second element in Mat_Additive_Round, which that map imports:
+    # TPS's copy, re-pointed after step 2 (fill_mesh_elements)
+    "FX_CO_Enforcer.Particles.PS_Termovision_Screen",
+    "FX_CO_Enforcer.Particles.PS_TerminationProtocol_Sparks",
+    "FX_CREA_Stalker.Particles.Part_HenryShieldRecharge",
+    "FX_CREA_Stalker.Materials.Mat_Additive_Round",
+    "FX_VEH_Shared.Particles.Transfer.Part_VehicleGibs",
+    "GD_Explosives.FiringModes.FiringModeSoundDef_ShockBarrelBeam",
+    "GD_Impacts.ExplosiveImpacts.ExplosiveImpactShock32",
 )
+# objects the copied effects name that stay imports by path (the copier would otherwise null a source export it does
+# not copy): the shock barrel's beam sounds are map-cooked AkEvents whose media sits in each map's own bank, so a copy
+# of ours would be silent; imported, they play wherever BL2 has shock barrels loaded (as the whole sound definition
+# did while it was an import, before 2026-10-10)
+FX_IMPORTS = (("Ake_Exp_Objects.Ak_Play_Barrel_Shock_Lightning_Start", "Engine.AkEvent"),
+              ("Ake_Exp_Objects.Ak_Play_Barrel_Shock_Lightning_Stop", "Engine.AkEvent"))
 # BL2 packages that cook the Loader's effects (his boss arena) and the one smoke texture it lacks, searched in order
-BL2_FX_SOURCES = ("Boss_Cliffs_CombatLoader", "TundraTrain_Dynamic", "Grass_P")   # TundraTrain: the Surveyor drones
+BL2_FX_SOURCES = ("Boss_Cliffs_CombatLoader", "TundraTrain_Dynamic", "Grass_P",   # TundraTrain: the Surveyor drones
+                  "Ice_P",                    # the shock barrel's beam sound and impact (Termination Protocols' aura)
+                  "Outwash_Dynamic")          # Henry's shield recharge (Termination Protocols)
 # exports under the roots that are not copied by path: the drone instances of TPS's Master_CreatureEthereal (BL2
 # has no such master and no shaders for it; the drones draw their _Menu instances of BL2's Master_Player until
 # the ethereal look is ported) and the digistruct-out one (gate 2b)
@@ -658,6 +685,56 @@ def startup_bl2_refs(src, paths, bl2_have, bl2_root):
     return out
 
 
+def fill_mesh_elements(path, sources):
+    """Every StaticMesh element / BodySetup that is None in our file but names an object in its BL2 source that we now
+    hold (by path) is pointed at ours, in place. [(source package, [mesh paths])]; returns ['mesh: path']."""
+    sys.path.insert(0, os.path.join(os.path.dirname(REPO), "borderlands2-claptastic-voyage-mod", "tools"))
+    import cv_staticmesh as sm
+    from cvpkg import Package
+    ours = Package(path)
+    have = {ours.path(x.index): x.index for x in ours.exports}
+    have.update({ours.path(-(i + 1)): -(i + 1) for i in range(len(ours.imports))})
+    done = []
+    for src_path, meshes in sources:
+        src = Package(src_path)
+        sidx = {src.path(x.index): x.index for x in src.exports}
+        for mesh in meshes:
+            a, b = src.exports[sidx[mesh] - 1], ours.exports[have[mesh] - 1]
+            fa = sm.parse(bytes(src.buf), sm.native_start(src, sidx[mesh]), a.off + a.size, tps=False)
+            fb = sm.parse(bytes(ours.buf), sm.native_start(ours, have[mesh]), b.off + b.size, tps=False)
+            for la, lb in zip(fa["lods"], fb["lods"]):
+                for (_, va), (pos, vb) in zip(la["elements"], lb["elements"]):
+                    if va[0] and not vb[0] and src.path(va[0]) in have:
+                        struct.pack_into("<i", ours.buf, pos, have[src.path(va[0])])
+                        done.append(f"{mesh}: {src.path(va[0])}")
+    if done:
+        with open(path, "wb") as fh:
+            fh.write(bytes(ours.buf))
+    return done
+
+
+def mesh_audit(path, sources):
+    """Copied BL2 StaticMeshes whose elements do not name the source's materials by path."""
+    sys.path.insert(0, os.path.join(os.path.dirname(REPO), "borderlands2-claptastic-voyage-mod", "tools"))
+    import cv_staticmesh as sm
+    from cvpkg import Package
+    ours = Package(path)
+    have = {ours.path(x.index): x.index for x in ours.exports}
+    bad = []
+    for src_path, meshes in sources:
+        src = Package(src_path)
+        sidx = {src.path(x.index): x.index for x in src.exports}
+        for mesh in meshes:
+            a, b = src.exports[sidx[mesh] - 1], ours.exports[have[mesh] - 1]
+            fa = sm.parse(bytes(src.buf), sm.native_start(src, sidx[mesh]), a.off + a.size, tps=False)
+            fb = sm.parse(bytes(ours.buf), sm.native_start(ours, have[mesh]), b.off + b.size, tps=False)
+            ea = [src.path(v[0]) if v[0] else None for la in fa["lods"] for _, v in la["elements"]]
+            eb = [ours.path(v[0]) if v[0] else None for lb in fb["lods"] for _, v in lb["elements"]]
+            if ea != eb:
+                bad.append(f"{mesh}: source {ea}, ours {eb}")
+    return bad
+
+
 def mic_tail(pk, j):
     """(tail bytes, texture paths, static set as strings or None, offsets of its FName slots) of a cooked
     static-permutation MIC's native tail, read with pk's own tables: the texture list (count at +32 after the tags)
@@ -759,15 +836,24 @@ def main():
     log("1b. effects BL2 cooks into map packages (BL2's own copies; tools/wilhelm_fx.py)")
     fx_plan = wilhelm_fx.plan(tps, FX_ROOTS, args.bl2, BL2_FX_SOURCES, frozenset(SKIP_PATHS))
     cur = step(1, "base")
+    tool("upk_add_import", cur, step(1, "fx_imports"), *(f"{p}|{c.rpartition('.')[0]}|{c.rpartition('.')[2]}"
+                                                         for p, c in FX_IMPORTS))
+    cur = step(1, "fx_imports")
+    bl2_meshes = []
     for k, (fx_src, take) in enumerate(fx_plan[:-1]):
         copy(cur, fx_src, step(1, f"fx{k}_copy"), take, export_outers=True)   # never under Gaige's FX imports
-        # a StaticMesh's native block names its element materials by the source's export index and holds one absolute
-        # offset: both re-pointed (unfixed, Saint's Probe_Shield_Mesh_Plane named export 5709 of TundraTrain and the
-        # package load crashed, 2026-10-07)
+        # a StaticMesh's native block names its BodySetup and element materials by the source's indices and holds an
+        # absolute offset per LOD: re-pointed (unfixed, Saint's Probe_Shield_Mesh_Plane named export 5709 of TundraTrain
+        # and the package load crashed, 2026-10-07). Parsed field by field (upk_convert_tps_staticmesh --bl2, the CV
+        # parser): upk_fix_tps_mesh_copy's pattern search re-pointed vertex bytes equal to Mati_DigiPaneHexNoDot's
+        # export number (0x1800) in Part_VehicleGibs' chunk meshes, which have one material each (2026-10-10)
         fx_pkg = Pkg(fx_src)
-        for j in range(len(fx_pkg.exports)):
-            if fx_pkg.full_path(j + 1) in take and fx_pkg.class_of(j + 1).split(".")[-1] == "StaticMesh":
-                tool("upk_fix_tps_mesh_copy", step(1, f"fx{k}_copy"), fx_src, fx_pkg.full_path(j + 1), "same", "--bl2")
+        meshes = [fx_pkg.full_path(j + 1) for j in range(len(fx_pkg.exports))
+                  if fx_pkg.full_path(j + 1) in take and fx_pkg.class_of(j + 1).split(".")[-1] == "StaticMesh"]
+        if meshes:
+            tool("upk_convert_tps_staticmesh", step(1, f"fx{k}_copy"), fx_src, step(1, f"fx{k}_meshes"), *meshes, "--bl2")
+            shutil.copyfile(step(1, f"fx{k}_meshes"), step(1, f"fx{k}_copy"))
+            bl2_meshes.append((fx_src, meshes))
         tool("upk_relayout", step(1, f"fx{k}_copy"), step(1, f"fx{k}"))
         cur = step(1, f"fx{k}")
     fx_tps = fx_plan[-1][1]
@@ -817,6 +903,11 @@ def main():
         tool("upk_convert_tps_staticmesh", step(2, "streaming"), tps, step(2, "streaming_meshes"), *tps_meshes)
         shutil.copyfile(step(2, "streaming_meshes"), step(2, "streaming"))
         log(f"  TPS mesh layout -> BL2's: {tps_meshes}")
+    # BL2-sourced meshes (step 1b) whose element material the map package imports from elsewhere came through None;
+    # those TPS's file has were copied just now (FX_ROOTS): pointed at our copy
+    filled = fill_mesh_elements(step(2, "streaming"), bl2_meshes)
+    if filled:
+        log(f"  mesh element materials resolved after the TPS copy: {filled}")
 
     log("3. his default head from CD_Enforcer_Head_Default_SF")
     tool("upk_relayout", step(2, "streaming"), step(2, "streaming_eof"))       # the copier appends after the tables
@@ -1058,6 +1149,11 @@ def main():
                  f"source's once read with each file's tables: {len(mics)}\n")
         fh.writelines(b + "\n" for b in mics)
         bad += mics
+        meshes = mesh_audit(final, bl2_meshes)
+        fh.write(f"==== BL2-sourced static meshes whose element materials differ from the source's by path: "
+                 f"{len(meshes)}\n")
+        fh.writelines(b + "\n" for b in meshes)
+        bad += meshes
     if bad:
         raise SystemExit(f"{len(bad)} copied exports do not parse (audit.txt); not installing")
     size = os.path.getsize(final)

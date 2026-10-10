@@ -85,6 +85,61 @@ def _grade(pc, path) -> int:
     return int(pc.GetSkillGradeByDef(d)) if d is not None else 0
 
 
+# ---------------------------------------------------------------- Dreadnought fixes (audit 2026-10-10)
+# Termination Protocols: TPS's CharClass_Enforcer carries his injured-state override (EnforcerInjuredDefinitionOverride:
+# walk, fire, shock aura, the nuke at bleed-out); his class is Gaige's copy, so FFYL stayed plain. Both of BL2's
+# fields are set (which one the native reads is unconfirmed)
+INJURED_OVERRIDE = ("InjuredDefinition", "GD_Enforcer_Streaming.Character.EnforcerInjuredDefinitionOverride")
+# Hard to Kill: HardToKill_Stacks' DamageEvents[0] NotOfDamageTypeConstraints kept TPS's raw import indices (the
+# copier does not remap that array): every DoT tick also stacked. BL2's own status damage types instead
+HARD_TO_KILL_STACKS = SKILLS.replace("CyberCommando", "Dreadnought") + "HardToKill_Stacks"
+DOT_TYPES = ("GD_Incendiary.DamageType.DmgType_Incendiary_Status", "GD_Shock.DamageType.DmgType_Shock_Status",
+             "GD_Corrosive.DamageType.DmgType_Corrosive_Status", "GD_Amp.DamageType.DmgType_Amp_Status")
+# (Kinetic Armor's explosion is TPS's own now: the gate copies Explosion_Explosive_KineticShieldSkill, 2026-10-10)
+_dread = {"htk": None, "kinetic": None}
+
+
+def keep_injured_override(cd) -> None:
+    over = _find(*INJURED_OVERRIDE)
+    if cd is None or over is None:
+        _log_once("tp-missing", f"{INJURED_OVERRIDE[1]} not resident: Termination Protocols stays plain FFYL")
+        return
+    changed = []
+    try:
+        if cd.CharacterInjuredDefinitionOverride != over:
+            cd.CharacterInjuredDefinitionOverride = over
+            changed.append("CharacterInjuredDefinitionOverride")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        if str(cd.InjuredDefOverridePath) != INJURED_OVERRIDE[1]:
+            cd.InjuredDefOverridePath = INJURED_OVERRIDE[1]
+            changed.append("InjuredDefOverridePath")
+    except Exception:  # noqa: BLE001
+        pass
+    if changed:
+        _log_once("tp-set", f"Termination Protocols: his class's injured override set ({', '.join(changed)})")
+
+
+def keep_dreadnought_fixes() -> None:
+    d = _find("SkillDefinition", HARD_TO_KILL_STACKS)
+    if d is not None and _dread["htk"] != d._path_name():
+        types = [t for t in (_find("WillowDamageTypeDefinition", p) for p in DOT_TYPES) if t is not None]
+        events = list(d.DamageEvents)
+        if events and types:
+            ev = events[0]
+            cons = list(ev.EventConstraints)
+            if cons:
+                c = cons[0]
+                c.NotOfDamageTypeConstraints = types
+                cons[0] = c
+                ev.EventConstraints = cons
+                events[0] = ev
+                d.DamageEvents = events
+                _log_once("htk", f"Hard to Kill: DoT ticks no longer stack ({len(types)} status types)")
+        _dread["htk"] = d._path_name()
+
+
 def keep_cooldown(cd) -> None:
     """His class's melee-skill cooldown pool: 12 s (Power Fist), made once under the class."""
     if cd is None:
@@ -267,6 +322,10 @@ def keep_laser_sight() -> None:
 
 def tick(pc) -> None:
     """From body's 1 s tick (Wilhelm only)."""
+    try:
+        keep_dreadnought_fixes()
+    except Exception:  # noqa: BLE001
+        _log_once("dread-fail", "Dreadnought fixes failed: " + traceback.format_exc().splitlines()[-1])
     try:
         keep_laser_sight()
         keep_texts()
