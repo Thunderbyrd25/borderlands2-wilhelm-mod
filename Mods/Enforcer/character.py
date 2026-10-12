@@ -147,8 +147,9 @@ def globals_path() -> str:
     return _paths.get("globals") or ""
 
 
-# His files on disk, checked once per launch (the Jack mod's characterslot.files_ready_this_launch): without them he is
-# never put on the roster (a tile that loads nothing). His default head and skin are in GD_Wilhelm_SF itself
+# His files on disk, checked once per launch (the Jack mod's characterslot.files_ready_this_launch) and again when setup
+# activates files built during it (reset_file_check): without them he is never put on the roster (a tile that loads
+# nothing). His default head and skin are in GD_Wilhelm_SF itself
 # (package.ROOTS: CD_Wilhelm_Head_Default / _Skin_Default), so the two packages are the whole list.
 CONTENT_DIR = os.path.join(GAME_ROOT, "DLC", "Wilhelm", "Compat", "Content")
 REQUIRED_FILES = ("GD_Wilhelm_SF.upk", "GD_Wilhelm_UI.upk")
@@ -176,6 +177,14 @@ def files_ready() -> bool:
                  f"(enforcer setup status: {setup.status()})")
         _files["ready"] = ready
     return _files["ready"]
+
+
+def reset_file_check() -> None:
+    """setup.activate: files built this launch are ready now; the next files_ready() asks again, and the one-time
+    "missing" notes may be logged again."""
+    _files["ready"] = None
+    for key in ("no-art", "art-load", "art"):
+        _state["logged"].discard(key)
 
 
 def _object(cls: str, leaf: str, template=None):
@@ -858,6 +867,63 @@ def _clear_unloaded_flag(obj: UObject, args: WrappedStruct, ret, func: BoundFunc
         _log("clearing the unloaded-DLC flag failed: " + traceback.format_exc().splitlines()[-1])
 
 
+def _his_unloaded_save(pc, save) -> tuple:
+    """(save file name, evidence) when an unloaded-DLC load result is a save of his: the save's DLC package id (28), or
+    the save manager's record of the file it read (its class name). ("", "") when nothing says so."""
+    evidence = ""
+    try:
+        if save is not None and int(save.DLCPlayerClassPackageId) == PACKAGE_DEF_ID:
+            evidence = f"DLCPlayerClassPackageId {PACKAGE_DEF_ID}"
+    except Exception:  # noqa: BLE001
+        pass
+    path = ""
+    try:
+        mgr = _globals().GetWillowSaveGameManager()
+        for info in (mgr.PendingLoadInfo.CharacterData, mgr.LastLoadedSaveGameData):
+            if CLASS_DEF in str(info.PlayerClassDefName):
+                evidence = evidence or f"class {info.PlayerClassDefName}"
+                path = path or str(info.FilePath)
+    except Exception:  # noqa: BLE001
+        pass
+    name = ""
+    try:
+        if save is not None and int(save.SaveGameId) > 0:
+            name = str(pc.GetSaveGameNameFromid(int(save.SaveGameId)))
+    except Exception:  # noqa: BLE001
+        pass
+    if not name:
+        try:
+            name = str(pc.GetSaveGameNameFromid(int(pc.GetProfileSettingInt(116, False))))     # WPS_LastSavedId
+        except Exception:  # noqa: BLE001
+            name = path.replace("/", "\\").rsplit("\\", 1)[-1] if path else ""
+    return (name, evidence) if evidence and name else ("", evidence)
+
+
+def resume_his_save() -> bool:
+    """setup.activate: the save of his the menu could not load at startup (his files were being built) is loaded now,
+    as the Load Character menu does (LoadGame by file name: the menu and his stand-in refresh through the engine's own
+    save-loaded delegates). True when a load was started."""
+    name = _state.pop("resume_save", None)
+    if not name:
+        return False
+    try:
+        from mods_base import get_pc
+        pc = get_pc()
+        try:                     # the player loaded a saved character meanwhile (not the stand-in default): theirs stays
+            cur = _globals().GetWillowSaveGameManager().GetCachedPlayerSaveGame(pc.GetMyControllerId())
+            if cur is not None and int(cur.SaveGameId) > 0:
+                _log(f"his save {name} not loaded again: the player chose save {int(cur.SaveGameId)} meanwhile")
+                return False
+        except Exception:  # noqa: BLE001
+            pass
+        res = pc.LoadGame(name, None, True)
+        _log(f"his save {name} loaded again after the activation ({res})")
+        return True
+    except Exception:  # noqa: BLE001
+        _log(f"loading his save {name} again failed: " + traceback.format_exc().splitlines()[-1])
+        return False
+
+
 @hook("WillowGame.WillowPlayerController:FinishSaveGameLoad", Type.PRE)
 def _fix_load_result(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
     """The second gate: the load arrives as LGR_UnloadedDLCFailure (4). A by-value param: Block and re-invoke with it
@@ -866,6 +932,9 @@ def _fix_load_result(obj: UObject, args: WrappedStruct, ret, func: BoundFunction
     before his session, the Jack mod's rule) and his head and skin go into the save's slots (customs.on_save_load)."""
     try:
         save = args.SaveGame
+        # (2026-10-12) Re-sending an unloaded save of his as LoadResult 0 while his files were still being built
+        # froze BL2 on "Loading default character" twice: removed. That case (his save last played during a fresh
+        # build) only follows an uninstall; BL2's own one-time "Unloadable Save Data" popup is the safe outcome.
         if save is not None:
             from . import classmods
             classmods.fix_saved_makers(save)       # his Tubby COMs' maker (any class's save can hold them)
@@ -886,6 +955,11 @@ def _fix_load_result(obj: UObject, args: WrappedStruct, ret, func: BoundFunction
 # --- re-registration: WillowGlobals is rebuilt on level transitions ---------------------------------------------------
 @hook("WillowGame.WillowGlobals:GetUISortedValidPlayerNameIdentifiers", Type.PRE)
 def _before_roster_read(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    try:
+        from . import setup
+        setup.poll()            # files built this launch: activated before the character select reads the roster
+    except Exception:  # noqa: BLE001
+        _log("roster read setup poll: " + traceback.format_exc().splitlines()[-1])
     safe_register("roster read")
 
 

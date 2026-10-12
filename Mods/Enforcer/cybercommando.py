@@ -243,26 +243,41 @@ def augment_level(pc) -> int:
     return sum(1 for leaf, _sw in AUGMENTS if _grade(pc, SKILLS + leaf) > 0)
 
 
+VOICE_REPOST_S = 3.0             # posted again this long after the first post on a pawn (its voice bank may load late)
+
+
 def keep_voice(pc, why: str) -> None:
-    """His voice filter for his augment count, posted when his pawn or the count changes."""
+    """His voice filter for his augment count, posted when his pawn, the count or the map changes, and once more a
+    few seconds after the first post. Recorded as done only once posted with his voice bank in place: a session that
+    installed him without a restart had it "done" before anything could play it (2026-10-12: a fully augmented save
+    loaded without the cyborg voice; pawn names repeat across sessions, so it was never posted again)."""
     pawn = pc.Pawn
     if pawn is None:
         return
     level = augment_level(pc)
     path = pawn._path_name()
-    if _voice["pawn"] == path and _voice["level"] == level:
-        return
-    first = _voice["pawn"] != path
-    went_up = not first and _voice["level"] is not None and level > _voice["level"]
-    _voice.update(pawn=path, level=level)
+    from . import audio, character
+    epoch = character.map_epoch()
+    now = time.monotonic()
+    key = (path, epoch)
+    if _voice["pawn"] == key and _voice["level"] == level:
+        if _voice.get("repost_at") is None or now < _voice["repost_at"]:
+            return
+        _voice["repost_at"] = None            # the one repost: the bank had seconds to load since the first post
+    else:
+        _voice["repost_at"] = now + VOICE_REPOST_S
+    went_up = _voice["pawn"] == key and _voice["level"] is not None and level > _voice["level"]
     ev = _find("AkEvent", VOICE + VOICE_BY_LEVEL[min(level, 3)])
     if ev is None:
-        _log_once("voice-missing", f"{VOICE}{VOICE_BY_LEVEL[min(level, 3)]} not resident: no voice upgrade")
+        _log_once("voice-missing", f"{VOICE}{VOICE_BY_LEVEL[min(level, 3)]} not resident: no voice upgrade yet")
         return
-    from . import audio
+    if audio.bank_object("Voice") is None:
+        _log_once("voice-nobank", "his voice bank is not loaded yet: the voice upgrade waits")
+        return
     audio.bind_once("voice upgrade")
     pawn.PlayAkEvent(InSoundCue=ev, bNotReplicated=True)
-    _log_once(f"voice:{level}", f"voice upgrade level {level} ({why})")
+    _voice.update(pawn=key, level=level)
+    _log_once(f"voice:{level}:{epoch}", f"voice upgrade level {level} ({why})")
     if went_up:
         from . import voice
         voice.trigger(pawn, UPGRADE_LINE)

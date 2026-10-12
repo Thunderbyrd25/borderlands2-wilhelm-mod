@@ -11,6 +11,11 @@ import re
 import struct
 import uuid
 
+try:
+    from . import pace as _pace
+except ImportError:                                   # dev tools import this as a plain module
+    import pace as _pace
+
 NAMESPACE = uuid.UUID("3b1e6c52-8f0d-4a7a-9c2e-51d7a0e4b6f3")
 PKG_FLAGS = 0x80880009                                              # build_hudslot.py's
 ENGINE_VERSION, COOKER_VERSION = 1712560, 134
@@ -74,8 +79,16 @@ def _premultiplied(rgba: bytes) -> bytes:
     keep = alpha.translate(_ZERO_ELSE_FF)               # RGB of a transparent texel -> 0
     mask = bytearray(len(rgba))
     mask[0::4], mask[1::4], mask[2::4], mask[3::4] = keep, keep, keep, b"\xff" * n
-    out = bytearray((int.from_bytes(rgba, "little") & int.from_bytes(mask, "little")).to_bytes(len(rgba), "little"))
-    for m in _PARTIAL.finditer(alpha):
+    out = bytearray(len(rgba))
+    step = 1 << 18                                      # 256 KiB at a time: a paced build's checkpoint between
+    for k in range(0, len(rgba), step):
+        _pace.checkpoint()
+        piece = rgba[k:k + step]
+        out[k:k + len(piece)] = (int.from_bytes(piece, "little") &
+                                 int.from_bytes(mask[k:k + step], "little")).to_bytes(len(piece), "little")
+    for n, m in enumerate(_PARTIAL.finditer(alpha)):
+        if not n & 1023:
+            _pace.checkpoint()
         i = m.start()
         a, j = alpha[i], 4 * i
         out[j] = (out[j] * a + 127) // 255
@@ -87,7 +100,9 @@ def _premultiplied(rgba: bytes) -> bytes:
 def _straight(px: bytes) -> bytes:
     alpha = px[3::4]
     out = bytearray(px)
-    for m in _PARTIAL.finditer(alpha):
+    for n, m in enumerate(_PARTIAL.finditer(alpha)):
+        if not n & 1023:
+            _pace.checkpoint()
         i = m.start()
         a, j = alpha[i], 4 * i
         out[j] = min(255, (px[j] * 255 + a // 2) // a)
@@ -102,6 +117,7 @@ def _half(px: bytes, w: int, h: int):
     out = bytearray()
     mv, mh = _mask7f(row), _mask7f(4 * nw)
     for y in range(nh):
+        _pace.checkpoint()
         r0 = px[2 * y * row:(2 * y + 1) * row]
         r1 = px[(2 * y + 1) * row:(2 * y + 2) * row] if h > 1 else r0
         a, b = int.from_bytes(r0, "little"), int.from_bytes(r1, "little")

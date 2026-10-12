@@ -15033,12 +15033,12 @@
   {
    "path": "DLC/Wilhelm/Compat/Audio/English(US)/Audio_Banks_wilhelm.pck",
    "size": 139208,
-   "sha1": "71ff3007becdca48b98a2d9492e13c1d937f5bb6",
+   "sha1": "037d62c42b003a580d4643896788a5f7d0af3649",
    "delta": "DLC__Wilhelm__Compat__Audio__EnglishUS__Audio_Banks_wilhelm.pck.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/Audio/English(US)/Audio_Banks.pck"
    ],
-   "literal": 189,
+   "literal": 229,
    "needed": true
   },
   {

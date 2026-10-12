@@ -4,7 +4,11 @@ which runs this. Gate 1's dev mod (Mods/WilhelmGate) is no longer deployed: its 
 
 The mod was "Wilhelm" before 0.9.0: sdk_mods/Wilhelm is removed (it would load as a second copy of the mod), and
 settings/Wilhelm.json is copied to settings/Enforcer.json when that is missing, before the enabled / parked checks (the
-mod's __init__ does the same for players)."""
+mod's __init__ does the same for players).
+
+    python Mods/deploy_dev.py                     dev install (removes a deployed assets folder: nothing is built)
+    python Mods/deploy_dev.py --assets            + the release's deltas/manifest: the player flow on the dev files
+    python Mods/deploy_dev.py --assets --fresh    + DLC/Wilhelm deleted: a first launch from the release zip"""
 import json
 import os
 import shutil
@@ -21,6 +25,14 @@ MODS = ("Enforcer",)
 # Jack mod's lesson: a stale manifest silently rebuilt a hand-patched file back to its old bytes). --assets deploys it
 # too, for a test of the player flow, and reports which installed files the game would rebuild.
 WITH_ASSETS = "--assets" in sys.argv
+# --assets --fresh: a first launch from the release zip -- DLC/Wilhelm (the built game files) and the asset state (TPS
+# path, removal marker) are deleted, so the game builds and installs everything itself. Never while the game runs.
+# Without --assets the deployed assets folder is removed: back to a dev install (tools/install.py puts the files).
+FRESH = "--fresh" in sys.argv
+if FRESH and not WITH_ASSETS:
+    raise SystemExit("--fresh needs --assets (a fresh player install builds from the deltas)")
+if FRESH and gamepaths.game_running():
+    raise SystemExit("Borderlands 2 is running: close it first")
 DEV_FLAG = "dev.txt"          # sdk_mods/Enforcer/dev.txt: the dev-only console subcommands show (body.py); never shipped
 OLD_NAMES = {"Enforcer": "Wilhelm"}      # the folder / settings name before the rename (0.9.0)
 
@@ -69,6 +81,19 @@ for mod in MODS:
     if not os.path.exists(flag):
         with open(flag, "w", encoding="utf-8") as f:
             f.write("dev install: the enforcer command shows its dev-only subcommands\n")
+    if not WITH_ASSETS and os.path.isdir(os.path.join(dst_dir, "assets")):
+        shutil.rmtree(os.path.join(dst_dir, "assets"))
+        print(f"removed {os.path.join(dst_dir, 'assets')} (a dev install: no manifest, the mod builds and removes nothing)")
+    if FRESH:
+        dlc = os.path.join(GAME, "DLC", "Wilhelm")
+        if os.path.isdir(dlc):
+            shutil.rmtree(dlc)
+            print(f"removed {dlc} (fresh install: the game builds it)")
+        for name in ("tps_path.txt", "removed.txt"):
+            stale = os.path.join(dst_dir, "assets", name)
+            if os.path.isfile(stale):
+                os.remove(stale)
+                print(f"removed {stale}")
     if WITH_ASSETS and os.path.isdir(os.path.join(src_dir, "assets")):
         import hashlib
         src_assets, dst_assets = os.path.join(src_dir, "assets"), os.path.join(dst_dir, "assets")

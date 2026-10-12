@@ -61,6 +61,9 @@ def _write(msg: str) -> None:
     try:
         with open(DIAG_FILE, "a", encoding="utf-8") as fh:
             fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
+            if msg.startswith(("setup:", "build:")) or "save" in msg:
+                fh.flush()
+                os.fsync(fh.fileno())        # setup / save-load lines reach the disk even if the game then hangs
     except OSError:
         return
     _written[0] += 1

@@ -1390,7 +1390,7 @@ LIGHT_CHECK_SECONDS = 10.0
 def tick(pc) -> None:
     """From body's 1 s tick, any character (his COMs can sit in anyone's backpack; the class id serves co-op hosts):
     set up once his package is in, then a light check every 10 s and the full one once per map and every minute."""
-    enforcer = character.is_wilhelm(pc)
+    wilhelm = character.is_wilhelm(pc)
     reward_sync_tick(wilhelm)
     if wilhelm and _state["done"]:
         ensure_materials("his tick")

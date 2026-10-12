@@ -206,6 +206,8 @@ def _wolf_may_be_out(pc) -> bool:
         return False
     if int(pc.WorldInfo.NetMode) != 0:               # not NM_Standalone: other players' Wolves
         return True
+    if pc.Pawn is None:
+        return False                                  # the main menu (its ActionSkillTime is 0: read as "running")
     if float(pc.ActionSkillTime) >= 0:
         return True
     pawn = pc.Pawn

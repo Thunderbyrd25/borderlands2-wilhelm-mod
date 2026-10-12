@@ -33,7 +33,7 @@ import traceback
 
 import unrealsdk
 from mods_base import hook
-from unrealsdk.hooks import Type
+from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 from . import character, package
@@ -118,29 +118,35 @@ def _set_slots(save, head, skin) -> list:
     return changed
 
 
-def ensure_data(d) -> None:
+def ensure_data(d) -> bool:
     """The data of one of his customizations resident before the engine looks for it: the engine loads a
     customization's package BY NAME when its data is not in memory, and his load only by path
-    (DLC/Wilhelm/Compat/Content/<PackageName>_SF.upk). The defaults' data lives in GD_Wilhelm_SF."""
+    (DLC/Wilhelm/Compat/Content/<PackageName>_SF.upk). The defaults' data lives in GD_Wilhelm_SF. False when it could
+    not be made resident (its package not built yet, or missing): the engine's by-name load of it then crashes the
+    game (2026-10-12, previewing a head still being built), so the caller must not let the request through."""
     if not is_ours(d):
-        return
+        return True
     try:
         pkg, data = str(d.PackageName), str(d.CustomizationDataName)
     except Exception:  # noqa: BLE001
-        return
+        return True
     cls = "CustomizationData_Skin" if "Skin" in d.Name else "CustomizationData_Head"
     if _find(cls, f"{pkg}.{data}") is not None:
-        return
+        return True
     path = os.path.join(package.CONTENT, pkg + "_SF.upk")
+    from . import assets
+    if assets.pending(path):
+        character._log_once(("building", pkg), f"customs: {pkg} is still being built: {d.CustomizationName} shows once it is")
+        return False
     if not os.path.exists(path):
         character._log_once(("missing", pkg), f"customs: {path} missing: {d.CustomizationName} cannot show")
-        return
+        return False
     t0 = time.perf_counter()
     try:
         unrealsdk.load_package(path)
     except Exception as e:  # noqa: BLE001
         _log(f"loading {pkg} failed: {e}")
-        return
+        return False
     obj = _find(cls, f"{pkg}.{data}")
     if obj is not None:
         try:
@@ -149,16 +155,19 @@ def ensure_data(d) -> None:
             pass
     _log(f"{d.CustomizationName}: {pkg} loaded in {1000 * (time.perf_counter() - t0):.0f} ms"
          + ("" if obj is not None else f", but {pkg}.{data} is not in it"))
+    return obj is not None
 
 
 @hook("WillowGame.WillowCustomizationManager:InitiateCustomizationRequest", Type.PRE)
-def _before_request(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+def _before_request(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
     """Every request goes through here: the Quick Change station (through the PRI), the class select's previews
     (directly), the engine's own."""
     try:
-        ensure_data(args.NewCustomization)
+        if not ensure_data(args.NewCustomization):
+            return Block                     # its data cannot be loaded (not built yet): the request is dropped
     except Exception:  # noqa: BLE001
         _log("request: " + traceback.format_exc().splitlines()[-1])
+    return None
 
 
 def register(why: str = "") -> str:
@@ -221,8 +230,17 @@ def on_save_load(save) -> None:
     changed = _set_slots(save, head, skin)
     if changed:
         _log("the save's customizations -> " + ", ".join(changed))
-    for d in list(save.AppliedCustomizations):
-        ensure_data(d)
+    slots = list(save.AppliedCustomizations)
+    swapped = []
+    for i, d in enumerate(slots):
+        if d is not None and not ensure_data(d):
+            fallback = skin if "Skin" in d.Name else head
+            if fallback is not None:
+                swapped.append(f"{d.Name} -> {fallback.Name}")
+                slots[i] = fallback
+    if swapped:
+        save.AppliedCustomizations = tuple(slots)
+        _log("the save wears customizations not built yet: his defaults for now (" + ", ".join(swapped) + ")")
 
 
 def check_pawn(pawn) -> None:
@@ -309,6 +327,12 @@ def _live(cls: str) -> list:
             continue
         out.append(obj)
     return out
+
+
+def reset_after_build() -> None:
+    """setup.activate: his files were (re)built this launch; forget the failures recorded while they were missing."""
+    _unlock_state["customs_failed"] = False
+    _state["def_paths"] = None
 
 
 def customs_loaded() -> bool:

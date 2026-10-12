@@ -11,7 +11,8 @@ menucam.py: the Quick Change / inventory cameras raised for his height (TPS's Cu
 His three TPS trees, Wolf and Saint on Gaige's action-skill slot (docs/wilhelm-port.md).
 diag.py: the "Diagnostic logging" setting and `enforcer perf`. recall.py: hold the action key to recall the drones.
 assets.py: the release's player-side build of his game files from the player's own Pre-Sequel (deltas + manifest in
-assets/, uirecipe.py / uipkg.py for GD_Wilhelm_UI); setup.py: its first launch and `enforcer setup`.
+assets/, uirecipe.py / uipkg.py for GD_Wilhelm_UI); setup.py: installing them without a restart when the mod is on,
+removing them when it is turned off, and `enforcer setup`.
 """
 import os
 import shutil
@@ -20,7 +21,7 @@ import traceback
 import unrealsdk
 from mods_base import build_mod
 
-from . import audio, body, character, classmods, customs, cybercommando, diag, dreadnought, elements, hud, hunterkiller, melee, menucam, package, progression, reactions, recall, saint, setup, throw, voice, wolf
+from . import audio, body, character, classmods, customs, cybercommando, diag, dreadnought, elements, hud, hunterkiller, melee, menucam, package, progression, reactions, recall, saint, saves, setup, throw, voice, wolf
 
 __version__ = "0.9.0"
 
@@ -41,7 +42,9 @@ def _on_enable() -> None:
     if not _importing[0]:
         diag.always("mod enabled: registering Wilhelm")
     package._state.pop("first_retired", None)          # its PostRender hook is back with the mod's hooks
+    setup.on_enable(_importing[0])                     # a release install builds what is missing (no restart)
     character.safe_register(why)
+    saves.on_enable(_importing[0])                     # his parked saves back (now, or once his files are built)
 
 
 def _on_disable() -> None:
@@ -51,6 +54,14 @@ def _on_disable() -> None:
         diag.always(f"mod disabled: {body.retire_all('mod disabled')}; {character.unregister('mod disabled')}")
     except Exception:  # noqa: BLE001
         diag.always("mod disabled: retiring failed: " + traceback.format_exc().splitlines()[-1])
+    try:
+        setup.on_disable()          # a release install removes his built files (what is open: at the next launch)
+    except Exception:  # noqa: BLE001
+        diag.always("mod disabled: removing his files failed: " + traceback.format_exc().splitlines()[-1])
+    try:
+        saves.on_disable(setup._automated_disable())   # his saves out of SaveData: no "Unloadable" save or popup
+    except Exception:  # noqa: BLE001
+        diag.always("mod disabled: parking his saves failed: " + traceback.format_exc().splitlines()[-1])
 
 
 def _migrate_settings() -> None:
@@ -75,9 +86,12 @@ def _migrate_settings() -> None:
 
 
 _migrate_settings()
-# The release builds his game files from the player's own Pre-Sequel (assets.py; setup.py runs it): a pending removal is
-# finished and a build started before build_mod, whose enable registers him (character.files_ready asks setup).
+# The release builds his game files from the player's own Pre-Sequel (assets.py; setup.py runs it): planned before
+# build_mod, whose enable starts the build and registers him (character.files_ready asks setup). The DLC compat pass
+# hooks are on whether the mod is or not (audio.ALWAYS_ON_HOOKS: our folder never shows as corrupt DLC).
 setup.startup()
+audio.enable_always_on()
+saves.enable_always_on()          # the main menu's default save never names a parked save of his (saves.py)
 
 _mod = build_mod(
     name="Enforcer",
@@ -98,5 +112,7 @@ try:
         diag.always("first launch: mod enabled")
 except Exception:  # noqa: BLE001
     diag.always("first-launch enable failed: " + traceback.format_exc().splitlines()[-1])
+setup.after_import(_mod.is_enabled)      # the mod off at launch: what is left of his files goes now
+saves.after_import(_mod.is_enabled)      # and his saves are parked (left over, or put back by Steam Cloud)
 _importing[0] = False
 unrealsdk.logging.info(f"{character.TAG} Enforcer {__version__} loaded (Wilhelm; enabled {_mod.is_enabled})")

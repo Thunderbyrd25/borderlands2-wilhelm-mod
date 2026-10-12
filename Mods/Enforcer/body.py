@@ -31,6 +31,8 @@ ApplyCharacterClassDefaults reads); the guard below blocks any flip that would s
     enforcer setup status | path <TPS folder> | build | remove | where
                                     his game files, built from the player's Pre-Sequel (setup.py / assets.py); remove
                                     deletes DLC/Wilhelm (saves are kept)
+    enforcer saves status | park | restore
+                                    his saves parked outside SaveData while the mod is off (saves.py / savepark.py)
 
 Dev-only subcommands (zone, saintfx, digiout, hurtwolf, dot) answer only in a dev install: sdk_mods/Enforcer/dev.txt
 (Mods/deploy_dev.py writes it; a release never has it) or the environment variable ENFORCER_DEV=1.
@@ -363,6 +365,9 @@ def _command(line: str, cmd_len: int) -> None:
         if what == "setup":
             from . import setup
             setup.command(words[1:])
+        elif what == "saves":
+            from . import saves
+            saves.command(words[1:])
         elif what == "status":
             _status()
         elif what == "skills":
@@ -504,7 +509,7 @@ def _command(line: str, cmd_len: int) -> None:
         elif what == "lockall":
             _log("lockall: " + customs.lock_all(get_pc()))
         else:
-            _log("enforcer status | setup <status|path|build|remove> | fist | legs | cannon [0|1] | view | unlocks"
+            _log("enforcer status | setup <status|path|build|remove> | saves <status|park|restore> | fist | legs | cannon [0|1] | view | unlocks"
                  " | give <Skin_X|Head_X|pool:Head2> [level] | unlockall | lockall | saint | audio [bind] | icons"
                  " | perf [secs] | diag on|off | htk | recall | com <status|setup|give|roll|tubbycheck ...>"
                  + (" | dev: zone | saintfx [n|mN] | digiout [s] | hurtwolf | dot [kind]" if dev_mode() else ""))

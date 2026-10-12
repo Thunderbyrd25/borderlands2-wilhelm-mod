@@ -58,11 +58,13 @@ INSTALL
 3. Drop the sdk_mods folder from this download into it.
 
 4. Start the game. The first launch builds Wilhelm's files in the background (about a minute; the console says what it
-   is doing) and then asks you to restart Borderlands 2 once. Wilhelm shows up in the character list after that.
+   is doing) and installs him as soon as they are done: a message says "the Enforcer is ready to play" and he is in the
+   character list at the main menu, no restart needed. (If he ever cannot be installed that way, the message asks you
+   to restart Borderlands 2 once instead.)
 
    If TPS is not found, open the console and type
    enforcer setup path <your TPS folder>      for example   enforcer setup path D:\\Games\\BorderlandsPreSequel
-   then restart the game.
+   then   enforcer setup build
 
 UPDATE
 
@@ -70,9 +72,11 @@ Drop the new sdk_mods folder in over the old one and start the game. Only what c
 
 REMOVE
 
-From the main menu, open the console and type   enforcer setup remove   and close the game. Files the game has open at
-that moment are deleted at the next launch, before it loads anything. Then delete sdk_mods\\Enforcer. Your saves are not
-touched (a Wilhelm save shows as unloadable data while the mod is not installed; put the mod back and it loads again).
+Turn the Enforcer off in the MODS menu: his built game files are deleted right away (files the game has open at that
+moment are deleted at the next launch, before it loads anything). Turning it on again rebuilds him, no restart needed.
+To uninstall completely, turn it off, close the game and delete sdk_mods\\Enforcer. Your saves are not touched: while
+he is off a Wilhelm save shows as "Unloadable" (and if he was the last character you played, the game says "Unloadable
+Save Data" once at the main menu); turn the mod back on and it loads again.
 
 CONSOLE
 

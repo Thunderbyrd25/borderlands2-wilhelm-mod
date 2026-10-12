@@ -20,105 +20,144 @@ is plain Python, in the game (its interpreter has no extension modules).
 import struct
 import zlib
 
+try:
+    from . import pace as _pace
+except ImportError:                                   # dev tools import this as a plain module
+    import pace as _pace
 
-def lzo1x_decompress(src: bytes, out_len: int) -> bytes:
+
+def lzo1x_decompress(src, out_len: int) -> bytes:
+    """LZO1X decompression in plain Python (the game's interpreter has no C module): one state machine, the match copy
+    inlined (a call per match was a quarter of the time), slices for every copy."""
     out = bytearray(out_len)
+    src = bytes(src)
     ip = 0
     op = 0
-    n = len(src)
-
-    def copy_match(m_pos, length):
-        nonlocal op
-        if m_pos < 0:
-            raise ValueError("lookbehind underrun")
-        if m_pos + length <= op:
-            out[op:op + length] = out[m_pos:m_pos + length]
-        else:                                   # overlapping: repeat the tail
-            span = op - m_pos
-            chunk = out[m_pos:op]
-            reps, rem = divmod(length, span)
-            out[op:op + length] = chunk * reps + chunk[:rem]
-        op += length
-
-    t = src[ip]
+    t = src[0]
     state = 0                                   # 0 = loop, 1 = first_literal_run, 2 = match, 3 = match_next
+    steps = 0
     if t > 17:
-        ip += 1
+        ip = 1
         t -= 17
+        out[0:t] = src[1:1 + t]
+        op = t
+        ip += t
         if t < 4:
-            out[op:op + t] = src[ip:ip + t]; op += t; ip += t
-            t = src[ip]; ip += 1
+            t = src[ip]
+            ip += 1
             state = 2
         else:
-            out[op:op + t] = src[ip:ip + t]; op += t; ip += t
             state = 1
     while True:
-        if state == 0:
-            t = src[ip]; ip += 1
-            if t >= 16:
-                state = 2
-                continue
-            if t == 0:
-                while src[ip] == 0:
-                    t += 255; ip += 1
-                t += 15 + src[ip]; ip += 1
-            t += 3
-            out[op:op + t] = src[ip:ip + t]; op += t; ip += t
-            state = 1
-            continue
-        if state == 1:
-            t = src[ip]; ip += 1
-            if t >= 16:
-                state = 2
-                continue
-            m_pos = op - (1 + 0x0800) - (t >> 2) - (src[ip] << 2); ip += 1
-            copy_match(m_pos, 3)
-            # match_done
-            t = src[ip - 2] & 3
-            if t == 0:
-                state = 0
-                continue
-            state = 3
-            continue
+        steps += 1
+        if not steps & 255 and _pace._on:       # a paced build gives the game thread its frame back (pace.py)
+            _pace.checkpoint()
         if state == 2:
             if t >= 64:
-                m_pos = op - 1 - ((t >> 2) & 7) - (src[ip] << 3); ip += 1
-                length = (t >> 5) - 1 + 2
-                copy_match(m_pos, length)
+                m_pos = op - 1 - ((t >> 2) & 7) - (src[ip] << 3)
+                ip += 1
+                length = (t >> 5) + 1
             elif t >= 32:
                 t &= 31
                 if t == 0:
                     while src[ip] == 0:
-                        t += 255; ip += 1
-                    t += 31 + src[ip]; ip += 1
-                m_pos = op - 1 - ((src[ip] | (src[ip + 1] << 8)) >> 2); ip += 2
-                copy_match(m_pos, t + 2)
+                        t += 255
+                        ip += 1
+                    t += 31 + src[ip]
+                    ip += 1
+                m_pos = op - 1 - ((src[ip] | (src[ip + 1] << 8)) >> 2)
+                ip += 2
+                length = t + 2
             elif t >= 16:
                 m_pos = op - ((t & 8) << 11)
                 t &= 7
                 if t == 0:
                     while src[ip] == 0:
-                        t += 255; ip += 1
-                    t += 7 + src[ip]; ip += 1
-                m_pos -= (src[ip] | (src[ip + 1] << 8)) >> 2; ip += 2
+                        t += 255
+                        ip += 1
+                    t += 7 + src[ip]
+                    ip += 1
+                m_pos -= (src[ip] | (src[ip + 1] << 8)) >> 2
+                ip += 2
                 if m_pos == op:
                     break                       # end marker
                 m_pos -= 0x4000
-                copy_match(m_pos, t + 2)
+                length = t + 2
             else:
-                m_pos = op - 1 - (t >> 2) - (src[ip] << 2); ip += 1
-                copy_match(m_pos, 2)
+                m_pos = op - 1 - (t >> 2) - (src[ip] << 2)
+                ip += 1
+                length = 2
+            # copy the match
+            if m_pos < 0:
+                raise ValueError("lookbehind underrun")
+            end = m_pos + length
+            if end <= op:
+                out[op:op + length] = out[m_pos:end]
+            else:
+                span = op - m_pos
+                if span == 1:
+                    out[op:op + length] = out[m_pos:op] * length
+                else:
+                    reps, rem = divmod(length, span)
+                    chunk = out[m_pos:op]
+                    out[op:op + length] = chunk * reps + chunk[:rem]
+            op += length
             t = src[ip - 2] & 3
             if t == 0:
                 state = 0
                 continue
-            state = 3
+            # match_next: t literals, then the next instruction
+            out[op:op + t] = src[ip:ip + t]
+            op += t
+            ip += t
+            t = src[ip]
+            ip += 1
             continue
-        if state == 3:
-            out[op:op + t] = src[ip:ip + t]; op += t; ip += t
-            t = src[ip]; ip += 1
+        if state == 0:
+            t = src[ip]
+            ip += 1
+            if t >= 16:
+                state = 2
+                continue
+            if t == 0:
+                while src[ip] == 0:
+                    t += 255
+                    ip += 1
+                t += 15 + src[ip]
+                ip += 1
+            t += 3
+            out[op:op + t] = src[ip:ip + t]
+            op += t
+            ip += t
+            state = 1
+            continue
+        # state 1: first_literal_run
+        t = src[ip]
+        ip += 1
+        if t >= 16:
             state = 2
             continue
+        m_pos = op - (1 + 0x0800) - (t >> 2) - (src[ip] << 2)
+        ip += 1
+        if m_pos < 0:
+            raise ValueError("lookbehind underrun")
+        if m_pos + 3 <= op:
+            out[op:op + 3] = out[m_pos:m_pos + 3]
+        else:
+            span = op - m_pos
+            chunk = out[m_pos:op]
+            out[op:op + 3] = (chunk * 3)[:3]
+        op += 3
+        t = src[ip - 2] & 3
+        if t == 0:
+            state = 0
+            continue
+        out[op:op + t] = src[ip:ip + t]
+        op += t
+        ip += t
+        t = src[ip]
+        ip += 1
+        state = 2
     if op != out_len:
         raise ValueError(f"decompressed {op} bytes, expected {out_len}")
     return bytes(out)

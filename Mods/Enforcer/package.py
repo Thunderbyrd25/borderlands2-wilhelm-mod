@@ -13,6 +13,10 @@ go into WillowPlayerPawnDataManager.LoadedOnDemandPackageNames, which lets the n
 his class's PawnArchetypePath (GD_Enforcer_Streaming.Pawn_Enforcer) without looking for GD_Enforcer_Streaming_SF on
 disk by name (the Jack mod's characterslot: "without the native async pawn loader hanging forever"). The manager is
 re-created per map, so the names are re-checked on every level start.
+
+Files built this launch (setup.py's restartless first launch): nothing here loads while his files are not ready
+(character.files_ready: absent, being built, or built but not yet activated); setup.activate() then installs his audio
+and loads the package in the same order as a normal launch's main menu (activate below).
 """
 import os
 import time
@@ -142,6 +146,12 @@ def _first_frame(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) ->
     if _state.get("first_done"):
         return
     _state["first_done"] = True     # the hook itself is removed later, outside its own call (retire_first_frame)
+    if not character.files_ready():
+        # his files are being built this launch (setup.py): the package waits for their activation, which installs
+        # his audio first (a package loaded before that makes empty banks), or for the next launch
+        _state["deferred"] = True
+        _log("first frame: his files are not ready; his package waits for setup's activation")
+        return
     from . import audio
     if audio.wants_defer():
         # his banks are made as this package loads, from the packs mapped then: it waits for his DLC folder's
@@ -150,6 +160,26 @@ def _first_frame(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) ->
         _log("first frame: his package waits for his audio install at the main menu")
         return
     _load_and_register("first frame")
+
+
+@hook("WillowGame.WillowGameViewportClient:PostRender", Type.POST, hook_identifier="enforcer_build_pump")
+def _build_pump(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    """While setup's paced build runs (never in HOOKS: setup turns it on and off): the build's slice of this frame."""
+    try:
+        from . import setup
+        setup.frame()
+    except Exception:  # noqa: BLE001
+        _log("build pump: " + traceback.format_exc().splitlines()[-1])
+
+
+def build_pump(on: bool) -> None:
+    try:
+        if on:
+            _build_pump.enable()
+        else:
+            _build_pump.disable()
+    except Exception:  # noqa: BLE001
+        _log("build pump: " + traceback.format_exc().splitlines()[-1])
 
 
 def retire_first_frame() -> None:
@@ -205,6 +235,33 @@ def _on_frontend(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) ->
     if character.registered():
         character.apply_art("main menu")        # before the menu draws its player list / class icon
     _install_then_load("main menu")
+    try:
+        from . import setup
+        setup.poll()                            # a build that finished before the menu: its activation waited for it
+    except Exception:  # noqa: BLE001
+        _log("main menu setup poll: " + traceback.format_exc().splitlines()[-1])
+
+
+def frontend_seen() -> bool:
+    """The main menu has started once this launch (DLC installs are safe from then on)."""
+    return bool(_state.get("frontend"))
+
+
+def reset_after_build() -> None:
+    """His files were (re)built this launch: forget the failures recorded while they were missing."""
+    _state["load_failed"] = False
+    _state["logged"] = set()
+
+
+def activate(why: str) -> bool:
+    """setup.activate, after registration: his audio installed, then GD_Wilhelm_UI + GD_Wilhelm_SF loaded and
+    everything that follows a load (customs, banks, art, class mods), as at a normal launch's main menu. True when his
+    package is resident afterwards."""
+    if not _state.get("frontend") or not character.registered():
+        return False                            # never before the menu (install), never unregistered (no mapping)
+    _state["deferred"] = True
+    _install_then_load(why)
+    return loaded()
 
 
 def after_registration(why: str) -> None:
@@ -222,6 +279,8 @@ def _before_pawn_data(obj: UObject, args: WrappedStruct, ret, func: BoundFunctio
         return
     if not path.startswith("GD_Enforcer_Streaming."):
         return
+    if not character.files_ready():
+        return                                  # being built this launch: nothing of his may load yet
     try:
         was = loaded()
         if not was:

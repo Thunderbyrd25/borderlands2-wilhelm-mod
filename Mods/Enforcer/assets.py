@@ -14,17 +14,19 @@ bounded cache, so a 1.5 GB texture cache or TPS's 79 MB Startup never sits in th
 The module is the builder only. Call shape (for the mod, the console and, next, the no-restart first launch):
 
     plan(paths=None) -> (up to date, to build)            manifest entries, by the on-disk check
-    build(status=None, paths=None, tps_root=None, stop=None) -> result dict
-          any thread; status(line) gets progress lines; result: {"built", "failed", "skipped", "ok", "created", "tps"}
+    build(status=None, paths=None, tps_root=None, stop=None, on_needed=None) -> result dict
+          any thread; status(line) gets progress lines; result: {"built", "failed", "skipped", "ok", "created", "tps"};
+          on_needed(result so far) once the last file the roster needs is done (the cosmetics keep building)
     build_steps(...)                                      the same as a generator: one step per file, for a caller
                                                           that wants to spread the work over ticks
-    start_background(on_done=None, status=None)           build() in a daemon thread; on_done(result) from it
+    start_background(on_done=None, status=None, on_needed=None)   build() in a daemon thread, callbacks from it;
+                                                          stop_background() asks it to stop after the current file
     needed_ready() -> True | False | None                 the roster's files present and current (None: no manifest,
                                                           a dev install; the caller checks the files itself)
-    status_text(), find_tps(), set_tps_path(), remove(), finish_removal(), clear_removal()
+    status_text(), find_tps(), set_tps_path(), remove(kind), finish_removal(), clear_removal(), removal_kind()
 
-Nothing here decides what a newly built file means for this launch (the engine lists its package files at startup):
-`result["created"]` names the files that did not exist before, and the caller decides.
+Nothing here decides what a newly built file means for this launch: `result["created"]` names the files that did not
+exist before, and the caller (setup.py) decides.
 """
 import hashlib
 import json
@@ -38,8 +40,9 @@ import traceback
 import zlib
 
 try:
-    from . import upkinflate
+    from . import pace, upkinflate
 except ImportError:                                   # dev tools and tests import this as a plain module
+    import pace
     import upkinflate
 
 TAG = "[Enforcer] setup:"
@@ -60,9 +63,75 @@ CACHE_BUDGET = 192 << 20                              # inflated segments kept b
 _manifest = None
 _lock = threading.Lock()
 _thread = None
-_progress = {"phase": "idle", "done": 0, "total": 0, "current": ""}
+_progress = {"phase": "idle", "done": 0, "total": 0, "current": "", "bytes": 0, "bytes_total": 0, "needed_bytes": 0,
+             "needed_total": 0, "units": 0.0, "units_total": 0.0, "units_done": 0.0, "cur_u0": 0.0, "cur_expect": 0.0,
+             "cur_needed": False, "recipe_c0": None}
+# The progress bar (setup.py's corner message). Its unit is the work itself, so it climbs about evenly in time: bytes
+# inflated through the game's pure-Python LZO (the build's cost: GD_Wilhelm_SF inflates 94 MB of TPS chunks for 60 MB
+# of output, 2026-10-12 offline), plus a little per byte written, plus the UI package's image recipe counted by its
+# checkpoints. What a file will cost is known before it is built: its delta's copy ranges against the manifest's source
+# segments (expected_units). Output bytes alone were not even (8% for 6 s, then a rush: the first copies inflate whole
+# chunks); worker time against fixed estimates was not either (the same file took 6.1 s and 9.7 s of slices).
+OUT_UNIT = 0.02                 # units per byte written
+RECIPE_UNITS = 35e6             # the recipe's image work: ~2.3 s of slices at the LZO pace of ~15 MB/s
+RECIPE_CHECKS = 7900            # pace checkpoints the recipe passes (7867 measured offline; only scales its share)
+_seg_starts = {}
+
+
+def _segments_lzo(sid: str, off: int, length: int, seen: set) -> int:
+    """LZO bytes a read of [off, off + length) of a source inflates (segments not counted before: the cache)."""
+    segs = manifest()["sources"][sid]["segments"]
+    starts = _seg_starts.get(sid)
+    if starts is None:
+        starts = _seg_starts[sid] = [sg[0] for sg in segs]
+    import bisect
+    k = max(0, bisect.bisect_right(starts, off) - 1)
+    total = 0
+    while k < len(segs) and segs[k][0] < off + length:
+        if (sid, k) not in seen:
+            seen.add((sid, k))
+            voff, vlen, foff, flen, digest, codec, extra = segs[k]
+            if codec in ("chunk", "lzo"):
+                total += vlen
+            elif codec in ("zlib", "copy"):
+                total += _segments_lzo(sid, extra[0], extra[1], seen)
+        k += 1
+    return total
+
+
+def _delta_lzo(name: str, sids: list, seen: set) -> int:
+    with open(os.path.join(ASSETS_DIR, name), "rb") as fh:
+        ops = zlib.decompress(fh.read()[4:])
+    total, p, n, i = 0, 0, len(ops), 0
+    while p < n:
+        i += 1
+        if not i & 1023:
+            pace.checkpoint()
+        if ops[p] == 0x4C:
+            p += 5 + struct.unpack_from("<I", ops, p + 1)[0]
+        else:
+            si, off, length = struct.unpack_from("<HQI", ops, p + 1)
+            p += 15
+            total += _segments_lzo(sids[si], off, length, seen)
+    return total
+
+
+def expected_units(entry: dict, seen: set) -> float:
+    """The work a target will take, in progress units (see above); `seen` carries the cache across targets."""
+    try:
+        if "file" in entry:
+            return entry["size"] * OUT_UNIT
+        if entry.get("recipe") == "ui":
+            inp = entry["input"]
+            return _delta_lzo(inp["delta"], inp["sources"], seen) + inp["size"] * OUT_UNIT + RECIPE_UNITS
+        return _delta_lzo(entry["delta"], entry["sources"], seen) + entry["size"] * OUT_UNIT
+    except (OSError, KeyError, ValueError, zlib.error):
+        return entry["size"] * OUT_UNIT
+
+
 _last = {}                                            # the last build's result
 _lines = []                                           # log lines from the build thread, for the game thread
+_pending = set()                                      # targets the running build has still to write (game paths)
 
 
 def configure(game_root: str | None = None, out_root: str | None = None, assets_dir: str | None = None) -> None:
@@ -115,7 +184,18 @@ def sha1_file(path: str) -> str:
     h = hashlib.sha1()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
+            pace.checkpoint()
             h.update(chunk)
+    return h.hexdigest()
+
+
+def sha1_bytes(data) -> str:
+    """sha1 in 1 MiB pieces (a paced build's checkpoint between them)."""
+    h = hashlib.sha1()
+    mv = memoryview(data)
+    for k in range(0, len(mv), 1 << 20):
+        pace.checkpoint()
+        h.update(mv[k:k + (1 << 20)])
     return h.hexdigest()
 
 
@@ -251,6 +331,7 @@ def find_tps() -> str | None:
                   rf"{drive}:\Epic Games\BorderlandsPreSequel", rf"{drive}:\GOG Games\Borderlands The Pre-Sequel",
                   rf"{drive}:\Program Files (x86)\GOG Galaxy\Games\Borderlands The Pre-Sequel"]
     for c in cands:
+        pace.checkpoint()
         found = _tps_under(c)
         if found:
             return os.path.normpath(found)
@@ -336,6 +417,8 @@ class Sources:
                 raise ValueError(f"{sid}: unknown segment codec {codec}")
         if len(data) != vlen:
             raise SourceMismatch(sid, f"segment {k} is {len(data)} B, expected {vlen}")
+        if codec in ("chunk", "lzo"):
+            _progress["units"] += vlen              # the progress bar's unit (no lock: one store on the GIL)
         self.cache[key] = data
         self.cached += len(data)
         while self.cached > CACHE_BUDGET and len(self.cache) > 1:
@@ -357,6 +440,7 @@ class Sources:
         while pos < end:
             if k >= len(segs) or not segs[k][0] <= pos < segs[k][0] + segs[k][1]:
                 raise ValueError(f"{sid}: no segment holds offset {pos}")
+            pace.checkpoint()
             data = self._segment(sid, k)
             a = pos - segs[k][0]
             take = min(end, segs[k][0] + segs[k][1]) - pos
@@ -375,12 +459,19 @@ class SourceMismatch(ValueError):
 def apply_delta(name: str, sids: list, sources: Sources) -> bytes:
     with open(os.path.join(ASSETS_DIR, name), "rb") as fh:
         blob = fh.read()
+    pace.checkpoint()
     if blob[:4] != MAGIC:
         raise ValueError(f"{name}: not a delta")
-    ops = zlib.decompress(blob[4:])
+    d, ops, rest = zlib.decompressobj(), bytearray(), memoryview(blob)[4:]
+    while rest:                                          # in pieces: a paced build's checkpoint between them
+        pace.checkpoint()
+        ops += d.decompress(rest[:1 << 20])
+        rest = rest[1 << 20:]
+    ops += d.flush()
     out = bytearray()
     p, n = 0, len(ops)
     while p < n:
+        pace.checkpoint()
         kind = ops[p]
         p += 1
         if kind == 0x4C:                                         # 'L': our bytes
@@ -388,13 +479,15 @@ def apply_delta(name: str, sids: list, sources: Sources) -> bytes:
             p += 4
             out += ops[p:p + length]
             p += length
+            _progress["units"] += length * OUT_UNIT                          # the progress bar (no lock: one store)
         elif kind == 0x43:                                       # 'C': a copy out of a source
             si, off, length = struct.unpack_from("<HQI", ops, p)
             p += 14
             out += sources.read(sids[si], off, length)
+            _progress["units"] += length * OUT_UNIT
         else:
             raise ValueError(f"{name}: bad op {kind} at {p - 1}")
-    return bytes(out)
+    return out
 
 
 def build_bytes(entry: dict, sources: Sources) -> bytes:
@@ -407,8 +500,9 @@ def build_bytes(entry: dict, sources: Sources) -> bytes:
         except ImportError:
             import uirecipe
         inp = entry["input"]
-        blob = apply_delta(inp["delta"], inp["sources"], sources)
-        if len(blob) != inp["size"] or hashlib.sha1(blob).hexdigest() != inp["sha1"]:
+        blob = bytes(apply_delta(inp["delta"], inp["sources"], sources))
+        _progress["recipe_c0"] = pace.stats["checks"]                           # the recipe: by its checkpoints
+        if len(blob) != inp["size"] or sha1_bytes(blob) != inp["sha1"]:
             raise ValueError("the UI recipe's input does not match (a source file differs)")
         with open(os.path.join(ASSETS_DIR, entry["recipe_file"]), encoding="utf-8") as fh:
             recipe = json.load(fh)
@@ -497,7 +591,8 @@ def needed_ready() -> bool | None:
     if removed():
         return False
     state = read_state()
-    return all(target_ok(e, state) for e in manifest()["targets"] if e.get("needed"))
+    record = not busy()                 # the build thread owns the record while it runs (one writer)
+    return all(target_ok(e, state, record=record) for e in manifest()["targets"] if e.get("needed"))
 
 
 # --- building ----------------------------------------------------------------------------------------------------------
@@ -513,9 +608,15 @@ def _write_file(entry: dict, data: bytes) -> bool:
     return created
 
 
-def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None):
+def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None, on_needed=None, all_needed=False):
     """build() one file per step (a generator): yields the result dict after each target. The caller may stop iterating
-    at any step; the record is written as files land, so the next call picks up where this one stopped."""
+    at any step; the record is written as files land, so the next call picks up where this one stopped. on_needed(a
+    copy of the result) is called once, right after the last target the roster needs (manifest "needed": they come
+    first) was built, failed or skipped; never when there was none to build. all_needed: every target counts as one
+    the roster needs (on_needed after the last one, the progress over all of them): his heads and skins are built
+    before he is offered (2026-10-12: previewing a head not built yet crashed the game)."""
+    def _roster(e) -> bool:
+        return all_needed or bool(e.get("needed"))
     t0 = time.time()
     result = result if result is not None else {}
     result.update({"built": [], "failed": [], "skipped": [], "ok": [], "created": [], "tps": None, "seconds": 0.0})
@@ -524,13 +625,16 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None):
         result["skipped"].append(("*", "no manifest"))
         yield result
         return
+    pace.checkpoint()
     ok, todo = plan(paths)
+    pace.checkpoint()
     result["ok"] = [e["path"] for e in ok]
     if not todo:
         _say(status, f"all {len(ok)} files present and current")
         yield result
         return
     tps = tps_root or find_tps()
+    pace.checkpoint()
     result["tps"] = tps
     if tps is None:
         _say(status, "Borderlands: The Pre-Sequel was not found; tell the mod where it is: enforcer setup path <folder>")
@@ -538,19 +642,50 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None):
         yield result
         return
     _say(status, f"building {len(todo)} of {len(ok) + len(todo)} files from {tps}")
+    needed_left = {e["path"] for e in todo if _roster(e)}
+    with _lock:
+        _pending.clear()
+        _pending.update(os.path.normcase(os.path.abspath(target_path(e))) for e in todo)
+
+    def needed_step(path: str) -> None:
+        if path in needed_left:
+            needed_left.discard(path)
+            if not needed_left and on_needed is not None:
+                try:
+                    on_needed({k: (list(v) if isinstance(v, list) else v) for k, v in result.items()})
+                except Exception:  # noqa: BLE001  a caller's callback must not stop a build
+                    _say(status, "on_needed failed: " + traceback.format_exc().splitlines()[-1])
     sources = Sources(tps)
     state = read_state()
     with _lock:
-        _progress.update({"phase": "building", "done": 0, "total": len(todo), "current": ""})
+        _progress.update({"phase": "building", "done": 0, "total": len(todo), "current": "", "bytes": 0,
+                          "bytes_total": sum(e["size"] for e in todo), "needed_bytes": 0,
+                          "needed_n": sum(1 for e in todo if _roster(e)), "needed_done_n": 0,
+                          "needed_total": sum(e["size"] for e in todo if _roster(e)),
+                          "units": 0.0, "units_done": 0.0, "cur_u0": 0.0, "cur_expect": 0.0, "cur_needed": False,
+                          "recipe_c0": None, "units_total": 0.0})
+    seen = set()
+    expect = {}
+    try:
+        for e in todo:
+            if _roster(e):
+                expect[e["path"]] = max(1.0, expected_units(e, seen))
+    except pace.Stopped:
+        raise
+    except Exception:  # noqa: BLE001  the bar only
+        pass
+    _progress["units_total"] = sum(expect.values())
     try:
         for e in todo:
             if stop is not None and stop.is_set():
                 result["skipped"] += [(x["path"], "stopped") for x in todo if x["path"] not in
                                       {p for p in result["built"]} | {p for p, _ in result["failed"]} | {p for p, _ in result["skipped"]}]
                 _say(status, "stopped")
+                result["stopped"] = True
                 break
             with _lock:
-                _progress["current"] = e["path"]
+                _progress.update(current=e["path"], cur_needed=e["path"] in expect, cur_expect=expect.get(e["path"], 0.0),
+                                 cur_u0=_progress["units"], recipe_c0=None)
             gone = [sid for sid in entry_sources(e) if sources.resolve(sid) is None]
             if gone:
                 why = "needs " + ", ".join(g.split(":", 1)[1] for g in gone[:3])
@@ -560,7 +695,7 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None):
                 t1 = time.time()
                 try:
                     data = build_bytes(e, sources)
-                    if len(data) != e["size"] or hashlib.sha1(data).hexdigest() != e["sha1"]:
+                    if len(data) != e["size"] or sha1_bytes(data) != e["sha1"]:
                         raise ValueError(f"built {len(data)} B, hash mismatch (a source file differs from the one the release was made with)")
                     if _write_file(e, data):
                         result["created"].append(e["path"])
@@ -568,18 +703,34 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None):
                     _write_state(state)
                     result["built"].append(e["path"])
                     _say(status, f"built {e['path']} ({e['size'] / 1e6:.1f} MB, {time.time() - t1:.1f}s)")
+                except pace.Stopped:
+                    result["skipped"] += [(x["path"], "stopped") for x in todo[todo.index(e):]]
+                    result["stopped"] = True
+                    _say(status, "stopped")
+                    break
                 except Exception as ex:  # noqa: BLE001
                     msg = str(ex) if isinstance(ex, (ValueError, OSError)) else traceback.format_exc().splitlines()[-1]
                     result["failed"].append((e["path"], msg))
                     _say(status, f"FAILED {e['path']}: {msg}")
             with _lock:
                 _progress["done"] += 1
+                if _roster(e):
+                    _progress["needed_done_n"] += 1
+                _progress["bytes"] += e["size"]
+                if _roster(e):
+                    _progress["needed_bytes"] += e["size"]
+                    _progress["units_done"] += expect.get(e["path"], 0.0)
+                _progress.update(cur_needed=False, cur_expect=0.0, recipe_c0=None)
             result["seconds"] = time.time() - t0
+            with _lock:
+                _pending.discard(os.path.normcase(os.path.abspath(target_path(e))))
+            needed_step(e["path"])
             yield result
     finally:
         sources.close()
         with _lock:
             _progress.update({"phase": "done", "current": ""})
+            _pending.clear()
         result["seconds"] = time.time() - t0
         _last.clear()
         _last.update(result)
@@ -587,24 +738,41 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None):
                      f"in {result['seconds']:.0f}s")
 
 
-def build(status=None, paths=None, tps_root=None, stop=None) -> dict:
+def build(status=None, paths=None, tps_root=None, stop=None, on_needed=None, all_needed=False) -> dict:
     """Build every missing or stale file now (any thread) and return what happened:
     {"built": [paths], "failed": [(path, why)], "skipped": [(path, why)], "ok": [paths already current],
      "created": [paths that did not exist before], "tps": TPS folder, "seconds": float}."""
     result = {}
-    for result in build_steps(status, paths, tps_root, stop, result):
+    for result in build_steps(status, paths, tps_root, stop, result, on_needed, all_needed):
         pass
     return result
 
 
-def start_background(on_done=None, status=None, paths=None) -> bool:
-    """build() in a daemon thread; on_done(result) is called from that thread. False when one is already running."""
+_stop = threading.Event()
+
+
+def start_background(on_done=None, status=None, paths=None, on_needed=None, paced: bool = False,
+                     all_needed: bool = False) -> bool:
+    """build() in a daemon thread; on_done(result) and on_needed(result so far) are called from that thread. False when
+    one is already running. paced: the thread works only inside pump() calls from the game thread (pace.py)."""
     global _thread
     if busy():
         return False
+    _stop.clear()
 
     def run():
-        res = build(status, paths)
+        res = {"built": [], "failed": [], "skipped": [], "ok": [], "created": [], "tps": None, "stopped": True}
+        try:
+            if paced:
+                pace.begin()
+            res = build(status, paths, stop=_stop, on_needed=on_needed, all_needed=all_needed)
+        except pace.Stopped:
+            _say(status, "stopped")
+        except Exception:  # noqa: BLE001
+            _say(status, "build failed: " + traceback.format_exc().splitlines()[-1])
+        finally:
+            if paced:
+                pace.end()
         if on_done is not None:
             try:
                 on_done(res)
@@ -615,8 +783,45 @@ def start_background(on_done=None, status=None, paths=None) -> bool:
     return True
 
 
+def progress() -> dict:
+    """A copy of the running build's progress (files and bytes, the roster's files on their own), with "roster": the
+    fraction of the roster files' build done, weighted by cost() and moving within the file in hand."""
+    with _lock:
+        pr = dict(_progress)
+    done = pr["units_done"]
+    if pr["cur_needed"] and pr["cur_expect"]:
+        here = pr["units"] - pr["cur_u0"]
+        if pr["recipe_c0"] is not None:
+            here += min(1.0, (pace.stats["checks"] - pr["recipe_c0"]) / RECIPE_CHECKS) * RECIPE_UNITS
+        done += min(0.98 * pr["cur_expect"], here)
+    pr["roster"] = min(1.0, done / pr["units_total"]) if pr["units_total"] else 0.0        # 0 until it is planned
+    return pr
+
+
 def busy() -> bool:
     return _thread is not None and _thread.is_alive()
+
+
+def pump(budget: float) -> float:
+    """Game thread, once a frame while a paced build runs: let it work about `budget` seconds (pace.pump)."""
+    return pace.pump(budget)
+
+
+def pending(path: str) -> bool:
+    """The running build has still to write this file (a full path): the game must not open it yet."""
+    with _lock:
+        return bool(_pending) and os.path.normcase(os.path.abspath(path)) in _pending
+
+
+def stop_background(wait: float = 0.0) -> bool:
+    """Ask a running build to stop after the file it is writing; True when no build runs (any more) after `wait` s."""
+    if not busy():
+        return True
+    _stop.set()
+    pace.stop()                         # a paced worker drops the file in hand at its next checkpoint
+    if wait > 0 and _thread is not None:
+        _thread.join(wait)
+    return not busy()
 
 
 def last_result() -> dict:
@@ -651,18 +856,60 @@ def status_text() -> str:
 
 # --- removal ----------------------------------------------------------------------------------------------------------
 # From inside the game, what the engine has open (the packages it loaded, the audio packs the DLC bundle mapped) cannot
-# be deleted (WinError 32). Those go at the next launch, at import, before anything loads them (finish_removal); the
-# marker also stops the next launch from building him again until `enforcer setup build`. Saves are never touched.
+# be deleted (WinError 32). Those go at the next launch, at import, before anything loads them (finish_removal). Saves
+# are never touched. The marker (assets/removed.txt: "<pending|done> <manual|disabled>") says what is left to do and
+# why: `enforcer setup remove` (manual) keeps him out until `enforcer setup build`; the mod turned off in MODS
+# (disabled, setup.on_disable) is undone by turning it on again.
+# The DLC folder's two stamp files go first: BL2's startup DLC scan lists a folder only when it has contver.bin, and a
+# listed folder of ours with the mod off is what the compat pass reports as "Corrupt File" (a folder without the stamps
+# is ignored however many locked packages are still in it).
+STAMPS = ("Compat/contver.bin", "Compat/Config/WillowDlc.ini")
+
+
 def removed() -> bool:
     return os.path.isfile(REMOVED_MARKER)
 
 
+def removal_kind() -> tuple:
+    """(state, kind) of the marker: ("pending" | "done", "manual" | "disabled"), or (None, None) without one."""
+    if not removed():
+        return None, None
+    try:
+        with open(REMOVED_MARKER, encoding="utf-8") as fh:
+            words = fh.read().split()
+    except OSError:
+        words = []
+    state = words[0] if words and words[0] in ("pending", "done") else "pending"
+    kind = words[1] if len(words) > 1 and words[1] in ("manual", "disabled") else "manual"
+    return state, kind
+
+
+def ours_on_disk() -> bool:
+    """Anything of ours below DLC/Wilhelm."""
+    root = os.path.join(OUT_ROOT, *DLC_REL.split("/"))
+    return os.path.isdir(root) and any(files for _, _, files in os.walk(root))
+
+
+def stamps_on_disk() -> bool:
+    root = os.path.join(OUT_ROOT, *DLC_REL.split("/"))
+    return any(os.path.isfile(os.path.join(root, *rel.split("/"))) for rel in STAMPS)
+
+
 def _delete_ours() -> tuple:
-    """(deleted, [path: error]) over everything below DLC/Wilhelm, then the empty folders."""
+    """(deleted, [path: error]) over everything below DLC/Wilhelm (the two stamp files first), then the empty folders."""
     root = os.path.join(OUT_ROOT, *DLC_REL.split("/"))
     gone, kept = [], []
     if not os.path.isdir(root):
         return gone, kept
+    for rel in STAMPS:
+        p = os.path.join(root, *rel.split("/"))
+        if not os.path.isfile(p):
+            continue
+        try:
+            os.remove(p)
+            gone.append(os.path.relpath(p, OUT_ROOT))
+        except OSError as ex:
+            kept.append(f"{os.path.relpath(p, OUT_ROOT)}: {ex.strerror or ex}")
     for d, _dirs, files in os.walk(root, topdown=False):
         for f in files:
             p = os.path.join(d, f)
@@ -678,42 +925,42 @@ def _delete_ours() -> tuple:
     return gone, kept
 
 
-def _mark(state: str) -> None:
+def _mark(state: str, kind: str = "manual") -> None:
     os.makedirs(ASSETS_DIR, exist_ok=True)
     with open(REMOVED_MARKER, "w", encoding="utf-8") as fh:
-        fh.write(state + "\n")
+        fh.write(f"{state} {kind}\n")
 
 
-def remove() -> dict:
-    """Delete our DLC/Wilhelm folder (every file the builder or tools/install.py put there); what the game holds open
-    goes at the next launch. Returns {"deleted": n, "pending": [paths], "text": one line}."""
+def remove(kind: str = "manual") -> dict:
+    """Delete our DLC/Wilhelm folder (every file the builder or tools/install.py put there, the stamps first); what the
+    game holds open goes at the next launch. Returns {"deleted": n, "pending": [paths], "text": one line}."""
     if busy():
         return {"deleted": 0, "pending": [], "text": "a build is running; wait for it"}
     gone, kept = _delete_ours()
-    _mark("pending" if kept else "done")
+    _mark("pending" if kept else "done", kind)
     text = f"removed {len(gone)} file(s) from {DLC_REL}"
     if kept:
         text += f"; {len(kept)} in use by the game go at the next launch, before it loads them"
-    text += ". Saves are kept. Delete sdk_mods\\Enforcer to finish, or `enforcer setup build` to put him back."
+    if kind == "manual":
+        text += ". Saves are kept. Delete sdk_mods\\Enforcer to finish, or `enforcer setup build` to put him back."
+    else:
+        text += ". Saves are kept; turning the mod on again rebuilds him."
     return {"deleted": len(gone), "pending": kept, "text": text}
 
 
 def finish_removal() -> str | None:
-    """At import: complete a pending removal (nothing of ours is open yet). None when nothing was removed."""
-    if not removed():
+    """Complete a pending removal (at import nothing of ours is open yet). None when nothing was removed."""
+    state, kind = removal_kind()
+    if state is None:
         return None
-    try:
-        with open(REMOVED_MARKER, encoding="utf-8") as fh:
-            state = fh.read().strip()
-    except OSError:
-        state = "pending"
+    back = "`enforcer setup build` puts him back" if kind == "manual" else "turning the mod on puts him back"
     if state == "pending":
         gone, kept = _delete_ours()
         if kept:
             return f"removal pending: {len(kept)} file(s) could not be deleted ({kept[0]})"
-        _mark("done")
-        return f"removal finished ({len(gone)} more file(s) deleted); `enforcer setup build` puts him back"
-    return "removed (`enforcer setup build` puts him back)"
+        _mark("done", kind)
+        return f"removal finished ({len(gone)} more file(s) deleted); {back}"
+    return f"removed ({back})"
 
 
 def clear_removal() -> None:

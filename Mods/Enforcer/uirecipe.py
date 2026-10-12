@@ -18,6 +18,10 @@ import struct
 import zlib
 
 try:
+    from . import pace as _pace
+except ImportError:                                   # dev tools import this as a plain module
+    import pace as _pace
+try:
     from . import uipkg
 except ImportError:
     import uipkg
@@ -60,6 +64,7 @@ def decode(data: bytes, w: int, h: int, fmt: str, bc1_alpha_mode: bool = True) -
     size = 16 if fmt == "PF_DXT5" else 8
     p = 0
     for by in range(bh):
+        _pace.checkpoint()
         for bx in range(bw):
             blk = data[p:p + size]
             p += size
@@ -147,6 +152,8 @@ def _premultiply(px: bytes) -> bytearray:
     """Convert.c rgbA2rgba: MULDIV255(c, a)."""
     out = bytearray(px)
     for i in range(0, len(px), 4):
+        if not i & 0x3FFF:
+            _pace.checkpoint()
         a = px[i + 3]
         if a != 255:
             for j in range(3):
@@ -159,6 +166,8 @@ def _unpremultiply(px: bytes) -> bytearray:
     """Convert.c rgba2rgbA."""
     out = bytearray(px)
     for i in range(0, len(px), 4):
+        if not i & 0x3FFF:
+            _pace.checkpoint()
         a = px[i + 3]
         if a != 255 and a != 0:
             for j in range(3):
@@ -182,6 +191,7 @@ def resize(px: bytes, w: int, h: int, nw: int, nh: int, name: str) -> bytearray:
         tmp = bytearray(nw * rows * 4)
         half = 1 << (PRECISION_BITS - 1)
         for yy in range(rows):
+            _pace.checkpoint()
             base = (yy + ybox_first) * w * 4
             for xx, (xmin, k) in enumerate(horiz):
                 s0 = s1 = s2 = s3 = half
@@ -204,6 +214,7 @@ def resize(px: bytes, w: int, h: int, nw: int, nh: int, name: str) -> bytearray:
         half = 1 << (PRECISION_BITS - 1)
         row = cw * 4
         for yy, (ymin, k) in enumerate(vert):
+            _pace.checkpoint()
             for xx in range(cw):
                 s0 = s1 = s2 = s3 = half
                 q = ymin * row + xx * 4
@@ -235,6 +246,7 @@ def place(px: bytes, w: int, h: int, cw: int, ch: int, x: int, y: int) -> bytear
     """Image.new("RGBA", (cw, ch), 0) then alpha_composite(this, (x, y)) (AlphaComposite.c, 7 bits of precision)."""
     out = bytearray(cw * ch * 4)
     for yy in range(h):
+        _pace.checkpoint()
         ty = y + yy
         if not 0 <= ty < ch:
             continue

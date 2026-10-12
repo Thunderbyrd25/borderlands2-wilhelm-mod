@@ -43,11 +43,25 @@ LANGUAGES = ("English(US)", "French(France)", "German", "Italian", "Japanese", "
 # Zer0 sit at 0 dB, Axton -3, Salvador -4; Wilhelm -4 in BL2 as in TPS, all of it the Volume -4 on his voice root
 # actor-mixer 0x2ca98bdd (TPS's player-VO mix; Jack's root had the same -4). His buses are Zer0's: spoken lines on
 # 0x1bb66a97 (the callouts sub-bus BL2's Player Callouts setting mutes, as every base character's), grunts and GEN_
-# reacts on its parent 0x2bf5aa34, both 0 dB in BL2's Init bank, so the buses stay and only the root volume goes to
-# 0 (+4 dB on every line of his; Wolf and Saint have their own roots and keep TPS's mix).
+# reacts on its parent 0x2bf5aa34 (his skill quotes too, until CALLOUT_CONTAINERS below), both 0 dB in BL2's Init bank,
+# so the buses stay and only the root volume goes to 0 (+4 dB on every line of his; Wolf and Saint have their own roots
+# and keep TPS's mix).
 VOICE_ROOT = 0x2CA98BDD
 VOICE_ROOT_BUS = 0x2BF5AA34
 VOICE_ROOT_VOLUME = (-4.0, 0.0)     # TPS's value (checked, so a different source is noticed) -> ours
+CALLOUTS_BUS = 0x1BB66A97
+# His skill quotes are not under the spoken-line mixer 0x3608041b but straight under the voice root with his grunts (as
+# in TPS), so the Player Callouts setting muted every other line of his and not these (user, 2026-10-12; the Jack mod's
+# JACK_CALLOUT_CONTAINERS, 2026-10-01). Found by mapping his events -> action targets -> the node that sets their bus:
+# one switch container per event, each sent to the callouts sub-bus. The grunts (pain, pain crit/DOT, death, jump, land,
+# melee, breathing, frozen, lost O2) stay on the parent bus, PL_Menu_Select keeps its own menu bus.
+CALLOUT_CONTAINERS = {
+    0x009ECE2D: "GEN_React_Askill_Generic", 0x2AB08889: "GEN_React_Askill_Double",
+    0x16CB5733: "GEN_React_Askill_Gladiator", 0x1188AE25: "GEN_React_Askill_Lawbringer",
+    0x1804C50D: "GEN_React_Askill_Prototype", 0x30CEB8AA: "GEN_React_VCannon_Activate",
+    0x0323FE40: "GEN_React_TProtocols_Start", 0x3C583547: "GEN_React_TProtocols_End",
+    0x082B4346: "GEN_React_Inspired", 0x1B1DD67D: "PL_Upgrade",
+}
 
 
 def load(path):
@@ -106,6 +120,34 @@ def voice_level(bank: Bank) -> float:
     if not bank.set_mixer_route(VOICE_ROOT, VOICE_ROOT_BUS, VOICE_ROOT_VOLUME[1]):
         raise SystemExit(f"voice bank: {VOICE_ROOT:#x} not set")
     return old
+
+
+def callout_routes(bank: Bank) -> int:
+    """CALLOUT_CONTAINERS -> CALLOUTS_BUS on his voice bank; returns how many. Raises when a container is missing, is not
+    a direct child of the voice root, or already sends somewhere else (re-map the events before changing anything)."""
+    nodes = {oid: (t, body) for t, oid, body in bank.objects}
+    events = {fnv1_32("Play_VOBD_Cork_Enforcer_" + n) for n in CALLOUT_CONTAINERS.values()}
+    missing = events - set(nodes)
+    if missing:
+        raise SystemExit(f"voice bank: events {sorted(hex(e) for e in missing)} missing")
+    for oid, name in CALLOUT_CONTAINERS.items():
+        t, body = nodes.get(oid, (None, None))
+        if t not in (5, 6, 9):
+            raise SystemExit(f"voice bank: {name} container {oid:#x} missing (type {t})")
+        p = 1
+        nfx = body[p]
+        p += 1 + (1 + nfx * 7 if nfx else 0)
+        bus, parent = struct.unpack_from("<II", body, p)
+        if parent != VOICE_ROOT or bus not in (0, CALLOUTS_BUS):
+            raise SystemExit(f"voice bank: {name} {oid:#x} has parent {parent:#x} bus {bus:#x}; expected the voice root, no bus")
+        ev = nodes[fnv1_32("Play_VOBD_Cork_Enforcer_" + name)][1]
+        targets = {struct.unpack_from("<I", nodes[a][1], 2)[0] for a in
+                   (struct.unpack_from("<I", ev, 4 + 4 * k)[0] for k in range(struct.unpack_from("<I", ev, 0)[0])) if a in nodes}
+        if oid not in targets:
+            raise SystemExit(f"voice bank: event {name} does not play {oid:#x}")
+        if not bank.set_mixer_route(oid, CALLOUTS_BUS):
+            raise SystemExit(f"voice bank: {oid:#x} not set")
+    return len(CALLOUT_CONTAINERS)
 
 
 def stop_saint_jets(bank: Bank) -> int:
@@ -220,6 +262,7 @@ def build() -> str:
         voice = port_bank(entry[2], "_Voice", remap, bl2_ids, tps_ids)
         old = voice_level(voice)
         print(f"  {lang}: voice root {VOICE_ROOT:#x} Volume {old:+.1f} -> {VOICE_ROOT_VOLUME[1]:+.1f} dB")
+        print(f"  {lang}: {callout_routes(voice)} skill-quote containers -> callouts bus {CALLOUTS_BUS:#x}")
         write(os.path.join(OUT, "Audio", lang, f"Audio_Banks_{DLC_NAME}.pck"),
               pack_banks(lp, [(voice.bank_id, entry[1], voice.to_bytes())]))
         lstream = load(os.path.join(TPS_AUDIO, lang, "Audio_Streaming.pck"))
