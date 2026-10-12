@@ -68,7 +68,25 @@ RENAMED = {"CD_Mechro_Head_Default": "CD_Wilhelm_Head_Default", "CD_Mechro_Skin_
            "GD_DefaultCustoms_Tulip": "GD_DefaultCustoms_Wilhelm",
            # the package export a cooked file carries under its own name (TPS's files have theirs): left at Gaige's,
            # it would put a package of her file's name in memory before her file loads
-           "GD_Tulip_Mechro_Streaming_SF": "GD_Wilhelm_SF"}
+           "GD_Tulip_Mechro_Streaming_SF": "GD_Wilhelm_SF",
+           # his class mods (tools/wilhelm_gate.py COM_STARTUP, 2026-10-10): TPS's namespaces for them under names of his
+           # own: other mods port TPS content too (CV_TPSBase_SF ships TPS paths), and a same-named copy loaded first
+           # would win the path. Mods/Enforcer/classmods.py finds everything by these paths
+           "GD_Cork_ClassMods_SMJ": "GD_Wilhelm_ClassMods", "GD_Cork_ItemGrades": "GD_Wilhelm_ItemGrades",
+           "GD_Cork_Itempools": "GD_Wilhelm_Itempools", "Item_Co_ClassMods": "Item_Wilhelm_ClassMods"}
+# class-mod objects renamed for what they are in BL2 (the user's spec, 2026-10-10; the Jack mod's v72 renames): TPS's
+# Eridian Vanquisher is BL2's Slayer Of Terramorphous and the Celestial Enforcer the Legendary Enforcer. Paths after
+# step 3; the leaf is the new name (their children follow, references are by index)
+_CM = "GD_Wilhelm_ClassMods."
+_CB = "GD_Wilhelm_ItemGrades.ClassMods.BalDef_ClassMod_Enforcer_06_"
+OBJECT_RENAMES = (
+    (_CM + "A_Item_Enforcer.ClassMod_Enforcer_Z_EridianVanquisher", "ClassModDefinition", "ClassMod_Enforcer_Z_SlayerOfTerramorphous"),
+    (_CM + "A_Item_Enforcer.ClassMod_Enforcer_Z_CelestialEnforcer", "ClassModDefinition", "ClassMod_Enforcer_Z_LegendaryEnforcer"),
+    (_CM + "Prefix_Enforcer.Prefix_CelestialEnforcer", "ItemNamePartDefinition", "Prefix_LegendaryEnforcer"),
+    (_CB + "EridianVanquisher", "ClassModBalanceDefinition", "BalDef_ClassMod_Enforcer_06_SlayerOfTerramorphous"),
+    ("GD_Wilhelm_Itempools.ClassModPools.Pool_ClassMod_Enforcer_06_EridianVanquisher", "ItemPoolDefinition",
+     "Pool_ClassMod_Enforcer_06_SlayerOfTerramorphous"),
+)
 COPY_PREFIX = "WilhelmCopy_"
 DEFS = "GD_DefaultCustoms_Wilhelm.Wilhelm"
 BODY_CLASS = "GD_Enforcer_Streaming.BodyClass_Enforcer"
@@ -162,7 +180,7 @@ def build() -> str:
         if top in OWN_NAMESPACES or top in KEEP:
             continue
         renames[top] = RENAMED.get(top, COPY_PREFIX + top)
-    c.tool("upk_add_names", *sorted(set(renames.values()) | {"Wilhelm", USAGE}))
+    c.tool("upk_add_names", *sorted(set(renames.values()) | {"Wilhelm", USAGE} | {leaf for _p, _c, leaf in OBJECT_RENAMES}))
     c.tool("upk_add_import", f"WillowGame.{USAGE}|Core|Class")
     c.tool("upk_relayout")
     # imports of BL2 objects hang under these EXPORT package stubs; renamed with them they pointed at WilhelmCopy_*
@@ -172,6 +190,8 @@ def build() -> str:
     specs = [f"{old}|Package|-|{new}" for old, new in renames.items()]
     specs.append("GD_DefaultCustoms_Tulip.Mechro|Package|-|Wilhelm")
     c.tool("upk_rename_export", *specs)
+    c.tool("upk_rename_export", *(f"{path}|{cls}|-|{leaf}" for path, cls, leaf in OBJECT_RENAMES))
+    log("  class mods: " + ", ".join(f"{path.split('.')[-1]} -> {leaf}" for path, _c, leaf in OBJECT_RENAMES))
     log(f"  {len(renames)} namespaces renamed: " + ", ".join(f"{a}->{b}" for a, b in renames.items() if not b.startswith(COPY_PREFIX))
         + f"; {sum(b.startswith(COPY_PREFIX) for b in renames.values())} under {COPY_PREFIX}")
 

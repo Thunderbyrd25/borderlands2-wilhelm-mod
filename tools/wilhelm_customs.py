@@ -5,7 +5,7 @@ Wilhelm's heads and skins for BL2, built from TPS's (the Jack mod's build_custom
                                                         its unlock source; indices never change once given)
     python tools/wilhelm_customs.py heads [X ...]    -> work/customs/out/CD_Wilhelm_Head_<X>_SF.upk
     python tools/wilhelm_customs.py skins [X ...]    -> work/customs/out/CD_Wilhelm_Skin_<X>_SF.upk
-    python tools/wilhelm_customs.py defs             -> work/customs/out/GD_Wilhelm_Customs.upk + Mods/Wilhelm/customs_unlocks.json
+    python tools/wilhelm_customs.py defs             -> work/customs/out/GD_Wilhelm_Customs.upk + Mods/Enforcer/customs_unlocks.json
     python tools/wilhelm_customs.py check            -> walk every built package (tags, MIC texture lists)
     python tools/wilhelm_customs.py all              -> table, heads, skins, defs, check
 
@@ -61,7 +61,7 @@ DEC = os.path.join(WORK, "dec")
 OUT = os.path.join(WORK, "out")
 TABLE = os.path.join(HERE, "customs_table.json")
 KEYS = os.path.join(REPO, "work", "tps_customization_keys.json")
-UNLOCKS_OUT = os.path.join(REPO, "Mods", "Wilhelm", "customs_unlocks.json")
+UNLOCKS_OUT = os.path.join(REPO, "Mods", "Enforcer", "customs_unlocks.json")
 
 USAGE = "CustomizationUsage_ExtraPlayerE"
 USAGE_IMPORT = f"WillowGame.{USAGE}|Core|Class"

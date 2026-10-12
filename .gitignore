@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 *.upk
 work/
+release/
+Mods/Enforcer/assets/tps_path.txt
+Mods/Enforcer/assets/removed.txt
+Mods/Enforcer/dev.txt

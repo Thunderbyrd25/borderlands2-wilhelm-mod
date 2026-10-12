@@ -33,7 +33,7 @@ ROOTS = ("GD_Enforcer_Streaming.SkillTree",          # SkillTree_Enforcer (the c
 TREE = "GD_Enforcer_Streaming.SkillTree.SkillTree_Enforcer"
 # Saint, mounted on Wilhelm (decided 2026-10-04: TPS's OzSupportDrone glides between follow sockets with native code
 # BL2 lacks). TPS's own main-menu Saint, SkeletalMeshComponent_174 of his pawn, shows when his body composition's
-# IsInMainMenu switch is 1 (BL2 never sets it): Mods/Wilhelm/saint.py sets it while Wolf is out. The menu Wolf and the
+# IsInMainMenu switch is 1 (BL2 never sets it): Mods/Enforcer/saint.py sets it while Wolf is out. The menu Wolf and the
 # four re-rez particles on the same switch move to a value nothing sets; Saint gets TPS's AnimTree_SupportDrone (BL2
 # classes; it blends his Support_F/B/L/R by the owner's velocity) and the first follow socket's offset.
 SAINT_ROOTS = ("GD_SupportDrone.Anims", "GD_Enforcer_Skills.ActionSkill.Skill_SupportDroneHealthRegen")
@@ -48,7 +48,7 @@ TPS_ACTION_SKILL = "GD_Enforcer_Skills.ActionSkill.Skill_AirPower"
 ACTION_SKILL = "GD_Tulip_Mechromancer_Skills.Action.Skill_DeathTrap"
 # TPS's timing (Skill_AirPower: SkillDuration +35, Auxillary Tanks +2 a grade; Startup Cooldown_Drone 42; tps_re_skills
 # section 1). Our copy of Gaige's skill had her 60 / 60. The cooldown constant feeds his own cooldown pool
-# (Mods/Wilhelm/character.apply_cooldown; the class otherwise shares Gaige's Pool_DeathTrapCoolDown).
+# (Mods/Enforcer/character.apply_cooldown; the class otherwise shares Gaige's Pool_DeathTrapCoolDown).
 ACTION_DURATION = 35.0
 ACTION_COOLDOWN = 42.0
 COOLDOWN_ATTRIBUTE = "GD_Tulip_Mechromancer_Skills.Action.Cooldown_DeathTrap"
@@ -58,7 +58,7 @@ SUMMON_MOVE_BEHAVIOR = "GD_Tulip_Mechromancer_Skills.Action.ActionSkill_DeathTra
 SUMMON_MOVE = "GD_Enforcer_Streaming.Anims.Anim_ThrowDrones"
 # TPS's throw-out (research 2026-10-07): at +0.10 s two spawner projectiles leave him, 19 degrees left (Wolf) and right
 # (Saint) of his aim; ~0.3 s later each bursts (Digistruct_Completed_Part) and its drone appears there. Ours: the
-# projectiles are copied and fired by Mods/Wilhelm/throw.py; Gaige's immediate population spawn is stubbed; Wolf's
+# projectiles are copied and fired by Mods/Enforcer/throw.py; Gaige's immediate population spawn is stubbed; Wolf's
 # spawner saves him as 'DeathTrap' so Gaige's pet slot still binds him (DeathtrapActionSkill.SetInstanceData);
 # Saint's spawner's TPS-only interactive-object spawn is stubbed and Python spawns Saint at its burst.
 WOLF_SPAWNER = "GD_Enforcer_Skills.Projectiles.Projectile_WolfSpawner"

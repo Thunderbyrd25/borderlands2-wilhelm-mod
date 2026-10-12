@@ -4,6 +4,14 @@ Wilhelm (the Pre-Sequel's Enforcer) as a playable class in Borderlands 2, built 
 (`borderlands2-doppelganger-mod`). TPS runs on BL2's engine, so like Jack's, his meshes, animations and skill data are
 copied over rather than converted. The new problems are the parts of his kit that live in TPS-only classes.
 
+**The mod is "Enforcer"** (0.9.0, after the Jack mod's "Doppelganger" and the Nisha mod's "Lawbringer"):
+`Mods/Enforcer` in the repo, `sdk_mods/Enforcer` in the game, `settings/Enforcer.json` (an existing
+`settings/Wilhelm.json` is copied over on the first load), console `enforcer ...` (`wilhelm ...` still works), log tag
+`[Enforcer]`, `sdk_mods/enforcer_diag.log`. The character stays Wilhelm, and so does everything a save or a package
+depends on: GD_Wilhelm_* packages, PlayerClassId_Wilhelm, CharClass_Wilhelm, WilhelmCopy_*, DLC/Wilhelm, DLCName
+"wilhelm", package id 28 / ExtraPlayerE, the sublibrary block named "Wilhelm", and the tool names below.
+Sections dated before 2026-10-12 may still say "Wilhelm" for the mod: the same mod. Commands are written `enforcer ...` throughout.
+
 **Standing rules carried over from the Jack mod:** nothing of TPS ships (the release builds his files on the player's
 machine from their own TPS install: Jack's `assets.py` + `delta_make.py`); his files are additions, never edits to a
 stock package (the exe hash-checks Startup / WillowGame / Engine); his own DLC folder for audio; his own repo (no
@@ -153,7 +161,7 @@ the Python-spawned second pawn).
 ## Gate 1: his own pawn in BL2 (PASSED 2026-10-03)
 
 `python tools/wilhelm_gate.py [--install]` writes `work/gate/GD_WilhelmGate_SF.upk` (32.8 MB) and installs it in
-`<BL2>/DLC/Wilhelm/Compat/Content`; `python Mods/deploy_dev.py` installs the `WilhelmGate` dev mod.
+`<BL2>/DLC/Wilhelm/Compat/Content`; `python Mods/deploy_dev.py` installed the `WilhelmGate` dev mod (retired since: its package is gone).
 
 **The package** is Gaige's stock `GD_Tulip_Mechro_Streaming_SF` (sha1-checked against the Jack manifest's source
 hash) with 680 exports of Wilhelm's copied in from `GD_Enforcer_Streaming_SF` (pawn and its 49 components, body
@@ -270,7 +278,7 @@ Not in the gate: sounds (footsteps, melee), particles, his skills; Gaige's actio
 User, 2026-10-03: "lets get his model and everything sorted before we move on to gate 2", scope **own class + all
 cosmetics**. Replaces the gate's spawn swap and dress watch: the game itself now spawns, dresses and saves him.
 
-**The class** (`Mods/Wilhelm`, `character.py`): the Zane mod's roster route ported to Gaige. Runtime objects in
+**The class** (`Mods/Enforcer`, `character.py`): the Zane mod's roster route ported to Gaige. Runtime objects in
 `GD_Wilhelm_Package`: PackageDef id **28** (never changes once saves exist), DLC character def, class id (from
 Gaige's, class name Enforcer), name id "Wilhelm" (from Gaige's: her portrait and icons are placeholders),
 `CharClass_Wilhelm` (from `CharClass_Mechromancer`, `PawnArchetypePath = GD_Enforcer_Streaming.Pawn_Enforcer`, which
@@ -300,7 +308,7 @@ nothing of ours sits at her paths (the Jack mod's black body and silent Gaige); 
 - `check`: tag chains, tail texture lists, every texture his materials draw is inline or an allowed import, no
   definition outside `GD_AllCustoms_Wilhelm`, no Gaige namespace at her paths, the file's own-name export.
 
-**Unlocks** (`Mods/Wilhelm/customs_unlocks.json`, `customs.py`): TPS gives Wilhelm and Jack the same reward key per
+**Unlocks** (`Mods/Enforcer/customs_unlocks.json`, `customs.py`): TPS gives Wilhelm and Jack the same reward key per
 cosmetic (`work/tps_customization_keys.json`, 104 keys, every one has both), so each of his takes the BL2 source the
 user approved for Jack's counterpart (the Jack mod's `build_customs.UNLOCKS`): 105 drop from BL2's reward pools (e.g.
 Space Pirate from Head7, Guardian Tusks from Lobelia's head pool), 5 of those also from the slot machines (CyanB,
@@ -308,7 +316,7 @@ GreenC, PinkB, DahlB, MaliwanB), 21 start unlocked (Beany Badass, Star Hawk, Gea
 registration and every 5 s: his class id's `CharacterCustomizations` bound key -> his pool (every unclaimed key gets
 his Head1 / Gray pool, never another character's), his items joined to the SKU 0 asset libraries
 (`PackageAssetSublibrary_WilhelmCustoms*`), the slot machine patched in his sessions, the starting ones unlocked.
-`wilhelm unlocks` reports it; `wilhelm give Skin_BlueA` / `wilhelm give pool:Head2` drop one.
+`enforcer unlocks` reports it; `enforcer give Skin_BlueA` / `enforcer give pool:Head2` drop one.
 
 Not done here: roster art (Gaige's portrait / icons), class mods, his own skills, drones, audio.
 
@@ -318,10 +326,10 @@ Not done here: roster art (Gaige's portrait / icons), class mods, his own skills
    rest parked).
 2. Character select: Wilhelm (Enforcer) is on the roster; the preview wears his head and battle gear. New game as
    Wilhelm.
-3. In game: his body and head; inventory and status menu keep his head (and do not crash); `wilhelm fist` etc. still
+3. In game: his body and head; inventory and status menu keep his head (and do not crash); `enforcer fist` etc. still
    flip parts.
 4. Quick Change: his heads and skins list (the 21 starting ones unlocked), each previews and applies.
-5. `wilhelm give Skin_BanditA`, pick it up, use it: unlocked. `wilhelm unlocks` all true.
+5. `enforcer give Skin_BanditA`, pick it up, use it: unlocked. `enforcer unlocks` all true.
 6. Save & Quit, Continue: still Wilhelm, still dressed as chosen.
 
 ### First run (2026-10-03)
@@ -345,8 +353,8 @@ Not done here: roster art (Gaige's portrait / icons), class mods, his own skills
   fitted to her image sizes. The co-op icon is turned from TPS's teal to her green. `character._apply_art` sets them
   on his name id at the first roster read. The action-skill HUD icon stays Gaige's while he plays Deathtrap.
 - **"Only 3" in the head list** = his three starting heads (Wilhelm, Beany Badass, Star Hawk). The other 15 drop from
-  BL2's reward pools. Added Jack's "Unlock all cosmetics" mod setting (off by default), plus `wilhelm unlockall` /
-  `wilhelm lockall` (profile-wide).
+  BL2's reward pools. Added Jack's "Unlock all cosmetics" mod setting (off by default), plus `enforcer unlockall` /
+  `enforcer lockall` (profile-wide).
 - Quiet: the unlock tick no longer logs "no class id yet" every 5 s before the roster registers him.
 
 ### His height in the menus (2026-10-03)
@@ -364,9 +372,9 @@ against Gaige's 83, about 203 uu standing against her 165. Our pawn matches TPS 
 - **Class select: nothing per class.** `CharacterSelectUIPrimaryStandInOffset` is (-2.95, 1.4, -3.51) on every TPS
   class. His `BodyClass_Enforcer.PrimaryStandInOffset` = (0, 0, -8) lowers his stand-in, and we keep it.
 
-`Mods/Wilhelm/menucam.py`: while the local player is Wilhelm, BL2's Quick Change definition gets TPS's Wilhelm heights
+`Mods/Enforcer/menucam.py`: while the local player is Wilhelm, BL2's Quick Change definition gets TPS's Wilhelm heights
 and the inventory's tab cameras get the same +10 as his Quick Change body tabs (ours, not TPS's). Anyone else gets
-BL2's back (shared objects). Run from the 1 s PlayerTick, which runs while walking up to a machine. `wilhelm menucam`
+BL2's back (shared objects). Run from the 1 s PlayerTick, which runs while walking up to a machine. `enforcer menucam`
 reports the heights.
 
 **Second run (2026-10-03): passed** (user: "done, looks great"). Textured body, his own icons and portrait, all
@@ -399,10 +407,10 @@ unseen for now. The drones' own materials are instances of TPS's `Master_Creatur
 shaders), so the meshes draw their `_Menu` instances of BL2's `Master_Player` (grafted tail, his textures). The
 teleport node is copied, emptied and re-classed to `Behavior_DebugMessage`.
 
-**Runtime** (`Mods/Wilhelm/wolf.py`): while the local player is Wilhelm, Gaige's factory spawns Wolf's balance
+**Runtime** (`Mods/Enforcer/wolf.py`): while the local player is Wilhelm, Gaige's factory spawns Wolf's balance
 (restored for anyone else: one shared object, so co-op with a Gaige is this gate's known limit). Every Wolf is
 logged when he appears and 5 s later (AI class, physics, health / shield, distance and height to Wilhelm, speed,
-controller, target, PlayerMaster). `wilhelm wolf` reports on demand.
+controller, target, PlayerMaster). `enforcer wolf` reports on demand.
 
 Build fixes on the way (each one a None that native code would walk): his AI's priority node had a skill evaluator
 child (Rolling Thunder's: the 4-object skill is copied, never active); his class's third starting attribute (the
@@ -413,11 +421,11 @@ unlock a BL2 Steam achievement). `BTIMER_2` was an enum_audit false positive (FN
 
 ### Test (gate 2a)
 
-1. `BL2 - wilhelm.bat`, load your Wilhelm. Console: `wilhelm level 5`, then spend the skill point on the action
+1. `BL2 - wilhelm.bat`, load your Wilhelm. Console: `enforcer level 5`, then spend the skill point on the action
    skill (Gaige's tree for now).
 2. Use the action skill: Wolf (the drone) should appear where Deathtrap would, fly, follow and attack. No jets,
    rocket trails, sounds or dialog yet, and the rockets are invisible. Damage on enemies is the sign he fights.
-3. `wilhelm wolf` while he is out; the log also records him on arrival and 5 s later.
+3. `enforcer wolf` while he is out; the log also records him on arrival and 5 s later.
 4. Let the skill run out; Wolf should go away. Then play on for a minute (map change too, if you can).
 
 ### Runs (2026-10-03/04)
@@ -426,11 +434,11 @@ unlock a BL2 Steam achievement). `BTIMER_2` was an enum_audit false positive (FN
    -> +0xd92eb7 -> +0x9d4985 -> +0x9c6a6a -> +0x9b43aa -> +0x9b520f -> +0x9b4fb4), not gate 1's switch path.
 2. **No Wolf, no crash**: "Pawn_Balance_PersonalAssistant not resident". GD_Wilhelm_SF was never rooted (package.py
    roots only Wilhelm's ten objects), so the map-load garbage collection freed Wolf's whole chain and the factory
-   kept Deathtrap. `wilhelm wolf off` showed Gaige's skill casts fine on Wilhelm's body (her summon animation and
-   beam are not a problem). Fix: `Mods/Wilhelm/rooting.py`, the Jack mod's ObjectReferencer route: every object of
+   kept Deathtrap. `enforcer wolf off` showed Gaige's skill casts fine on Wilhelm's body (her summon animation and
+   beam are not a problem). Fix: `Mods/Enforcer/rooting.py`, the Jack mod's ObjectReferencer route: every object of
    his namespaces (1133, read from the file's export table) held by an RF_RootSet referencer in Transient, built
    at package load, probed every 5 s (reload + re-root if Wolf's balance ever goes).
-3. **Wolf spawned, then the same assertion**: the call trace (`wilhelm trace`) shows the spawn complete (balance,
+3. **Wolf spawned, then the same assertion**: the call trace (`enforcer trace`) shows the spawn complete (balance,
    possession, behaviour providers, his afterburner switches), then his AI ticking. Cause: his AI tree's
    `NodeList[n].Children` are INT node indices (`[1, 2, 14]`, `[3, 4, 8, 9]`, `[5, 6, 7]`, `[10, 11, 12, 13]`), and
    the copier's hard-coded object-array list has `Children`, so it rewrote them as export numbers (6573 ...) and BL2's
@@ -508,7 +516,7 @@ TPS's Saint is not a pawn: `GD_SupportDrone.InteractiveObject.IO_SupportDrone` i
 the pawn's own main-menu Saint, `SkeletalMeshComponent_174` (his mesh, BL2-grafted menu MIC, scale 0.25), shown by
 the `IsInMainMenu` switch that BL2 never sets. Build (`wilhelm_skills.SAINT_*`): TPS's `AnimTree_SupportDrone` (BL2
 classes) on it, the first follow socket's offset (13.8, -150.2, 92), attachments 45-49 (menu Wolf, four re-rez
-particles) moved to switch value 2. `Mods/Wilhelm/saint.py`: while one of this player's Wolves is out, the switch is 1
+particles) moved to switch value 2. `Mods/Enforcer/saint.py`: while one of this player's Wolves is out, the switch is 1
 and `Skill_SupportDroneHealthRegen` (HealthPassiveRegenerationRate + Init_SupportDrone_HealingRate) runs on Wilhelm.
 Not yet: his hover jet / eye particles (`PS_Saint_HoverJet`, TPS's), his shield bubble, digistruct in (`Digistruct_In_Saint`).
 
@@ -547,7 +555,8 @@ ITargetable actors. `saint.py` now:
   its two find_all calls a second were a 10-16 ms hitch for every character.
 - Package: copied BL2 StaticMeshes get `upk_fix_tps_mesh_copy --bl2 same` after each FX copy. The shield's
   Probe_Shield_Mesh_Plane named TundraTrain's export 5709 in its native material slot and crashed load_package.
-- Open: enemies targeting him (untested); his heal beam (Part_Drone_ShieldBeam is in the package, BL2's copy).
+- Open: enemies targeting him (untested). His heal beam is in (b97446f: Part_Drone_ShieldBeam from his eye to
+  Wilhelm's SnapZoom).
 
 ### TPS parity pass, 2026-10-07/08
 
@@ -561,7 +570,7 @@ ITargetable actors. `saint.py` now:
 - **Drone materials** (`tools/wilhelm_shaders.py`):
   - Wolf and Saint wear their TPS ethereal MICs on TPS's `Master_CreatureEthereal`.
   - The CV converter writes TPS's shaders for them into a `SeekFreeShaderCache` in the package; this is the Lawbringer mod's `nisha_shaders` route.
-  - Their digistruct-in effects (`Digistruct_JackProbe`, TPS's `Digistruct_In_Saint`) run at `saint.DIGI_SCALE` 0.33 of TPS's data length, matched by eye; `wilhelm digi <scale>` changes it live.
+  - Their digistruct-in effects (`Digistruct_JackProbe`, TPS's `Digistruct_In_Saint`) run at `saint.DIGI_SCALE` 0.33 of TPS's data length, matched by eye; `enforcer digi <scale>` changes it live.
   - The digistruct-OUT material is not copied: its master's path is BL2's too.
 - **HUD meter** (`tools/wilhelm_hud.py`, `hud.py`):
   - TPS's bar and Wolf's health and shield clips are cut out of TPS's `UI_HUD.HUD` into one DLC bar clip.
@@ -584,35 +593,54 @@ User, 2026-10-06: audio, animations "and everything" in line with TPS before the
   their BL2 ancestors (cv_audio.py), packs the 5 + 619 streamed files; contver.bin = "wilhelm" + Tulip's stamps,
   Config/WillowDlc.ini PackageId 28. Every one of the 136 AkEvents in TPS's file is in those two banks.
 - Events: the gate copies all 136 AkEvent exports (none left None); Wolf's four PostAkEvent stubs are live again.
-- Mount (`Mods/Wilhelm/audio.py`, the Jack mod's dlcbundle.py route): InstallNamedDLC at FrontendGFxMovie:Start,
+- Mount (`Mods/Enforcer/audio.py`, the Jack mod's dlcbundle.py route): InstallNamedDLC at FrontendGFxMovie:Start,
   GD_Wilhelm_SF waits for it (a bank made before the install stays empty), the native scan's entry dropped at the
-  compat pass, RequiredBank bound to Transient.GD_Wilhelm_SF_SFX / _Voice. `wilhelm audio [bind]`.
+  compat pass, RequiredBank bound to Transient.GD_Wilhelm_SF_SFX / _Voice. `enforcer audio [bind]`.
 - Next: his dialog groups (voice lines, Wolf and Saint's barks), then animation parity.
 
 ## His skill tree, visible (2026-10-04)
 
 `tools/wilhelm_skills.py`: TPS's SkillTree_Enforcer, its four branches, three layouts, the 33 skills with their
-helpers and `GD_Enforcer_Skills.Misc` (their attributes) are copied by the gate; `Mods/Wilhelm/character.py` points
+helpers and `GD_Enforcer_Skills.Misc` (their attributes) are copied by the gate; `Mods/Enforcer/character.py` points
 his class's `SkillTreePath` (a path string) at `GD_Enforcer_Streaming.SkillTree.SkillTree_Enforcer`.
 - Root: TPS's Skill_AirPower is a PersonalAssistActionSkill (TPS-only). The copier aliases it to our copy of Gaige's
   Skill_DeathTrap (`Copier.aliases`; a SkillDefinition whose ActionSkillArchetype is the ActionSkill_DeathTrap actor),
   and the gate writes TPS's name, text and his action icon into it. First try aliased the actor itself: crash at
   load, "Failed to find function DoesSkillPassMinGradeTest in DeathtrapActionSkill" (BL2's ActionSkill is an Actor).
   The actor's factory is set on Wolf's balance at build time: Gaige's own skill is never touched now (the runtime
-  patch of her shared factory and its co-op limit are gone; `wolf.py` patches only our copy for `wilhelm wolf off`).
+  patch of her shared factory and its co-op limit are gone; `wolf.py` patches only our copy for `enforcer wolf off`).
 - Icons: one movie per TPS icon name in GD_Wilhelm_UI (`UI_Wilhelm.<icon>`, Gaige's SkillIcon-Mechro01 /
   AAIcon-MechroAA as templates, TPS's pixels fitted; `tools/wilhelm_ui.py`), imported by the main package; every
   skill's SkillIcon points at its movie.
 - 21 TPS-only behaviours (Vengeance Cannon's weapon slot, Hazmat's spread, Wilhelm 2.0's voice flags) are
   Behavior_DebugMessage stubs; DivertPower / VengeanceCannon DamageEvents lose TPS's `SDE_DamagedByUnknown` entry.
 - Branch names upper-cased (BL2 style).
-- Skills are not working yet (gate 4); points spent in Gaige's skills on a Wilhelm save do not carry over.
+- Skills: all three trees work (the skills pass, b056a0f and the Cyber Commando commits before it); points spent
+  in Gaige's skills on an older Wilhelm save do not carry over.
 
-## Open questions
+## Class mods (2026-10-10, in game since 2026-10-11)
 
-- Which BL2 anim node `OzWillowAnimNode_OptimizeCondition` can become (it sits under `WillowAnimNode_Condition` in
-  TPS's script, to be confirmed).
-- Saint's heal: a beam (`Behavior_FireBeam` x2 in the package) or an attribute tick (`Skill_AirPower`'s presentation
-  says "restores X of your Max Health each second").
-- The TPS-system skills above: substitute or retarget (as Jack's Laser Surplus was).
-- Whether his audio banks follow the `<package>_SFX` / `_Voice` rule in TPS's base packs (Jack's came from Quince's).
+The Jack mod's class-mod system (`Mods/Doppelganger/classmods.py`), adapted in `Mods/Enforcer/classmods.py`.
+- **Package** (`tools/wilhelm_gate.py` COM_STARTUP, step 1c from TPS's Startup): his twelve ClassModDefinitions, 41 name
+  parts, seven balances + part lists, six pools, the power-core mesh / physics / textures (inlined), the Legendary
+  Enforcer's movement skill and Flag_AirpowerActive, the 24 "+N Skill" presentations and five class-mod stat texts BL2
+  lacks. TPS's GD_Cork_ClassMods / _ItemGrades / _Itempools are BL2's GD_* (COM_REMAP, imports of BL2's own). Left out on
+  purpose (None in the copy): TPS's material instances, the class id, the Eridian Vanquisher's TPS-only stats and name
+  part, Weapon_Is_Laser. `tools/wilhelm_package.py` renames the namespaces to GD_Wilhelm_ClassMods / _ItemGrades /
+  _Itempools / Item_Wilhelm_ClassMods and the Eridian Vanquisher / Celestial objects to Slayer Of Terramorphous /
+  Legendary Enforcer.
+- **Runtime**: Projector, Chronicler Of Pandora (Digistruct Peak's "More History of Simulated Violence" reward, Wilhelm
+  only), the Tubby Legendary Fighter / Blaster / Golem and the Artificer (9 alignments) are built from his package's
+  objects; class id pools, Lobelia / Aster list entries, BL2-master materials (`classmods_looks.py`), presentations,
+  sublibraries at his fixed indices (ItemTypes 124, ItemParts 12, Balance 162).
+- **Save order** is append-only: `classmods.COM_ORDER`, `BALANCE_ORDER`, the sorted package name parts + `BUILT_PARTS`.
+- Console: `enforcer com status | setup | give <name|rarity|all> [level] | slots | card | pres | roll | rot`.
+
+## Answered questions
+
+- `OzWillowAnimNode_OptimizeCondition`: the six nodes become Engine.AnimNodeBlend with a fixed child
+  (`tools/wilhelm_gate.py`).
+- Saint's heal: TPS's own beam (Skill_SupportDroneHealthRegen's Behavior_FireBeam, `saint.py`, b97446f).
+- The TPS-system skills: substituted or retargeted in the skills pass (b056a0f and before).
+- His audio banks: TPS's GD_Enforcer_Streaming_SF_SFX / _Voice, renamed to GD_Wilhelm_SF_SFX / _Voice
+  (`tools/wilhelm_audio.py`; "TPS parity: his sound" above).

@@ -12,7 +12,7 @@ In TPS his bar is three clips of the main HUD movie (UI_HUD.HUD in TPS Startup; 
 BL2's HUD has no such frame or clips. A DLC character's bar is an external clip loaded into
 p1.activeAbility.placeholderTexture (frame "dlc", placeholder at (317.45, 84.95) in activeAbility, activeAbility at
 (107.45, 431.65) in p1): this movie's root holds the three sprites by those names, at TPS's positions relative to
-that origin, so they land where TPS draws them. Mods/Wilhelm/hud.py drives them.
+that origin, so they land where TPS draws them. Mods/Enforcer/hud.py drives them.
 
 Images: the sprites' external images (tag 1009, "<texture>.tga", TPS's UI_HUD textures) are renamed WilhelmHUD_<name>
 (BL2's UI_HUD has textures under some of the same names) and decoded from TPS's Startup; tools/wilhelm_ui.py packs
@@ -26,9 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "upktools"))
-SKILL_TREES = os.path.join(os.path.dirname(REPO), "borderlands2-extra-skill-trees", "Mods", "ExtraSkillTrees")
-sys.path.insert(0, SKILL_TREES)
-import gfx_bl2 as g  # noqa: E402
+import gfx_bl2 as g  # noqa: E402  vendored (tools/gfx_bl2.py)
 import wilhelm_customs as wc  # noqa: E402
 from upk_import_shadercache import Package  # noqa: E402
 
@@ -116,16 +114,23 @@ def build() -> tuple:
     return g.join(ver, head, out, compress=True), textures
 
 
-def texture_images(textures) -> list:
-    """[(our texture name, w, h, RGBA bytes)] from TPS's UI_HUD textures (the movie's image sizes)."""
-    import wilhelm_ui as ui
+def texture_images(textures, ui=None) -> list:
+    """[(our texture name, w, h, RGBA bytes)] from TPS's UI_HUD textures (the movie's image sizes). ui: the running
+    wilhelm_ui module (run as a script it is __main__, and a fresh import would record into a second recipe)."""
+    if ui is None:
+        import wilhelm_ui as ui
     out = []
+    del RECIPES[:]
     for name, w, h in textures:
         img = ui.tps_image(f"UI_HUD.{name}")
         if img.size != (w, h):
-            img = img.resize((w, h))
+            img = ui._rec(img.resize((w, h)), img, ["resize", w, h, "bicubic"])     # PIL's default filter
         out.append((TEXTURE_PREFIX + name, w, h, img.tobytes()))
+        RECIPES.append(img.info["recipe"])
     return out
+
+
+RECIPES = []          # texture_images' recipe per texture (tools/wilhelm_ui.py's ui_recipe.json)
 
 
 if __name__ == "__main__":

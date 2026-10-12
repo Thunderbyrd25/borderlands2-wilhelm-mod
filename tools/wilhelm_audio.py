@@ -13,7 +13,7 @@ two banks are renamed for our file. TPS-only buses are re-parented to their near
 CV port's cv_audio.py; without it they play into nothing), TPS's own Init bank stays out. The streamed .wem files the
 banks reference go into Audio_Streaming_wilhelm.pck (sfx) and each language's.
 
-The folder is installed as a DLC bundle at runtime (Mods/Wilhelm/audio.py, the Jack mod's dlcbundle.py route), with
+The folder is installed as a DLC bundle at runtime (Mods/Enforcer/audio.py, the Jack mod's dlcbundle.py route), with
 contver.bin (our name + Tulip's version stamps) and Config/WillowDlc.ini (PackageId 28).
 """
 import os
@@ -23,7 +23,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-sys.path.insert(0, os.path.join(REPO, "Mods", "Wilhelm"))
+sys.path.insert(0, os.path.join(REPO, "Mods", "Enforcer"))
 sys.path.insert(0, HERE)
 from wwise_bank_tool import Bank, Pck, fnv1_32  # noqa: E402
 import wilhelm_inventory as wi  # noqa: E402
@@ -37,6 +37,17 @@ OUR_FILE = "GD_Wilhelm_SF"
 TPS_FILE = "GD_Enforcer_Streaming_SF"
 INIT = fnv1_32("Init")
 LANGUAGES = ("English(US)", "French(France)", "German", "Italian", "Japanese", "Spanish(Spain)")
+
+# His voice at a BL2 player character's level (players: his lines too quiet, 2026-10-12). Summing Volume along every
+# voice sound's hierarchy plus its output bus chain (the Jack mod's measurement, jack_voice_level.py): Gaige, Maya and
+# Zer0 sit at 0 dB, Axton -3, Salvador -4; Wilhelm -4 in BL2 as in TPS, all of it the Volume -4 on his voice root
+# actor-mixer 0x2ca98bdd (TPS's player-VO mix; Jack's root had the same -4). His buses are Zer0's: spoken lines on
+# 0x1bb66a97 (the callouts sub-bus BL2's Player Callouts setting mutes, as every base character's), grunts and GEN_
+# reacts on its parent 0x2bf5aa34, both 0 dB in BL2's Init bank, so the buses stay and only the root volume goes to
+# 0 (+4 dB on every line of his; Wolf and Saint have their own roots and keep TPS's mix).
+VOICE_ROOT = 0x2CA98BDD
+VOICE_ROOT_BUS = 0x2BF5AA34
+VOICE_ROOT_VOLUME = (-4.0, 0.0)     # TPS's value (checked, so a different source is noticed) -> ours
 
 
 def load(path):
@@ -71,6 +82,30 @@ def port_bank(blob: bytes, suffix: str, remap: dict, bl2_ids: set, tps_ids: set)
     if problems or dangling:
         raise SystemExit("bank does not validate")
     return bank
+
+
+def voice_level(bank: Bank) -> float:
+    """VOICE_ROOT_VOLUME on his voice bank's root actor-mixer; returns the volume it had. Raises when the mixer, its
+    bus or its volume is not TPS's (re-measure before changing anything)."""
+    t, body = next(((t, b) for t, oid, b in bank.objects if oid == VOICE_ROOT), (None, None))
+    if t != 7:
+        raise SystemExit(f"voice bank: actor-mixer {VOICE_ROOT:#x} missing (type {t})")
+    p = 1
+    nfx = body[p]
+    p += 1 + (1 + nfx * 7 if nfx else 0)
+    bus = struct.unpack_from("<I", body, p)[0]
+    p += 8 + 2
+    n = body[p]
+    ids = list(body[p + 1:p + 1 + n])
+    if bus != VOICE_ROOT_BUS or 0 not in ids:
+        raise SystemExit(f"voice bank: {VOICE_ROOT:#x} sends to {bus:#x} with props {ids}; expected bus "
+                         f"{VOICE_ROOT_BUS:#x} and a Volume")
+    old = struct.unpack_from("<f", body, p + 1 + n + 4 * ids.index(0))[0]
+    if abs(old - VOICE_ROOT_VOLUME[0]) > 1e-3 and abs(old - VOICE_ROOT_VOLUME[1]) > 1e-3:
+        raise SystemExit(f"voice bank: {VOICE_ROOT:#x} Volume is {old:.2f}, expected {VOICE_ROOT_VOLUME[0]}")
+    if not bank.set_mixer_route(VOICE_ROOT, VOICE_ROOT_BUS, VOICE_ROOT_VOLUME[1]):
+        raise SystemExit(f"voice bank: {VOICE_ROOT:#x} not set")
+    return old
 
 
 def stop_saint_jets(bank: Bank) -> int:
@@ -183,6 +218,8 @@ def build() -> str:
             print(f"  {lang}: TPS pack has no {TPS_FILE}_Voice, skipped")
             continue
         voice = port_bank(entry[2], "_Voice", remap, bl2_ids, tps_ids)
+        old = voice_level(voice)
+        print(f"  {lang}: voice root {VOICE_ROOT:#x} Volume {old:+.1f} -> {VOICE_ROOT_VOLUME[1]:+.1f} dB")
         write(os.path.join(OUT, "Audio", lang, f"Audio_Banks_{DLC_NAME}.pck"),
               pack_banks(lp, [(voice.bank_id, entry[1], voice.to_bytes())]))
         lstream = load(os.path.join(TPS_AUDIO, lang, "Audio_Streaming.pck"))

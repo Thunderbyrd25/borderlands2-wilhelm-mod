@@ -7,6 +7,7 @@ Builds work/gate/GD_WilhelmGate_SF.upk: a copy of Gaige's GD_Tulip_Mechro_Stream
 streaming package is) with Wilhelm's pawn archetype, body class, meshes, materials, animations, anim trees and
 weapon holds copied in from TPS's GD_Enforcer_Streaming_SF, and his default head from CD_Enforcer_Head_Default_SF.
 --install puts it in <BL2>/DLC/Wilhelm/Compat/Content, where the WilhelmGate dev mod loads it by path.
+Step 1c also copies his class mods from TPS's Startup (COM_STARTUP; Mods/Enforcer/classmods.py does the runtime half).
 
 Every TPS reference to shared content resolves by path to BL2's own copy in Gaige's package (GD_PlayerShared,
 Common_Materials.Player.Master_Player, Anim_1st_Person, D_Attributes ...): his materials are instances of BL2's
@@ -318,6 +319,42 @@ DIALOG_STARTUP = ("GD_Cork_Dialog_Player.VOBD_Player_Enforcer.DialogName_PL_Enfo
 # copied, not swapped for its parent: its static set turns sw_UseAngleFade on (the parent's is off), it lists no
 # textures, and the copier re-indexes its static parameter names (checked: static_set_audit, audit.txt)
 STARTUP_FX_ROOTS = ("FX_CO_Wep_Laser.Particles.Muzzle.Part_Laser_Muzzle_Incendiary",)
+# his class mods (2026-10-10; Mods/Enforcer/classmods.py does the runtime half): TPS's twelve Enforcer COMs as TPS's
+# Startup cooks them - definitions with their behaviour graphs and card blurbs, the 41 name parts, the seven balances and
+# part lists, the six rarity pools, the Legendary Enforcer's movement skill and the flag it waits on (Wolf and Saint out,
+# set from Python), the power-core mesh, physics and textures, the "+N Skill" card texts and the five class-mod stat
+# texts BL2's ClassModOverridePresentationList lacks (Mauler's spread and accuracy maximum, Golem's regeneration,
+# Howitzer's explosive and Scorcher's incendiary damage). TPS's GD_Cork_ClassMods / _ItemGrades / _Itempools are BL2's
+# GD_ClassMods / _ItemGrades / _Itempools (same objects, other name: COM_REMAP, the Jack mod's v70 route), so the shared
+# parts, part lists and stat formulas are imports of BL2's own. Not copied, so None until classmods.py fills them: the
+# twelve TPS material instances (static permutations no BL2 cache holds; each definition gets a runtime instance of
+# BL2's Master_ClassMod_02 with TPS's parameters instead), the class id (runtime), the Eridian Vanquisher's TPS-only stats
+# and name part (BL2's Slayer Of Terramorphous ones at runtime) and Weapon_Is_Laser (TPS-only: the Blaster becomes
+# all weapons, the user's spec).
+_COM_BAL = "GD_Cork_ItemGrades.ClassMods.BalDef_ClassMod_Enforcer"
+_COM_POOL = "GD_Cork_Itempools.ClassModPools.Pool_ClassMod_Enforcer_"
+COM_MESH = "Item_Co_ClassMods.Mesh.Skel_Wilhelm_Powercore"
+COM_TEXTURES = tuple("Item_Co_ClassMods.Texture.Wilhelm_Powercore_" + k for k in ("Dif", "Mask", "Nrm"))
+COM_MASTER = ("Common_Materials.Items.Master_ClassMod_02", "Engine.Material")    # the mesh's slot (BL2 Startup)
+COM_STARTUP = (("GD_Cork_ClassMods_SMJ.A_Item_Enforcer", "GD_Cork_ClassMods_SMJ.Prefix_Enforcer",
+                "GD_Cork_ClassMods_SMJ.Misc.Skill_LegendaryEnforcer", "GD_Enforcer_Skills.Misc.Flag_AirpowerActive",
+                _COM_BAL)
+               + tuple(f"{_COM_BAL}_{k}" for k in ("01_Common", "02_Uncommon", "03_Rare", "04_VeryRare", "05_Legendary",
+                                                    "06_EridianVanquisher"))
+               + tuple(_COM_POOL + k for k in ("01_Common", "02_Uncommon", "03_Rare", "04_VeryRare", "05_Legendary",
+                                               "06_EridianVanquisher"))
+               + (COM_MESH, "Item_Co_ClassMods.Physics.Wilhelm_Powercore_Physics") + COM_TEXTURES
+               + ("GD_AttributePresentation.Skills_Enforcer",)
+               + tuple("GD_AttributePresentation.ClassMods_Only.AttrPresent_" + k
+                       for k in ("WeaponSpread", "AccuracyMaxValue", "HealthPassiveRegenerationRate",
+                                 "InstigatedExplosiveDamageModifier", "InstigatedIncendiaryDamageModifier")))
+COM_REMAP = {"GD_Cork_ClassMods": "GD_ClassMods", "GD_Cork_ItemGrades": "GD_ItemGrades",
+             "GD_Cork_Itempools": "GD_Itempools"}
+
+
+def _remap(path, remap):
+    head, sep, rest = path.partition(".")
+    return remap.get(head, head) + sep + rest
 # class imports nothing uses once the nodes are retyped; their entries are overwritten with a copy of a resolvable
 # import (the upk_dedupe_packages way) so the table names no class BL2 lacks
 STALE_IMPORTS = {"WillowGame.OzWillowAnimNode_OptimizeCondition": "Engine.AnimNodeBlend",
@@ -374,11 +411,12 @@ def copy_targets(src):
 upk_copy_exports.OBJECT_ARRAYS.add("Constraints")
 
 
-def copy(ours, source, out, paths, renames=None, export_outers=False, aliases=None):
+def copy(ours, source, out, paths, renames=None, export_outers=False, aliases=None, import_remap=None):
     c = upk_copy_exports.Copier(ours, source)
     c.renames = dict(renames or {})
     c.export_outers = export_outers
     c.aliases = dict(aliases or {})
+    c.import_remap = dict(import_remap or {})
     data = c.copy(paths, children=False)
     with open(out, "wb") as fh:
         fh.write(data)
@@ -660,9 +698,10 @@ def int_array_audit(path, source, prefixes):
     return bad
 
 
-def startup_bl2_refs(src, paths, bl2_have, bl2_root):
+def startup_bl2_refs(src, paths, bl2_have, bl2_root, remap=None):
     """[(path, class)] of the objects BL2 always has loaded (its Startup / WillowGame exports) that the copied exports
-    `paths` of a TPS Startup-like source name (tags and material texture lists) as source EXPORTS."""
+    `paths` of a TPS Startup-like source name (tags and material texture lists) as source EXPORTS. With `remap` (leading
+    package -> BL2's, the copier's import_remap) a reference is looked up, and returned, under its BL2 path."""
     refs = set()
     for p in paths:
         j = src.find(p)
@@ -672,7 +711,9 @@ def startup_bl2_refs(src, paths, bl2_have, bl2_root):
             pass
         refs.update(wilhelm_fx.material_tail_textures(src, j))
     exported = {src.full_path(j + 1) for j in range(len(src.exports))}
-    want = sorted(r for r in refs if r in bl2_have and r not in paths and r in exported)
+    taken = set(paths)
+    want = sorted({_remap(r, remap or {}) for r in refs
+                   if _remap(r, remap or {}) in bl2_have and r not in taken and r in exported})
     out = []
     for name in ("Startup", "WillowGame"):
         pk = Pkg(wilhelm_fx.cooked(bl2_root, name))
@@ -874,12 +915,21 @@ def main():
     # what they name that BL2's Startup has (Mat_MuzzleFlashDistortion, Mati_Glow_Modulate_Angle_Fade ...): exports in
     # TPS's Startup, so the copier has no import to copy and nulled them; imported by path first, BL2's own objects
     shared = startup_bl2_refs(sp, startup_fx, bl2_have, args.bl2)
+    # his class mods (COM_STARTUP): what they name of BL2's (by path, or under COM_REMAP's BL2 name) imported first, and
+    # BL2's class-mod master for the power core's mesh slot
+    com = [sp.full_path(j + 1) for j in range(len(sp.exports))
+           if any(sp.full_path(j + 1) == r or sp.full_path(j + 1).startswith(r + ".") for r in COM_STARTUP)]
+    from_startup += [p for p in com if p not in from_startup]
+    log(f"  {len(com)} class-mod exports under {len(COM_STARTUP)} roots")
+    have_shared = {p for p, _ in shared}
+    shared += [x for x in startup_bl2_refs(sp, com, bl2_have, args.bl2, COM_REMAP) + [COM_MASTER]
+               if x[0] not in have_shared and not have_shared.add(x[0])]
     if shared:
         tool("upk_add_import", cur, step(1, "tps_startup_imports"), *(f"{p}|{c.split('.')[0]}|{c.split('.')[-1]}"
                                                                         for p, c in shared))
         cur = step(1, "tps_startup_imports")
         log(f"  BL2 Startup objects they name, imported: {[p for p, _ in shared]}")
-    copy(cur, tps_startup, step(1, "tps_startup_copy"), from_startup, export_outers=True)
+    copy(cur, tps_startup, step(1, "tps_startup_copy"), from_startup, export_outers=True, import_remap=COM_REMAP)
     tool("upk_relayout", step(1, "tps_startup_copy"), step(1, "tps_startup"))
     cur = step(1, "tps_startup")
 
@@ -925,6 +975,11 @@ def main():
         mats = MESH_MATERIALS.get(mpath) or skelmesh_material_paths(source, mpath)
         tool("upk_fix_skelmesh_copy", cur, source, mpath, "--materials=" + ",".join(mats))
         log(f"  {mpath}: materials {mats}")
+    # the class mods' power core (TPS Startup): its slots named TPS's material instances, which are not copied; BL2's
+    # class-mod master stands in (every definition draws its runtime instance of it through OverrideMaterial)
+    com_mats = [COM_MASTER[0]] * len(skelmesh_material_paths(tps_startup, COM_MESH))
+    tool("upk_fix_skelmesh_copy", cur, tps_startup, COM_MESH, "--materials=" + ",".join(com_mats))
+    log(f"  {COM_MESH}: materials {com_mats}")
 
     log("5. names and imports for the in-place steps")
     ensure_names_and_imports(cur, ("Child2Weight", "Child2WeightTarget", "FloatProperty", "Weight"),
@@ -945,7 +1000,23 @@ def main():
         tool("upk_fix_bpd_tails", step(6, "aimoffset_names_eof"), tps, step(7, "bpdtails"))
     elif not os.path.exists(step(7, "bpdtails")):
         raise SystemExit("upk_fix_bpd_tails failed:\n" + out[-3000:])
-    tool("upk_set_tag", step(7, "bpdtails"), step(8, "marker"), MARKER[0], "LinkedOnDemandPackage", MARKER[2])
+    # the same for the providers copied from TPS's Startup (step 1c: the class mods' graphs, the Legendary Enforcer's
+    # equip / unequip pair); the tool only touches providers whose path the given source has
+    if os.path.exists(step(7, "bpdtails_startup")):
+        os.remove(step(7, "bpdtails_startup"))         # a stale one would pass the existence check below
+    out = tool("upk_fix_bpd_tails", step(7, "bpdtails"), tps_startup, step(7, "bpdtails_startup"), check=False)
+    if "names our file lacks:" in out and "names our file lacks: []" not in out:
+        import ast
+        missing = ast.literal_eval(out.split("names our file lacks:", 1)[1].splitlines()[0].strip())
+        tool("upk_relayout", step(7, "bpdtails"), step(7, "bpdtails_eof"))
+        tool("upk_add_names", step(7, "bpdtails_eof"), step(7, "bpdtails_names"), *missing)
+        tool("upk_relayout", step(7, "bpdtails_names"), step(7, "bpdtails_names_eof"))
+        log(f"  names added for the TPS Startup providers' tails: {missing}")
+        tool("upk_fix_bpd_tails", step(7, "bpdtails_names_eof"), tps_startup, step(7, "bpdtails_startup"))
+    elif not os.path.exists(step(7, "bpdtails_startup")):
+        raise SystemExit("upk_fix_bpd_tails (TPS Startup) failed:\n" + out[-3000:])
+    log("  " + (out.strip().splitlines() or ["(no output)"])[-1])
+    tool("upk_set_tag", step(7, "bpdtails_startup"), step(8, "marker"), MARKER[0], "LinkedOnDemandPackage", MARKER[2])
 
     log("7. TPS anim-tree condition nodes -> AnimNodeBlend; emptied arrays; stale class imports")
     retype_optimize_nodes(step(8, "marker"), step(9, "animnodes_retyped"))
@@ -1006,6 +1077,7 @@ def main():
     cur = step(11, "hudaatex")
     log(f"  inlined {ws.AA_TPS_TEXTURE} (TPS streaming), {ws.HUD_AA_TEXTURE} (TPS Startup)")
     startup_tex = [p for p in startup_fx if tsp.class_of(tsp.find(p)).split(".")[-1] == "Texture2D"]
+    startup_tex += list(COM_TEXTURES)              # the power core's (TPS's CharTextures / Textures caches)
     if startup_tex:
         tool("upk_reinline_from_tps", cur, step(11, "startupfxtex"), tps_startup, tfc_dir, *[f"{p}={p}" for p in startup_tex])
         cur = step(11, "startupfxtex")
@@ -1103,7 +1175,7 @@ def main():
     tool("upk_truncate_array", cur, step(65, "melee1st"), "GD_Enforcer_Streaming.WeaponHolds1st.WeaponHold1st_Enforcer_Default",
          "WeaponActions[0].Actions[0].Animations", 2)
     cur = step(65, "melee1st")
-    # (Wolf's spawner's own population node is stubbed: Mods/Wilhelm/throw.py spawns him at the burst, saved as
+    # (Wolf's spawner's own population node is stubbed: Mods/Enforcer/throw.py spawns him at the burst, saved as
     # 'DeathTrap')
 
     log("10. tables to EOF")
@@ -1118,6 +1190,11 @@ def main():
             return [p for p in take if p.rpartition(".")[0] not in s]
         fx_checks = tuple(("upk_verify_copy", (final, p, "--prefix=" + ",".join(tops(t)))) for p, t in fx_plan[:-1])
         fx_checks += (("upk_verify_copy", (final, tps_startup, "--prefix=" + ",".join(tops(startup_fx)))),
+                      # the class mods; the audit remaps every path under a renamed head, our own copies under
+                      # GD_Cork_ItemGrades / _Itempools included, so only GD_Cork_ClassMods is given: the one BAD left
+                      # is BalDef_ClassMod_Enforcer.BaseDefinition, which is BL2's GD_ItemGrades...AllParts by design
+                      ("upk_verify_copy", (final, tps_startup, "--remap-imports=GD_Cork_ClassMods=GD_ClassMods",
+                                           "--prefix=" + ",".join(tops(com)))),
                       ("upk_check_tails", (final, tps_startup, pre_startup)))
         for name, a in (("upk_verify_copy", (final, tps, "--prefix=" + ",".join(r for r in ROOTS if r not in RENAMES))),
                         ("upk_verify_copy", (final, tps, "--prefix=" + ",".join(tops(fx_tps)))),
@@ -1130,7 +1207,7 @@ def main():
             fh.write(f"==== {name} {' '.join(os.path.basename(str(x)) for x in a)}\n")
             fh.write(tool(name, *a, check=False))
         bad = parse_audit(final, tuple(ROOTS) + tuple(RENAMES.values()) + HEAD_PATHS
-                          + tuple(p for _, t in fx_plan for p in t) + tuple(startup_fx))
+                          + tuple(p for _, t in fx_plan for p in t) + tuple(startup_fx) + tuple(com))
         fh.write(f"==== tagged blocks of the copied exports: {len(bad)} that do not parse\n")
         fh.writelines(b + "\n" for b in bad)
         twins = export_import_twins(final)
@@ -1140,7 +1217,7 @@ def main():
         ints = int_array_audit(final, tps, tuple(r for r in ROOTS if r not in RENAMES) + tuple(fx_tps))
         for fx_src, take in fx_plan[:-1]:
             ints += int_array_audit(final, fx_src, tuple(take))
-        ints += int_array_audit(final, tps_startup, tuple(startup_fx))
+        ints += int_array_audit(final, tps_startup, tuple(startup_fx) + tuple(com))
         fh.write(f"==== small-int arrays changed by the copy (ints taken for objects): {len(ints)}\n")
         fh.writelines(b + "\n" for b in ints)
         bad += ints

@@ -1,8 +1,9 @@
 """
-Install Wilhelm into Borderlands 2: the built packages into the mod's own DLC folder, DLC/Wilhelm/Compat/Content (the
-Zane mod's rule, 2026-09-29: nothing of a mod in BL2's own folders; the mod loads them by full path), the SDK mod into
-sdk_mods. Never while the game runs: a package the running game has loaded streams its texture mips from file
-offsets, so overwriting it mid-session mixes old and new data.
+Install the Enforcer mod (Wilhelm) into Borderlands 2: the built packages into the mod's own DLC folder,
+DLC/Wilhelm/Compat/Content (the Zane mod's rule, 2026-09-29: nothing of a mod in BL2's own folders; the mod loads them
+by full path), the SDK mod into sdk_mods/Enforcer (Mods/deploy_dev.py; it removes the pre-0.9.0 sdk_mods/Wilhelm
+and carries settings/Wilhelm.json over to Enforcer.json). Never while the game runs: a package the running game has
+loaded streams its texture mips from file offsets, so overwriting it mid-session mixes old and new data.
 
     python tools/install.py [--wait]      --wait: poll until Borderlands 2 has exited, then install
 """
@@ -15,10 +16,9 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-import sys as _sys
-_sys.path.insert(0, r"C:\Users\Isaac\Documents\bl2-mo2")
-import bl2_layout  # noqa: E402  our mods install through Mod Organizer 2 (2026-10-08)
-GAME = bl2_layout.mod_root("Wilhelm")   # the mod's MO2 folder (laid out like the game root)
+sys.path.insert(0, HERE)
+import gamepaths  # noqa: E402  the game folder itself (MO2 was dropped, 2026-10-08): BL2_GAME, Steam, or the default
+GAME = gamepaths.bl2_root()
 DEST = os.path.join(GAME, "DLC", "Wilhelm", "Compat", "Content")
 # one package per head and skin (tools/wilhelm_customs.py), loaded by the mod when the game asks for one, and the
 # definitions / unlock items package beside them, loaded at the first frame
@@ -31,8 +31,21 @@ RETIRED = ("GD_WilhelmGate_SF",)      # gate 1's dev package: its objects share 
 
 
 def game_running() -> bool:
-    out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Borderlands2.exe"], capture_output=True, text=True).stdout
-    return "Borderlands2.exe" in out
+    return gamepaths.game_running()
+
+
+def outputs() -> list:
+    """[(path relative to the game folder, built file)] for every game file the install writes: what delta_make.py
+    describes and what the player-side builder (Mods/Enforcer/assets.py) makes, in the same layout."""
+    content = "DLC/Wilhelm/Compat/Content/"
+    out = [(content + os.path.basename(src), src) for src in SHIPPED if os.path.exists(src)]
+    out += [(content + os.path.basename(p), p) for p in sorted(glob.glob(os.path.join(CUSTOMS, "CD_Wilhelm_*_SF.upk")))]
+    if os.path.isdir(AUDIO):
+        for d, _, files in os.walk(AUDIO):
+            for f in sorted(files):
+                rel = os.path.relpath(os.path.join(d, f), AUDIO).replace(os.sep, "/")
+                out.append(("DLC/Wilhelm/Compat/" + rel, os.path.join(d, f)))
+    return out
 
 
 def install() -> None:

@@ -11,13 +11,22 @@ movies (Tulip_Startup_SF) with only the image's file name changed and his image 
 shape and placement stay valid. The images are TPS's own (TPS Startup: UI_CharacterIcons.WilhelmIcon_I1,
 UI_HUD_CharacterIcons.Coop-wilhelm-icon, UI_CharacterPortraits.Wilhelm_I1), decoded and fitted; TPS's GFx textures
 are authored for the same GFx pipeline as BL2's (SRGB off), so no alpha correction (the Zane mod's was for BL3 art).
-The package is written by the Extra Skill Trees mod's writer (bl3build.package_bytes) under our names.
+The package is written by Mods/Enforcer/uipkg.py (the Extra Skill Trees mod's writer, vendored 2026-10-12) under our
+names.
+
+Recipe (2026-10-12, the release ships no TPS content): every image step below is recorded -- which TPS mip it decodes,
+and the crop / resize / re-hue / placement applied -- in work/ui/ui_recipe.json, with the inputs it reads (the raw
+mips, the uncompressed movies) in work/ui/ui_recipe.bin. tools/delta_make.py describes that blob as a delta against the
+player's files and checks that Mods/Enforcer/uirecipe.py (pure Python, PIL's arithmetic) rebuilds this package byte
+for byte from it.
 """
 import argparse
+import json
 import os
 import shutil
 import struct
 import sys
+import zlib
 
 import texture2ddecoder
 from PIL import Image
@@ -26,10 +35,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "upktools"))
-SKILL_TREES = os.path.join(os.path.dirname(REPO), "borderlands2-extra-skill-trees", "Mods", "ExtraSkillTrees")
-sys.path.insert(0, SKILL_TREES)
-import bl3build  # noqa: E402
-import gfx_bl2 as g  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, "Mods", "Enforcer"))
+import gfx_bl2 as g  # noqa: E402  vendored (tools/gfx_bl2.py)
+import uipkg  # noqa: E402  the package writer, shared with the player's builder
+import uirecipe  # noqa: E402  the player's rebuild (its movie encoding is used here too)
 import upk_reinline_from_tps as rt  # noqa: E402
 import wilhelm_customs as wc  # noqa: E402
 import wilhelm_inventory as wi  # noqa: E402
@@ -50,6 +59,31 @@ ICONS = {
 DECODE = {"PF_DXT1": texture2ddecoder.decode_bc1, "PF_DXT5": texture2ddecoder.decode_bc3}
 # BL2's co-op HUD icons are green (Gaige's included), TPS's teal: his is turned to her hue
 RECOLOUR = {"WilhelmCoopIcon"}
+RECIPE = os.path.join(WORK, "ui_recipe.json")
+_blob = bytearray()            # the recipe's inputs, back to back (ui_recipe.bin)
+
+
+def _input(data: bytes) -> list:
+    off = len(_blob)
+    _blob.extend(data)
+    return [off, len(data)]
+
+
+def _rec(img: Image.Image, base: Image.Image, op: list) -> Image.Image:
+    """img made from base by op: its recipe is base's plus op."""
+    r = base.info["recipe"]
+    img.info["recipe"] = {**r, "ops": r["ops"] + [op]}
+    return img
+
+
+def _movie(swf: bytes) -> tuple:
+    """(the movie as packaged, its recipe): a CFX movie's body is stored in uncompressed deflate blocks
+    (uirecipe.zlib_stored), so the player's build makes the same bytes: zlib's level-9 output is not the same on the
+    game's Python 3.14 (zlib-ng). GFx inflates it the same way; the body, an input of the recipe, is unchanged."""
+    compressed = swf[:3] == b"CFX"
+    body = zlib.decompress(swf[8:]) if compressed else swf[8:]
+    rec = {"version": swf[3], "compress": compressed, "body": _input(body)}
+    return uirecipe.movie_bytes(swf[3], body, compressed), rec
 
 
 def gaige_movie(path: str, package: str = wc.TULIP_STARTUP) -> bytes:
@@ -70,10 +104,13 @@ def tps_image(path: str, package: str = "Startup") -> Image.Image:
     fmt = wi.export_props(pkg, i).get("Format")
     data, w, h = rt.tps_mips(pkg, i, wc.TPS_TFC_DIRS, {})[0]
     if fmt == "PF_A8R8G8B8":
-        return Image.frombytes("RGBA", (w, h), bytes(data), "raw", "BGRA")
-    if fmt not in DECODE:
+        img = Image.frombytes("RGBA", (w, h), bytes(data), "raw", "BGRA")
+    elif fmt not in DECODE:
         raise SystemExit(f"{path}: format {fmt} not handled")
-    return Image.frombytes("RGBA", (w, h), DECODE[fmt](bytes(data), w, h), "raw", "BGRA")
+    else:
+        img = Image.frombytes("RGBA", (w, h), DECODE[fmt](bytes(data), w, h), "raw", "BGRA")
+    img.info["recipe"] = {"src": _input(bytes(data)), "fmt": fmt, "w": w, "h": h, "ops": []}
+    return img
 
 
 def gaige_image(movie: str) -> Image.Image:
@@ -115,7 +152,7 @@ def rehue(img: Image.Image, like: Image.Image) -> Image.Image:
         out.append((round(r2 * 255), round(g2 * 255), round(b2 * 255), a))
     res = Image.new("RGBA", img.size)
     res.putdata(out)
-    return res
+    return _rec(res, img, ["rehue", shift])
 
 
 def fit(src: Image.Image, size) -> Image.Image:
@@ -123,20 +160,46 @@ def fit(src: Image.Image, size) -> Image.Image:
     w, h = size
     bbox = src.getchannel("A").getbbox()
     if bbox and bbox != (0, 0, src.width, src.height):
-        src = src.crop(bbox)
+        src = _rec(src.crop(bbox), src, ["crop", *bbox])
     if src.size == (w, h):
         return src
     scale = min(w / src.width, h / src.height)
-    img = src.resize((max(1, round(src.width * scale)), max(1, round(src.height * scale))), Image.LANCZOS)
+    rw, rh = max(1, round(src.width * scale)), max(1, round(src.height * scale))
+    img = _rec(src.resize((rw, rh), Image.LANCZOS), src, ["resize", rw, rh, "lanczos"])
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     out.alpha_composite(img, ((w - img.width) // 2, (h - img.height) // 2))
-    return out
+    return _rec(out, img, ["place", w, h, (w - img.width) // 2, (h - img.height) // 2])
 
 
-def retarget(swf: bytes, texture: str) -> tuple:
-    """Gaige's movie with its one external image renamed to our texture: (movie bytes, (w, h))."""
+def _own_names(code: int, p: bytes, movie: str, texture: str, old_export: str) -> bytes:
+    """The template's own names inside a cloned movie made ours: the exporter info's movie name (tag 1000), the image's
+    export name (1009) and its ExportAssets entry (56). The Jack mod's lesson (upk_swf_rename_image.py): a clone still
+    naming its template's image drew the template's picture when both were loaded; his roster movies are drawn beside
+    Gaige's own in the same menus, so nothing in them may still read "MechromancerIcon" (2026-10-11)."""
+    if code == 1000:                                   # u16 version, u32 flags, u16 format, prefix, movie name, rest
+        q = 8 + 1 + p[8]
+        name = movie.encode("latin-1")
+        return p[:q] + bytes([len(name)]) + name + p[q + 1 + p[q]:]
+    if code == 1009 and p[10]:                         # a non-empty export name -> the texture's
+        name = texture.encode("latin-1")
+        return p[:10] + bytes([len(name)]) + name + p[11 + p[10]:]
+    if code == 56 and old_export:                      # u16 count, (u16 id, name\0)...
+        n = struct.unpack_from("<H", p, 0)[0]
+        q, out = 2, p[:2]
+        for _ in range(n):
+            cid = p[q:q + 2]
+            name, q = g.cstr(p, q + 2)
+            out += cid + (texture if name == old_export else name).encode("latin-1") + b"\0"
+        return out + p[q:]
+    return p
+
+
+def retarget(swf: bytes, texture: str, movie: str = "") -> tuple:
+    """Gaige's movie with its one external image renamed to our texture: (movie bytes, (w, h)). With `movie` (our
+    movie's name), the template's own names inside it are ours too (_own_names)."""
     ver, head, tags = g.split(swf)
     out, size = [], None
+    old_export = next((g.image_def(p)[5] for code, p in tags if code == 1009), "")
     for code, p in tags:
         if code == 1009:
             _cid, _flag, _fmt, w, h, _export, file = g.image_def(p)
@@ -145,6 +208,8 @@ def retarget(swf: bytes, texture: str) -> tuple:
             assert p[q + 1:q + 1 + p[q]].decode("latin-1") == file
             name = (texture + ".tga").encode("latin-1")
             p = p[:q] + bytes([len(name)]) + name + p[q + 1 + p[q]:]
+        if movie:
+            p = _own_names(code, p, movie, texture, old_export)
         out.append((code, p))
     if size is None:
         raise SystemExit("no external image in the movie")
@@ -164,7 +229,8 @@ def skill_icons() -> list:
 
 def build() -> str:
     os.makedirs(WORK, exist_ok=True)
-    movies = []
+    del _blob[:]
+    movies, recipe = [], []
     for obj, gaige, gpkg, texture, tps, tpkg in skill_icons():
         swf, size = retarget(gaige_movie(gaige, gpkg), texture)
         src = tps_image(tps, tpkg)
@@ -176,37 +242,54 @@ def build() -> str:
             # clipped at its edges.
             px0, py0, px1, py1 = ws.AA_PANEL
             sx, sy = (x1 - x0) / (px1 - px0), (y1 - y0) / (py1 - py0)
-            big = src.resize((round(src.width * sx), round(src.height * sy)), Image.LANCZOS)
+            bw, bh = round(src.width * sx), round(src.height * sy)
+            big = _rec(src.resize((bw, bh), Image.LANCZOS), src, ["resize", bw, bh, "lanczos"])
             img = Image.new("RGBA", size, (0, 0, 0, 0))
             ox, oy = round(x0 - px0 * sx), round(y0 - py0 * sy)
             crop = (max(0, -ox), max(0, -oy), min(big.width, size[0] - ox), min(big.height, size[1] - oy))
-            img.alpha_composite(big.crop(crop), (max(0, ox), max(0, oy)))
+            part = _rec(big.crop(crop), big, ["crop", *crop])
+            img.alpha_composite(part, (max(0, ox), max(0, oy)))
+            img = _rec(img, part, ["place", size[0], size[1], max(0, ox), max(0, oy)])
         else:
             img = fit(src, size)
         img.save(os.path.join(WORK, f"{obj}.png"))
+        swf, swf_rec = _movie(swf)
         movies.append((obj, swf, [(texture, size[0], size[1], img.tobytes())]))
+        recipe.append({"name": obj, "swf": swf_rec,
+                       "textures": [{"name": texture, "w": size[0], "h": size[1], "img": img.info["recipe"]}]})
     print(f"{len(movies)} skill-tree icons (64x64 skills + the action skill) from TPS's {ws.TPS_ICON_GROUP}")
     for obj, (gaige, texture, tps) in ICONS.items():
-        swf, size = retarget(gaige_movie(gaige), texture)
+        swf, size = retarget(gaige_movie(gaige), texture, obj)
         src = tps_image(tps)
         if obj in RECOLOUR:
             src = rehue(src, gaige_image(gaige))
         img = fit(src, size)
         img.save(os.path.join(WORK, f"{obj}.png"))
+        swf, swf_rec = _movie(swf)
         movies.append((obj, swf, [(texture, size[0], size[1], img.tobytes())]))   # the writer swaps to BGRA itself
+        recipe.append({"name": obj, "swf": swf_rec,
+                       "textures": [{"name": texture, "w": size[0], "h": size[1], "img": img.info["recipe"]}]})
         print(f"{obj}: {gaige} retargeted to {texture} ({size[0]}x{size[1]}) from TPS {tps} ({src.width}x{src.height})")
     # his action-skill meter: TPS's bar + Wolf's health / shield clips as a DLC bar clip (tools/wilhelm_hud.py)
     import wilhelm_hud as hud
     meter, meter_tex = hud.build()
-    movies.append((hud.MOVIE, meter, hud.texture_images(meter_tex)))
+    images = hud.texture_images(meter_tex, sys.modules[__name__])
+    meter, meter_rec = _movie(meter)
+    movies.append((hud.MOVIE, meter, images))
+    recipe.append({"name": hud.MOVIE, "swf": meter_rec,
+                   "textures": [{"name": n, "w": w, "h": h, "img": r} for (n, w, h, _), r in zip(images, hud.RECIPES)]})
     print(f"{hud.MOVIE}: TPS's bar and Wolf's bars, textures {[t[0] for t in meter_tex]}")
-    bl3build.PACKAGE, bl3build.FILE = PACKAGE, FILE
-    data = bl3build.package_bytes(movies)
-    for line in bl3build.verify(data, movies):
+    data = uipkg.package_bytes(movies, PACKAGE, FILE)
+    for line in uipkg.verify(data, movies, PACKAGE):
         print("  verify: " + line)
     out = os.path.join(WORK, FILE + ".upk")
     open(out, "wb").write(data)
     print(f"wrote {out} ({len(data):,} B)")
+    with open(RECIPE[:-5] + ".bin", "wb") as fh:
+        fh.write(_blob)
+    with open(RECIPE, "w", encoding="utf-8") as fh:
+        json.dump({"format": 1, "package": PACKAGE, "file": FILE, "movies": recipe}, fh, indent=0)
+    print(f"wrote {RECIPE} ({len(recipe)} movies, {len(_blob):,} B of inputs)")
     return out
 
 
