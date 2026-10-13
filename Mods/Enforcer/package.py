@@ -221,6 +221,10 @@ def _install_then_load(why: str) -> None:
     if not _state.get("frontend") or not character.registered():
         return
     try:
+        if audio.needs_registered_install():
+            # registered after the DLC pass that installed our folder (late Tulip, 2026-10-13: the tester's silent
+            # session): setup.activate's proven order, the batch install with him registered, before the package
+            audio.install_batch(f"{why}, registered after the DLC pass")
         audio.install_now(why)
     except Exception:  # noqa: BLE001
         _log("audio install: " + traceback.format_exc().splitlines()[-1])
@@ -302,6 +306,11 @@ def _on_level_start(obj: UObject, args: WrappedStruct, ret, func: BoundFunction)
             register_names("level start")
             from . import audio
             audio.bind("level start")
+            try:
+                map_name = str(obj.GetMapName(False))
+            except Exception:  # noqa: BLE001
+                map_name = "?"
+            character.diag(f"audio: level start {map_name}: {audio.wwise_pools_line()}")
     except Exception:  # noqa: BLE001
         pass
 

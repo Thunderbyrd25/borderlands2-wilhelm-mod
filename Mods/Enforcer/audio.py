@@ -24,11 +24,12 @@ Mounting is the Jack mod's dlcbundle.py route (measured there, 2026-09-12..22):
 """
 import os
 import struct
+import time
 import traceback
 
 import unrealsdk
 from mods_base import hook
-from unrealsdk.hooks import Type
+from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 from . import character
@@ -198,6 +199,7 @@ def install_now(where: str, force: bool = False) -> bool:
         enumerator = _live("DownloadableContentEnumerator") or _live("DevelopmentDownloadableContentEnumerator")
         template = _find_named(list(enumerator.NamedDLCCompatibilityBundles), "tulip") if enumerator else None
         bundle = make_bundle(template)
+        before = dlc_mapped()
         result = manager.InstallNamedDLC(NamedDLCBundle=bundle)
         _state.update(installed=True, via=f"InstallNamedDLC at {where}")
         try:
@@ -206,7 +208,7 @@ def install_now(where: str, force: bool = False) -> bool:
             res = "?"
         m = mounted() if character.registered() else None
         _log(f"InstallNamedDLC('{DLC_NAME}') -> {res} at {where}; {len(content_files())} files; mapped: {mapped()}; "
-             f"pack open in the engine: {m}")
+             f"pack open in the engine: {m}; other DLCs: {_mapped_change(before, dlc_mapped())}")
         return True
     except Exception:  # noqa: BLE001
         _log("InstallNamedDLC failed: " + traceback.format_exc().splitlines()[-1])
@@ -214,13 +216,13 @@ def install_now(where: str, force: bool = False) -> bool:
 
 
 def install_batch(where: str) -> bool | None:
-    """The compat pass's own install for our folder alone, after his registration: DownloadableContentManager.
-    InstallDLCs(DLCBundles, NamedDLCCompatibilityBundles, NamedDLCBundles, OldCompatibilityBundles), which
-    DownloadableContentEnumerator.InstallAllDLC calls with the scan's lists (decompiled). Measured 2026-10-12: a
-    registered InstallNamedDLC maps his packs' path but never opens them, however often (restartless session silent);
-    a launch with his folder at startup is registered at import, before the compat pass, and plays: the batch install
-    with his package definition registered is what opens them. Called with our entry only (the enumerator's own
-    lists, and every other mod's InstallAllDLC hooks, are left alone). Returns mounted() afterwards."""
+    """His packs opened with him registered, our bundle alone: DownloadableContentManager.InstallDLCs with our entry in
+    the compatibility list and the other lists empty. Read from Borderlands2.exe (2026-10-13): Willow's InstallDLCs
+    (0xf879b0) installs only the bundles it is given (nothing cleared, no ClearDLC), then the pass's finish (0xf86170)
+    opens the packs of every REGISTERED package definition not open yet (0xf79cd0 skips open ones, never closes one).
+    It opens his only after a DLC pass has installed our folder this launch (16:01 / 16:13 / 2026-10-13 09:41: True;
+    without a pass, 16:23: not even mapped; the named list instead, 2026-10-13 10:09: not mapped either), hence the
+    scoped pass first (request_compat_pass). Returns mounted() afterwards."""
     if not on_disk():
         return None
     manager = _live("WillowDownloadableContentManager") or _live("DownloadableContentManager")
@@ -230,42 +232,165 @@ def install_batch(where: str) -> bool | None:
     try:
         enumerator = _live("DownloadableContentEnumerator") or _live("DevelopmentDownloadableContentEnumerator")
         template = _find_named(list(enumerator.NamedDLCCompatibilityBundles), "tulip") if enumerator else None
+        if character.registered():
+            _state["batch_after_late"] = True      # needs_registered_install: tried once per launch
+        before = dlc_mapped()
         manager.InstallDLCs(DLCBundles=[], NamedDLCCompatibilityBundles=[make_bundle(template)], NamedDLCBundles=[],
                             OldCompatibilityBundles=[])
         _state.update(installed=True, via=f"InstallDLCs at {where}")
+        _state["batches"] = _state.get("batches", 0) + 1
         m = mounted()
-        _log(f"InstallDLCs (our folder alone) at {where}: mapped {mapped()}; pack open in the engine: {m}")
+        _log(f"InstallDLCs (our bundle alone) at {where}: mapped {mapped()}; pack open in the engine: {m}; "
+             f"other DLCs: {_mapped_change(before, dlc_mapped())}")
         return m
     except Exception:  # noqa: BLE001
         _log("InstallDLCs failed: " + traceback.format_exc().splitlines()[-1])
         return None
 
 
+def install_direct(where: str) -> bool | None:
+    """Files built mid-session, him registered, no DLC pass of any kind (2026-10-13: every rescan, full or scoped with
+    its InstallAllDLC blocked, took Mercenary Day's NPC dialogue; the named-list InstallDLCs alone left Allium alone
+    but did not even map his path). Step 1: InstallNamedDLC, the call every launch makes at the main menu, which maps
+    his path mid-session without a pass (2026-10-12 15:50: mapped True). Step 2: InstallDLCs with our entry in the
+    compatibility list, the call that opened his packs after every pass (09:41, 10:18: True): the exe's finish (0xf86170)
+    opens the packs of every registered package definition that are mapped and not open yet. Step 3, if still shut:
+    InstallDLCs with every list empty (nothing installed, the finish only). Each step logs his mapping, whether his pack
+    is open, and the other DLCs' mapping before vs after. Returns mounted()."""
+    if not on_disk():
+        return None
+    manager = _live("WillowDownloadableContentManager") or _live("DownloadableContentManager")
+    if manager is None:
+        _log(f"no DLC manager at {where}")
+        return None
+    enumerator = _live("DownloadableContentEnumerator") or _live("DevelopmentDownloadableContentEnumerator")
+    try:
+        template = _find_named(list(enumerator.NamedDLCCompatibilityBundles), "tulip") if enumerator else None
+    except Exception:  # noqa: BLE001
+        template = None
+    _state["batch_after_late"] = True
+    m = None
+    steps = (
+        ("InstallNamedDLC", lambda: manager.InstallNamedDLC(NamedDLCBundle=make_bundle(template))),
+        ("InstallDLCs (our entry, compatibility list)",
+         lambda: manager.InstallDLCs(DLCBundles=[], NamedDLCCompatibilityBundles=[make_bundle(template)],
+                                     NamedDLCBundles=[], OldCompatibilityBundles=[])),
+        ("InstallDLCs (all lists empty: the finish only)",
+         lambda: manager.InstallDLCs(DLCBundles=[], NamedDLCCompatibilityBundles=[], NamedDLCBundles=[],
+                                     OldCompatibilityBundles=[])),
+    )
+    for n, (label, call) in enumerate(steps, 1):
+        if n == 3 and m is True:
+            break
+        try:
+            before = dlc_mapped()
+            call()
+            _state.update(installed=True, via=f"{label} at {where}")
+            if n > 1:
+                _state["batches"] = _state.get("batches", 0) + 1
+            m = mounted()
+            _log(f"direct install step {n}, {label}, at {where}: mapped {mapped()}; pack open in the engine: {m}; "
+                 f"other DLCs: {_mapped_change(before, dlc_mapped())}; {wwise_pools_line()}")
+        except Exception:  # noqa: BLE001
+            _log(f"direct install step {n} ({label}) failed: " + traceback.format_exc().splitlines()[-1])
+    return m
+
+
+def needs_registered_install() -> bool:
+    """A DLC pass installed our folder this launch, he is registered, and his pack is still not open: the pass ran
+    before his package definition was registered (a late Tulip install, 2026-10-13: Gaige's objects missing at import;
+    register_package_def should prevent it) or did not mount it anyway. The batch install with him registered is what
+    opens it (measured 2026-10-12 16:13: pass unregistered -> registration -> InstallDLCs -> open True). package.py
+    runs it before his package loads (its banks are made from the packs open then). Once a launch. A normal launch
+    has the pack open by the main menu (16:45, 17:18) and never gets here."""
+    if _state.get("batch_after_late") or not on_disk() or not compat_installed():
+        return False
+    return character.registered() and mounted() is not True
+
+
 def compat_installed() -> bool:
-    """A real compat pass (InstallAllDLC over the enumerator's scan) has installed our folder, with his packs, this
-    launch. Measured 2026-10-12: only that pass makes his packs openable; a hand-made InstallDLCs / InstallNamedDLC
-    for a folder no pass installed maps nothing (mod turned on mid-session: silent)."""
+    """A DLC pass has installed our folder, with his packs, this launch: BL2's own (startup) or the scoped one the
+    mod asks for (request_compat_pass)."""
     return bool(_state.get("compat_installed"))
 
 
+OWN_PASS_TIMEOUT = 30.0
+
+
+def _own_pass_pending() -> bool:
+    t = _state.get("own_pass_at")
+    if t is None:
+        return False
+    if time.perf_counter() - t > OWN_PASS_TIMEOUT:
+        _state["own_pass_at"] = None
+        _log("scoped DLC pass: no InstallAllDLC within 30 s; a later pass is BL2's own again")
+        return False
+    return True
+
+
 def request_compat_pass(why: str) -> bool:
-    """BL2's own DLC refresh, the one it runs at a level load: DownloadableContentManager.RefreshDLC (decompiled) ->
-    the enumerator's native FindDLC scans the DLC folders again (ours has contver.bin now: it is listed, flagged
-    corrupt) -> RefreshDLCComplete -> InstallAllDLC, where our always-on hook swaps in our entry and the pass installs
-    it. Asynchronous: compat_installed() turns True when it has run. False when the manager is busy (ask again)."""
+    """A DLC pass for OUR folder only, mid-session. DownloadableContentManager.RefreshDLC (decompiled): FindDLC scans
+    the folders -> RefreshDLCComplete (bDlcEnumOutstanding = false) -> enumerator.InstallAllDLC -> TriggerRefreshComplete
+    (Willow's: the refresh-complete delegates once CurrentInstallState is back to 0). For this refresh the always-on
+    InstallAllDLC PRE hook installs our entry alone (InstallDLCs, compatibility list: the pass's own call, at the pass's
+    own moment) and Blocks InstallAllDLC, whose whole script is that InstallDLCs call over the scan's lists: no other DLC
+    is re-installed and no other mod's InstallAllDLC POST hook runs (2026-10-13: the full re-install of every DLC took
+    Mercenary Day's dialogue). Asynchronous: compat_installed() turns True when it has run. False when the manager is
+    busy (ask again)."""
     manager = _live("WillowDownloadableContentManager") or _live("DownloadableContentManager")
     enumerator = _live("DownloadableContentEnumerator") or _live("DevelopmentDownloadableContentEnumerator")
     if manager is None or enumerator is None:
-        _log(f"DLC refresh ({why}): no manager / enumerator")
+        _log(f"scoped DLC pass ({why}): no manager / enumerator")
         return False
     try:
         enumerator.SetNeedsRefresh(True)
+        _state["own_pass_at"] = time.perf_counter()
         started = bool(manager.RefreshDLC(True, False))
-        _log(f"DLC refresh asked for ({why}): {'started' if started else 'the manager is busy'}")
+        if not started:
+            _state["own_pass_at"] = None
+        _log(f"scoped DLC pass asked for ({why}): {'started' if started else 'the manager is busy'}")
         return started
     except Exception:  # noqa: BLE001
-        _log("DLC refresh: " + traceback.format_exc().splitlines()[-1])
+        _state["own_pass_at"] = None
+        _log("scoped DLC pass: " + traceback.format_exc().splitlines()[-1])
         return False
+
+
+def _own_pass(enumerator):
+    """PRE of InstallAllDLC for the refresh we asked for: our entry (scanned and cleaned, or appended) installed alone,
+    the call itself blocked. Always Block: nothing else of this pass is ours to install."""
+    _state["own_pass_at"] = None
+    _state["pass_def"] = character.package_def_registered()
+    _state["pass_n"] = _state.get("pass_n", 0) + 1
+    _state["own_passes"] = _state.get("own_passes", 0) + 1
+    _replace_scan_entry(enumerator)
+    try:
+        arr = enumerator.NamedDLCCompatibilityBundles
+        entry = None
+        for i in range(len(arr)):
+            try:
+                if str(arr[i].NameInfo.ContentName).lower() == DLC_NAME:
+                    entry = arr[i]
+                    break
+            except Exception:  # noqa: BLE001
+                continue
+        manager = _live("WillowDownloadableContentManager") or _live("DownloadableContentManager")
+        if entry is not None and manager is not None:
+            before = dlc_mapped()
+            manager.InstallDLCs(DLCBundles=[], NamedDLCCompatibilityBundles=[entry], NamedDLCBundles=[],
+                                OldCompatibilityBundles=[])
+            _log(f"scoped DLC pass {_state['pass_n']}: our entry installed alone ({len(arr)} entries in the scan list "
+                 f"left alone, InstallAllDLC blocked); mapped {mapped()}; other DLCs: "
+                 f"{_mapped_change(before, dlc_mapped())}")
+        else:
+            _state.pop("compat_entry", None)
+            _log(f"scoped DLC pass {_state['pass_n']}: no entry of ours in the scan list (manager "
+                 f"{manager is not None}): nothing installed, InstallAllDLC blocked")
+    except Exception:  # noqa: BLE001
+        _state.pop("compat_entry", None)
+        _log("scoped DLC pass: " + traceback.format_exc().splitlines()[-1])
+    _after_pass()                    # our POST hook does not run for a blocked call
+    return Block
 
 
 def _replace_scan_entry(enumerator) -> None:
@@ -297,8 +422,10 @@ def _replace_scan_entry(enumerator) -> None:
         else:
             # a first launch: the startup scan found no folder of ours, but setup built his packs at import (they take
             # under a second): our entry goes on the end, in place (the Zane mod's append), so the pass installs it as
-            # on a launch that found it. Only while the mod is on (setup.want_compat_entry).
-            if _state.get("want_entry") and on_disk():
+            # on a launch that found it. Only while the mod is on (setup.want_compat_entry), only in a pass over a real
+            # scan (BL2's official compat DLC listed; a level-load pass has empty lists, 0/0/0: 2026-10-13 10:28 it
+            # got our entry appended), and only while no pass has installed our folder yet this launch.
+            if _state.get("want_entry") and on_disk() and len(arr) > 0 and not _state.get("compat_installed"):
                 template = _find_named([arr[i] for i in range(len(arr))], "tulip")
                 arr.append(make_bundle(template))
                 _state["via"] = "compat pass (appended)"
@@ -323,11 +450,39 @@ def listed_by_scan() -> bool:
     return False
 
 
+def _gaige_resident() -> bool:
+    return character._find("PlayerClassDefinition", character.GAIGE_CLASS) is not None
+
+
+def _before_pass(enumerator) -> None:
+    """PRE: whether his package definition is registered as this pass installs (it mounts his packs only then), and a
+    line on the order (late Tulip installs, 2026-10-13)."""
+    try:
+        _state["pass_def"] = character.package_def_registered()
+        _state["pass_n"] = _state.get("pass_n", 0) + 1
+        _log(f"DLC install pass {_state['pass_n']} starts: Gaige's objects resident {_gaige_resident()}, his package "
+             f"definition registered {_state['pass_def']}, Wilhelm registered {character.registered()}, lists "
+             f"{len(enumerator.DLCBundles)}/{len(enumerator.NamedDLCCompatibilityBundles)}/"
+             f"{len(enumerator.NamedDLCBundles)}")
+    except Exception:  # noqa: BLE001
+        _log("DLC install pass: " + traceback.format_exc().splitlines()[-1])
+    _replace_scan_entry(enumerator)
+
+
 def _after_pass() -> None:
     _state["compat_pass_done"] = True
     if _state.pop("compat_entry", False) and on_disk():
         _state["compat_installed"] = True        # a real compat pass installed our folder this launch
         _state["compat_passes"] = _state.get("compat_passes", 0) + 1
+        if _state.get("pass_def"):
+            _state["registered_pass"] = True     # ...with his package definition registered: his packs mount
+    try:
+        _log(f"DLC install pass {_state.get('pass_n', '?')} done: Gaige's objects resident {_gaige_resident()}, "
+             f"our folder installed {bool(_state.get('compat_installed'))} (his package definition registered then: "
+             f"{_state.get('pass_def')})")
+        character.after_dlc_pass()               # a late Tulip install: the earliest point with Gaige's objects
+    except Exception:  # noqa: BLE001
+        _log("after the DLC pass: " + traceback.format_exc().splitlines()[-1])
     try:
         from . import setup
         setup.after_compat_pass()
@@ -336,13 +491,19 @@ def _after_pass() -> None:
 
 
 @hook("Engine.DownloadableContentEnumerator:InstallAllDLC", Type.PRE)
-def _on_install_all(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
-    _replace_scan_entry(obj)
+def _on_install_all(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    if _own_pass_pending():
+        return _own_pass(obj)
+    _before_pass(obj)
+    return None
 
 
 @hook("WillowGame.DevelopmentDownloadableContentEnumerator:InstallAllDLC", Type.PRE)
-def _on_install_all_dev(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
-    _replace_scan_entry(obj)
+def _on_install_all_dev(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
+    if _own_pass_pending():
+        return _own_pass(obj)
+    _before_pass(obj)
+    return None
 
 
 @hook("Engine.DownloadableContentEnumerator:InstallAllDLC", Type.POST)
@@ -460,6 +621,160 @@ def mapped() -> dict:
         except Exception as e:  # noqa: BLE001
             out[name] = f"? {e}"
     return out
+
+
+# ---------------------------------------------------------------- every DLC's audio (`enforcer dlc`)
+def _package_defs() -> list:
+    out = []
+    try:
+        for d in unrealsdk.find_all("DownloadablePackageDefinition"):
+            if "Default__" in d._path_name():
+                continue
+            out.append(d)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def dlc_mapped() -> dict:
+    """DLCName (lower) -> (Audio_Banks mapped, Audio_Streaming mapped), for every package definition in memory: the
+    manager's own answer (GetDLCAudioPackageBasePath), a pure read. Taken before and after each install of ours."""
+    out = {}
+    manager = _live("WillowDownloadableContentManager")
+    if manager is None:
+        return out
+    for d in _package_defs():
+        try:
+            name = str(d.DLCName).strip().lower()
+        except Exception:  # noqa: BLE001
+            continue
+        if not name or name in out:
+            continue
+        row = []
+        for kind in ("Banks", "Streaming"):
+            try:
+                r = manager.GetDLCAudioPackageBasePath(AudioPackageFile=f"Audio_{kind}_{name}", Path="")
+                row.append(bool(r[0] if isinstance(r, tuple) else r))
+            except Exception:  # noqa: BLE001
+                row.append(None)
+        out[name] = tuple(row)
+    return out
+
+
+def _mapped_change(before: dict, after: dict) -> str:
+    lost = sorted(n for n, v in before.items() if any(v) and after.get(n) != v)
+    gained = sorted(n for n, v in after.items() if before.get(n) != v and n not in lost)
+    if not lost and not gained:
+        return f"unchanged ({sum(1 for v in after.values() if all(v))} of {len(after)} mapped)"
+    return f"CHANGED: lost {lost or '-'}, gained {gained or '-'}"
+
+
+def _pck_files() -> dict:
+    """lower DLC name -> [(relative path, file)] of its Audio_Banks/_Streaming packs (main + English(US)) on disk."""
+    out = {}
+    dlc_root = os.path.join(character.GAME_ROOT, "DLC")
+    for d, _, files in os.walk(dlc_root):
+        if os.path.basename(d) not in ("Audio", "English(US)"):
+            continue
+        for f in files:
+            low = f.lower()
+            for prefix in ("audio_banks_", "audio_streaming_"):
+                if low.startswith(prefix) and low.endswith(".pck"):
+                    out.setdefault(low[len(prefix):-4], []).append(
+                        (os.path.relpath(os.path.join(d, f), dlc_root), os.path.join(d, f)))
+    return out
+
+
+# Wwise's memory pools, read from the game's memory (Borderlands2.exe, read 2026-10-13: AK::MemoryMgr keeps a table of
+# MaxMemoryPools (128) slots of 0x4c bytes at [0x1ad3efc]; a slot is in use when its first dword is not 0, +0x44 =
+# bytes used, +0x48 = bytes reserved, +0x1c = attributes; GetPoolStats 0x132b290 reads exactly these). Read with
+# ReadProcessMemory on our own process, so a wrong address answers "unreadable" instead of crashing. The question it
+# answers: is a pool full when Mercenary Day's banks load (DefaultPoolSizeMB 10 / LowerEngineDefaultPoolSizeMB 7 in
+# WillowEngine.ini; a bank that does not fit fails with AK_InsufficientMemory, which 0xee94f0 retries once).
+_AK_POOLS = 0x1AD3EFC
+_AK_MAX_POOLS = 0x1AD3EF4
+_EXE_BASE = 0x400000
+
+
+def _read(addr: int, size: int) -> bytes | None:
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        k32.ReadProcessMemory.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t,
+                                          ctypes.POINTER(ctypes.c_size_t)]
+        buf = ctypes.create_string_buffer(size)
+        got = ctypes.c_size_t(0)
+        if not k32.ReadProcessMemory(k32.GetCurrentProcess(), ctypes.c_void_p(addr), buf, size, ctypes.byref(got)):
+            return None
+        return buf.raw[:got.value] if got.value == size else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def wwise_pools() -> dict | None:
+    """{'max': n, 'used_slots': n, 'pools': [(slot, used, reserved, attrs)]} or None when unreadable."""
+    try:
+        import ctypes
+        k32 = ctypes.WinDLL("kernel32")
+        k32.GetModuleHandleW.restype = ctypes.c_void_p
+        shift = int(k32.GetModuleHandleW(None)) - _EXE_BASE
+        head = _read(_AK_MAX_POOLS + shift, 12)
+        if head is None:
+            return None
+        max_pools, n_pools, table = struct.unpack("<III", head)
+        if not (0 < max_pools <= 4096) or not table:
+            return None
+        raw = _read(table, max_pools * 0x4C)
+        if raw is None:
+            return None
+        pools = []
+        for i in range(max_pools):
+            slot = raw[i * 0x4C:(i + 1) * 0x4C]
+            if struct.unpack_from("<I", slot, 0)[0] == 0:
+                continue
+            used, reserved = struct.unpack_from("<II", slot, 0x44)
+            pools.append((i, used, reserved, struct.unpack_from("<I", slot, 0x1C)[0]))
+        return {"max": max_pools, "count": n_pools, "used_slots": len(pools), "pools": pools}
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def wwise_pools_line() -> str:
+    w = wwise_pools()
+    if w is None:
+        return "Wwise pools: unreadable"
+    big = sorted(w["pools"], key=lambda p: -p[2])[:6]
+    full = [p for p in w["pools"] if p[2] and p[1] / p[2] >= 0.9]
+    parts = [f"#{i} {u / 1048576:.2f}/{r / 1048576:.2f} MB ({100 * u / r if r else 0:.0f}%)" for i, u, r, _ in big]
+    return (f"Wwise pools: {w['used_slots']} of {w['max']} slots in use; largest: {', '.join(parts)}; "
+            f"at 90%+: {[f'#{i} {100 * u / r:.0f}%' for i, u, r, _ in full] or 'none'}")
+
+
+def dlc_report() -> list:
+    """`enforcer dlc`: for every DLC package definition, its packs mapped (the manager) and open (held by the game: an
+    exclusive open fails), and what the mod did to BL2's DLC passes this launch."""
+    rows = []
+    mapped_now = dlc_mapped()
+    files = _pck_files()
+    bad = []
+    for name in sorted(set(mapped_now) | set(files)):
+        m = mapped_now.get(name)
+        packs = files.get(name, [])
+        opened = [(rel, held_open(full)) for rel, full in sorted(packs)]
+        n_open = sum(1 for _, o in opened if o)
+        shut = [rel for rel, o in opened if o is False]
+        mtxt = "no package definition loaded" if m is None else f"mapped banks {m[0]}, streaming {m[1]}"
+        rows.append(f"{name}: {mtxt}; packs open {n_open}/{len(opened)}" + (f"; NOT open: {shut}" if shut else ""))
+        if m is not None and (shut or not all(m)) and packs:
+            bad.append(name)
+    rows.append(wwise_pools_line())
+    rows.append(f"summary: {len(rows) - 1} DLC names; with a pack mapped-but-shut or unmapped: {bad or 'none'}. "
+                f"This launch: BL2 DLC passes {_state.get('pass_n', 0)}, the mod's own installs: InstallNamedDLC "
+                f"(via {_state.get('via')}), InstallDLCs {_state.get('batches', 0)}x, rescans asked by the mod "
+                f"{_state.get('own_passes', 0)} (should be 0)")
+    return rows
 
 
 def status() -> str:

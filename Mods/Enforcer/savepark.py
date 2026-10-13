@@ -348,6 +348,43 @@ def default_needs_change(steam_dir: str, current_id) -> int | None:
     return new
 
 
+def default_while_not_ready(steam_dir: str, current_id) -> int | None:
+    """The mod on but his files not ready this launch (an update's or a first install's rebuild at the main menu): when
+    setting 116 names a save of his in SaveData, the id the menu's default load uses instead, this launch -- the newest
+    official-class save, else an id no file has (BL2's own fallback then: OnLoadSaveGame "file not found" ->
+    OnLoadLastSaveGame(0) -> the default new character, no popup). Nothing moves; the pointer goes back (and his save is
+    loaded again) once setup.py has activated him, or at the next launch that finds him ready. None: nothing to do."""
+    if current_id is None or current_id < 0:
+        return None
+    path = _find(steam_dir, save_name(current_id))
+    if not path:
+        return None
+    try:
+        if not his(savecodec.save_info(_read(path))):
+            return None
+    except Exception:  # noqa: BLE001  unreadable: BL2's own answer
+        return None
+    new = pick_default(steam_dir, exclude_ids={current_id})
+    how = "the newest official-class save"
+    if new is None:
+        new = free_id(steam_dir, also={current_id})
+        how = "no file (BL2 starts a new character)"
+    m = manifest(steam_dir)
+    m["last_saved"] = {"was": current_id, "replacement": new, "reason": "files not ready", "pending_restore": True,
+                       "at": time.time()}
+    _save_manifest(steam_dir, m, [f"default save {save_name(current_id)} (his files not ready) -> {save_name(new)} "
+                                  f"({how})"])
+    return new
+
+
+def pending_resume(steam_dir: str):
+    """(his save id, our replacement id) when a not-ready launch moved the default off his save, else None."""
+    ls = manifest(steam_dir).get("last_saved") or {}
+    if ls.get("reason") == "files not ready" and ls.get("pending_restore") is True and ls.get("was") is not None:
+        return ls["was"], ls.get("replacement")
+    return None
+
+
 def default_to_restore(steam_dir: str, current_id) -> int | None:
     """After a restore: his save that was the default before the park, when setting 116 still holds our replacement."""
     m = manifest(steam_dir)

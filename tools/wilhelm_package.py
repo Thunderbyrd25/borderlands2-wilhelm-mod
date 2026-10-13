@@ -88,7 +88,10 @@ OBJECT_RENAMES = (
      "Pool_ClassMod_Enforcer_06_SlayerOfTerramorphous"),
 )
 COPY_PREFIX = "WilhelmCopy_"
-DEFS = "GD_DefaultCustoms_Wilhelm.Wilhelm"
+# his player dialog group and Wolf's / Saint's (paths after step 3), parent group cleared in step 4d
+DIALOG_GROUPS = (COPY_PREFIX + "GD_Cork_Dialog_Player.VOBD_Player_Enforcer.DialogGroup_PL_Enforcer",
+                 COPY_PREFIX + "GD_Cork_Dialog_Friend_PA.Groups.DialogGroups_VOBD_PersonalAssistant")
+DEFS ="GD_DefaultCustoms_Wilhelm.Wilhelm"
 BODY_CLASS = "GD_Enforcer_Streaming.BodyClass_Enforcer"
 DEFAULTS = (  # kind, Gaige's package, her data path, our data path, definition leaf, display name, the data's tags
     ("head", "CD_Mechro_Head_Default_SF", "CD_Mechro_Head_Default.Default", "CD_Wilhelm_Head_Default.Default",
@@ -217,6 +220,14 @@ def build() -> str:
     for slot, leaf in ((54, "Head_Default"), (55, "Skin_Default")):
         c.tool("upk_set_tag", BODY_CLASS, f"BodyComposition.Attachments[{slot}].Data.Object",
                f"{DEFS}.{leaf}|CustomizationDefinition")
+    log("4d. his and Wolf's / Saint's dialog groups without a parent group, as BL2's player groups are")
+    # TPS gives both ParentGroup GD_Dialog_NPC.Groups.DialogGroup_NPC; in BL2 that import binds to BL2's own NPC group
+    # (122 events: NPC greetings, mission-giver lines, Claptrap mumbles, the Sanctuary NPC conversations; 52 NPC name
+    # tags incl. Claptrap), TPS's is a 19-name trim. Every BL2 player group (Axton's, Zer0's, Gaige's) has none.
+    # A tester heard Wilhelm "in" Claptrap's intro (2026-10-13): every event of his own group is a bark BL2's players
+    # have too, so the inherited NPC set was the only story/NPC dialog reachable through him
+    for group in DIALOG_GROUPS:
+        c.tool("upk_set_tag", group + "|GearboxDialogGroup", "ParentGroup", "None")
     log("4b. BL2's enum values for TPS-only ones (tools/enum_audit.py: his body atlas group drew him flat green)")
     import enum_audit
     todo = enum_audit.fixes(c.cur)
@@ -276,6 +287,10 @@ def check(out: str) -> None:
     left = enum_audit.audit(out)
     if left:
         raise SystemExit(f"{len(left)} TPS-only enum value(s) BL2 cannot load: {left[:5]}")
+    for group in DIALOG_GROUPS:
+        parent = wi.export_props(pkg, pkg.find(group, "GearboxDialogGroup")).get("ParentGroup")
+        if parent not in (None, "None"):
+            raise SystemExit(f"{group}.ParentGroup = {parent} (BL2's NPC dialog would play through him)")
     marker = wi.export_props(pkg, pkg.find(PAWN)).get("LinkedOnDemandPackage")
     if marker != MARKER:
         raise SystemExit(f"{PAWN}.LinkedOnDemandPackage = {marker}")

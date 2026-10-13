@@ -62,8 +62,9 @@ AUGMENTS = (("PowerFist", "PowerFistActive"), ("ShockAbsorbers", "ShockAbsorbers
             ("VengeanceCannon", "VengeanceCannonTrained"))
 VOICE = "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_VO_Mod_"
 VOICE_BY_LEVEL = ("00", "01", "02", "04")
-UPGRADE_LINE = "VOBD_PL_Upgrade"
-_voice = {"pawn": None, "level": None}
+# His "upgrade" line, posted straight on his pawn (never through BL2's dialog system, see _say_upgrade)
+UPGRADE_LINE = "WilhelmCopy_Ake_Cork_VOBD.Cork_VOBD_PL_Enforcer.Ak_Play_VOBD_Cork_Enforcer_PL_Upgrade"
+_voice = {"pawn": None, "level": None, "upgrade_due": False}
 _logged = set()
 
 
@@ -158,6 +159,31 @@ SHOULDER = "Skel_EnforcerShoulder"
 MESHES = "Char_Co_Enforcer.Mesh."
 
 
+OWNER_FLAGS = (("bOwnerNoSee", "SetOwnerNoSee"), ("bOnlyOwnerSee", "SetOnlyOwnerSee"))
+
+
+def _match_owner_flags(body, c, name: str) -> list:
+    """`c` sees / hides from its owner as its body copy does, through PrimitiveComponent's natives (they re-attach it,
+    so the render proxy picks the flag up)."""
+    changed = []
+    for f, setter in OWNER_FLAGS:
+        try:
+            want = bool(getattr(body, f))
+            if bool(getattr(c, f)) == want:
+                continue
+            try:
+                getattr(c, setter)(want)
+            except Exception:  # noqa: BLE001
+                setattr(c, f, want)             # fallback: the property, then a hide / show so the proxy is rebuilt
+                hidden = bool(c.HiddenGame)
+                c.SetHidden(not hidden)
+                c.SetHidden(hidden)
+            changed.append(f"{body.Name} {name} {f}={want}")
+        except Exception:  # noqa: BLE001
+            pass
+    return changed
+
+
 def dress_body_copies(pawn, fist: bool, legs: bool) -> list:
     """Every copy of his body on the pawn: arm / legs parts' meshes and the shoulder's visibility to his grades."""
     changed = []
@@ -184,18 +210,15 @@ def dress_body_copies(pawn, fist: bool, legs: bool) -> list:
                     if mesh is not None:
                         c.SetSkeletalMesh(mesh)
                         changed.append(f"{body.Name} {name} -> {want}")
-                # a part attached mid-menu (the skill's own switch flip when Power Fist is bought there) misses its
-                # body's owner-no-see and draw flags: the world body's fist floated under his hand (2026-10-09)
-                # (not the shoulder cannon: Vengeance Cannon shows it to him in first person, this re-hid it each
-                # second, 2026-10-10)
-                if name in ARM_PARTS + LEG_PARTS + (SHOULDER,):
-                    for f in ("bOwnerNoSee", "bOnlyOwnerSee"):
-                        try:
-                            if getattr(c, f) != getattr(body, f):
-                                setattr(c, f, getattr(body, f))
-                                changed.append(f"{body.Name} {name} {f}")
-                        except Exception:  # noqa: BLE001
-                            pass
+                # a part attached by a switch flip (learning / unlearning an augment, a respec, the skills' activation
+                # after a spawn) misses its body's owner-no-see: BL2's player pawn has no ChangeInstanceDataSwitch of
+                # its own (TPS's WillowPlayerPawn overrides it natively) and only SetOwnerVisibility, on view changes,
+                # sets the parts' flags. Set through the natives, which re-attach the part: the property alone left
+                # the render proxy as it was, the part stayed visible to him in first person (frozen, "floating"),
+                # and every later SetOwnerNoSee saw nothing to change (2026-10-13). The body's shoulder cannon too:
+                # TPS's owner never sees it (his first-person cannon is its own component, WilhelmCannon1P).
+                if name in ARM_PARTS + LEG_PARTS + (SHOULDER, VC_CANNON_MESH):
+                    changed += _match_owner_flags(body, c, name)
                     try:
                         if int(c.DepthPriorityGroup) != int(body.DepthPriorityGroup):
                             c.SetDepthPriorityGroup(int(body.DepthPriorityGroup))
@@ -211,8 +234,13 @@ def dress_body_copies(pawn, fist: bool, legs: bool) -> list:
 # the menu camera (2026-10-11 audit): now only when its inputs change. Key: his pawn, the two grades, how many
 # components the pawn has (the menu copy of his body comes and goes as a component) and how many parts are attached
 # to his world body; and every DRESS_RECHECK s whatever the key says.
+# After the key changes (a new pawn or map, a grade, a part count) every call re-dresses for DRESS_SETTLE s: the
+# skills' own switch flips land after the grades change (a spawn, a respec), and a legs swap (one part for one) keeps
+# every count of the key, so the floating legs waited up to DRESS_RECHECK s (2026-10-13). A switch flip on his pawn
+# that reaches script (_switch_flipped) opens the window too.
 DRESS_RECHECK = 10.0
-_dress = {"key": None, "at": 0.0, "grades": None, "grades_at": 0.0}
+DRESS_SETTLE = 15.0
+_dress = {"key": None, "at": 0.0, "grades": None, "grades_at": 0.0, "settle": 0.0}
 
 
 def _augment_grades(pc) -> tuple:
@@ -227,12 +255,15 @@ def _augment_grades(pc) -> tuple:
 def _dress_if_changed(pawn, pc, why: str) -> None:
     fist, legs = _augment_grades(pc)
     try:
-        key = (pawn.Name, fist, legs, len(pawn.Components), len(pawn.Mesh.Attachments) if pawn.Mesh is not None else 0)
+        key = (pawn.Name, character.map_epoch(), fist, legs, len(pawn.Components),
+               len(pawn.Mesh.Attachments) if pawn.Mesh is not None else 0)
     except Exception:  # noqa: BLE001
         key = None
     now = time.monotonic()
-    if key is not None and key == _dress["key"] and now < _dress["at"]:
+    if key is not None and key == _dress["key"] and now < _dress["at"] and now >= _dress["settle"]:
         return
+    if key != _dress["key"]:
+        _dress["settle"] = now + DRESS_SETTLE
     _dress["key"], _dress["at"] = key, now + DRESS_RECHECK
     changed = dress_body_copies(pawn, fist, legs)
     if changed:
@@ -279,8 +310,37 @@ def keep_voice(pc, why: str) -> None:
     _voice.update(pawn=key, level=level)
     _log_once(f"voice:{level}:{epoch}", f"voice upgrade level {level} ({why})")
     if went_up:
-        from . import voice
-        voice.trigger(pawn, UPGRADE_LINE)
+        _voice["upgrade_due"] = True
+
+
+def _say_upgrade(pc) -> None:
+    """His "upgrade" line after an augment is learned, from the 1 s tick once the game runs again.
+
+    It used to be BL2's dialog event VOBD_PL_Upgrade (DialogPriority_90, the level of BL2's death lines and above the
+    mission ECHO lines at 50) triggered on his DialogComponent from the skills screen's point-bought hook, i.e. inside
+    the paused status menu. A tester who learned Power Fist mid-mission (Mercenary Day, 0.9.0) lost every NPC line for
+    the rest of the mission (subtitles skipping forward with no audio) and every callout of his until a full restart
+    (2026-10-12): BL2's dialog system stalled. The Wwise side was cleared offline (his VO_Mod events only set RTPC
+    0x84b52065 on the posting object and stop a node no BL2 bank has; nothing of his touches player_callouts or a
+    dialogue bus), so the line no longer goes through the dialog system at all: its AkEvent is posted on his pawn (the
+    same voice bus, so Player Callouts still mutes it), and never while the game is paused."""
+    if not _voice.get("upgrade_due"):
+        return
+    pawn = pc.Pawn
+    if pawn is None:
+        return
+    try:
+        if pc.IsPaused():
+            return
+    except Exception:  # noqa: BLE001
+        pass
+    _voice["upgrade_due"] = False
+    ev = _find("AkEvent", UPGRADE_LINE)
+    if ev is None:
+        _log_once("upgrade-missing", f"{UPGRADE_LINE} not resident: no upgrade line")
+        return
+    pawn.PlayAkEvent(InSoundCue=ev, bNotReplicated=True)
+    _log_change("upgrade", f"upgrade line posted on {pawn.Name}")
 
 
 # Laser Sight (LezerFighter): TPS limits it to lasers with GD_PlayerShared.SkillConstraints.SkillConstraint_LaserOnly
@@ -389,6 +449,7 @@ def tick(pc) -> None:
     try:
         from . import dreadnought
         dreadnought.hard_to_kill_tick(pc)
+        dreadnought.keep_kill_icons()
     except Exception:  # noqa: BLE001
         _log_once("htk-fail", "Hard to Kill gate failed: " + traceback.format_exc().splitlines()[-1])
     try:
@@ -398,6 +459,7 @@ def tick(pc) -> None:
         _log_once("lasersight-fail", "Laser Sight setup failed: " + traceback.format_exc().splitlines()[-1])
     try:
         keep_voice(pc, "tick")
+        _say_upgrade(pc)
     except Exception:  # noqa: BLE001
         _log_once("voice-fail", "voice upgrade failed: " + traceback.format_exc().splitlines()[-1])
     try:
@@ -679,6 +741,80 @@ def _menu_skills(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) ->
                 keep_voice(pc, "skills changed")
     except Exception:  # noqa: BLE001
         _log_once("menu-skill-fail", "skills-screen augments failed: " + traceback.format_exc().splitlines()[-1])
+
+
+@hook("WillowGame.WillowPawn:ChangeInstanceDataSwitch", Type.POST, hook_identifier="wilhelm_switch_augments")
+def _switch_flipped(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    """A switch flip on the local player's pawn that reaches script (the console's, a stand-in's do not): the parts it
+    attached are dressed on the next tick, and for DRESS_SETTLE s after (flips from the skills' native behaviours never
+    reach Python; the key and the settle window cover those)."""
+    try:
+        pc = get_pc()
+        if pc is not None and obj == pc.Pawn:
+            _dress["key"] = None
+            _dress["grades"] = None
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def parts_report(pawn) -> list:
+    """Console probe (`enforcer parts`): every mesh component on his pawn and every attachment of each, with what
+    decides whether he sees it. FIRST-PERSON LEAK marks a third-person part of his he would see in first person."""
+    rows = []
+    if pawn is None:
+        return ["no pawn"]
+    pc = pawn.Controller
+    third = bool(getattr(pc, "bBehindView", False)) if pc is not None else False
+    rows.append(f"pawn {pawn.Name} ({'third' if third else 'first'} person); body {getattr(pawn.Mesh, 'Name', None)}; "
+                f"arms {getattr(getattr(pawn, 'Arms', None), 'Name', None)}")
+    third_person_meshes = (BODY_MESH,) + AUGMENT_MESHES
+    leaks = 0
+
+    def mesh_of(c):
+        for attr in ("SkeletalMesh", "StaticMesh", "Template"):
+            m = getattr(c, attr, None) if hasattr(c, attr) else None
+            if m is not None:
+                return m.Name
+        return None
+
+    def row(c, parent: str) -> str:
+        nonlocal leaks
+        mesh = mesh_of(c)
+        hidden, ons, oos = bool(c.HiddenGame), bool(c.bOwnerNoSee), bool(c.bOnlyOwnerSee)
+        dpg = int(c.DepthPriorityGroup)
+        leak = not third and mesh in third_person_meshes and not hidden and not ons
+        leaks += leak
+        return (f"{c.Name} [{c.Class.Name}] mesh {mesh} hidden {hidden} ownerNoSee {ons} onlyOwnerSee {oos} "
+                f"dpg {dpg} parent {parent}" + ("  <- FIRST-PERSON LEAK" if leak else ""))
+
+    seen = set()
+    for comp in pawn.Components:
+        try:
+            if comp is None or not hasattr(comp, "HiddenGame") or "MeshComponent" not in comp.Class.Name:
+                continue
+            seen.add(comp.Name)
+            rows.append(row(comp, "pawn"))
+            for att in (comp.Attachments if hasattr(comp, "Attachments") else ()):
+                c = att.Component
+                if c is None or not hasattr(c, "HiddenGame"):
+                    continue
+                seen.add(c.Name)
+                at = str(att.SocketName) if str(att.SocketName) != "None" else str(att.BoneName)
+                rows.append("  " + row(c, f"{comp.Name}@{at}"))
+        except Exception:  # noqa: BLE001
+            rows.append(f"{getattr(comp, 'Name', '?')}: " + traceback.format_exc().splitlines()[-1])
+    arms = getattr(pawn, "Arms", None)
+    if arms is not None and arms.Name not in seen:
+        try:
+            rows.append(row(arms, "pawn.Arms"))
+            for att in arms.Attachments:
+                c = att.Component
+                if c is not None and hasattr(c, "HiddenGame"):
+                    rows.append("  " + row(c, f"{arms.Name}@{att.SocketName}"))
+        except Exception:  # noqa: BLE001
+            rows.append("arms: " + traceback.format_exc().splitlines()[-1])
+    rows.append(f"{leaks} first-person leak(s)" if not third else "third person: leaks are checked in first person")
+    return rows
 
 
 @hook("WillowGame.StatusMenuExGFxMovie:extSkillActivate", Type.POST, hook_identifier="wilhelm_menu_skillact_augments")
@@ -1417,7 +1553,24 @@ SKILL_DAMAGE = ("AttributeInitializationDefinition",
                 "WilhelmCopy_GD_Balance_HealthAndDamage.HealthAndDamage.Init_PlayerSkillDamage")
 DFA_RADIUS_BASE, DFA_RADIUS_PER_GRADE, DFA_EXPLODE_SCALE = 300.0, 100.0, 1.2
 MELEE_SOURCES = ("WillowDmgSource_Melee", "WillowDmgSource_MeleeWithBlade")
+# The blast hurt Wilhelm (user, 2026-10-13). The child's Behavior_Explode passes ITSELF as the damage causer
+# (PlayExplosion(..., IDamageCauser(self), bCanDamageFriendlies, ...)), and damage a pawn deals itself is scaled by the
+# causer's GetInstigatorSelfDamageScale: the node's InstigatorSelfDamageScale, left at the class default 1.0 (in TPS
+# the instigator is Wolf, so it never mattered). 0 = no self-damage; bCanDamageFriendlies stays False (allies safe).
+# Kill credit is unchanged (instigator is still his pawn). Wolf's Omega Strike shares the node; it only spares Wolf.
+DFA_EXPLODE_NODE = DFA_PROJECTILE + ".BehaviorProviderDefinition_0.Behavior_Explode_1"
 _dfa = {"due": False, "capture": None}
+
+
+def _dfa_no_self_damage() -> None:
+    node = _find("Behavior_Explode", DFA_EXPLODE_NODE)
+    if node is None:
+        _log_once("dfa-node", "Death From Above: explode node not resident (self-damage scale not set)")
+        return
+    if float(node.InstigatorSelfDamageScale) != 0.0:
+        node.InstigatorSelfDamageScale = 0.0
+    if node.bCanDamageFriendlies:
+        node.bCanDamageFriendlies = False
 
 
 def _dfa_nova(pc) -> None:
@@ -1435,6 +1588,7 @@ def _dfa_nova(pc) -> None:
         r = ev.EvaluateInitializationData(InitializationData=data, ContextSource=pawn)
         damage = float(r[0] if isinstance(r, tuple) else r)
     radius = DFA_RADIUS_BASE + DFA_RADIUS_PER_GRADE * g
+    _dfa_no_self_damage()
     _dfa["capture"] = []
     try:
         dreadnought._projectile(pawn, DFA_PROJECTILE, (0.0, 0.0, -1.0), (0.0, 0.0, 0.0))
@@ -1444,6 +1598,8 @@ def _dfa_nova(pc) -> None:
         try:
             proj.Damage = damage
             proj.DamageRadius = radius / DFA_EXPLODE_SCALE
+            proj.OverrideInstigatorSelfDamageScale = 0.0     # the projectile as causer (belt and braces)
+            proj.bCauseRadiusDamageToInstigator = False
         except Exception:  # noqa: BLE001
             _log_once("dfa-dress-fail", "nova setup failed: " + traceback.format_exc().splitlines()[-1])
     _log_once("dfa", f"Death From Above nova: {damage:.0f} damage, radius {radius:.0f} ({len(got)} blast)")
@@ -1476,4 +1632,4 @@ def _dfa_hit(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> Non
 
 
 HOOKS = [_dfa_hit, _standin_built, _menu_mesh, _menu_view, _menu_cam, _menu_skills, _menu_skill_act, _standin_customized,
-         _standin_init, _can_sprint, _keep_sprint, _fire_started, _fire_stopped]
+         _standin_init, _can_sprint, _keep_sprint, _fire_started, _fire_stopped, _switch_flipped]

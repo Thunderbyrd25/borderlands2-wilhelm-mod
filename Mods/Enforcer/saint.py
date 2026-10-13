@@ -576,12 +576,42 @@ def _apply_on(beh, actor, instigator) -> None:
                                EventData=unrealsdk.make_struct("BehaviorParameters"))
 
 
+# The strobe where the beam meets Wilhelm (user, 2026-10-13, photosensitivity): Part_Drone_ShieldBeam's five "Impact"
+# layer emitters, placed on the beam ('Core') by LocationEmitter: 'Glow' (Mat_SirenGlowMOD, 500-800 u sprites, 10 a
+# second, 0.12 s life, colour x3: a screen-sized 10 Hz flash in first person, the beam ends 75 u under his eyes),
+# 'Main_Sparks' (15 a second, 0.1-0.2 s, colour x3), 'Dummy' (1 a second, fires the spawn events) and the event-spawned
+# 'Sparks' and second 'Glow'. Their LOD levels are switched off on the very template the firing mode draws (our copy,
+# reached through the mode, not by path: BL2's Surveyors have the same path in their maps). The beam ('Core'), its
+# jet glow, rings and dust stay.
+BEAM_STROBE_EMITTERS = {"Glow", "Main_Sparks", "Sparks", "Dummy"}
+
+
+def _calm_beam_fx(mode) -> None:
+    ps = mode.PartSysTemplate
+    if ps is None:
+        return
+    off = []
+    for em in ps.Emitters:
+        try:
+            if em is None or str(em.EmitterName) not in BEAM_STROBE_EMITTERS:
+                continue
+            for lod in em.LODLevels:
+                if lod is not None and lod.bEnabled:
+                    lod.bEnabled = False
+                    off.append(str(em.EmitterName))
+        except Exception:  # noqa: BLE001
+            _log_once("beam-calm", "beam impact flash not switched off: " + traceback.format_exc().splitlines()[-1])
+    if off:
+        _log(f"heal beam: impact flash emitters off on {ps.Name} ({len(off)} LOD levels: {sorted(set(off))})")
+
+
 def _fire_beam(actor, pawn) -> bool:
     mode = _find(*FIRE_MODE)
     if mode is None:
         _log_once("no-firemode", f"{FIRE_MODE[1]} not resident: no heal beam")
         return False
-    beh = unrealsdk.construct_object("Behavior_FireBeam", actor, "WilhelmSaintBeam", 0, None)
+    _calm_beam_fx(mode)
+    beh =unrealsdk.construct_object("Behavior_FireBeam", actor, "WilhelmSaintBeam", 0, None)
     beh.FiringModeDefinition = mode
     beh.bLockTarget = True
     beh.SourceSocket = BEAM_FROM
@@ -605,6 +635,9 @@ def _destroy_beams(actor) -> None:
 
 
 BEAM_CHECK = 0.1               # health / FFYL re-read 10 times a second (three native calls a frame before)
+# health hovering at the full line (regen against chip damage) could switch the beam on and off at the 10 Hz check,
+# each start a fresh beam: the beam keeps a state at least this long (skill end / FFYL / death still end it at once)
+BEAM_MIN_HOLD = 1.0
 
 
 def _beam(actor, pawn, shift, lead=(0.0, 0.0, 0.0)) -> None:
@@ -615,11 +648,20 @@ def _beam(actor, pawn, shift, lead=(0.0, 0.0, 0.0)) -> None:
         _state["beam_w"] = _wants_beam(pawn)
     want = _state.get("beam_w", False)
     on = _state.get("fb_on")
+    if bool(want) != bool(on) and _state.get("skill_on") and now < _state.get("fb_since", 0.0) + BEAM_MIN_HOLD:
+        try:
+            urgent = not want and (bool(pawn.IsInjured()) or float(pawn.GetHealth()) <= 0)
+        except Exception:  # noqa: BLE001
+            urgent = True
+        if not urgent:
+            return
     if want and not on:
         if _fire_beam(actor, pawn):
             _state["fb_on"] = actor._path_name()
+            _state["fb_since"] = now
             _log_once("fb-on", "heal beam: TPS's FireBeam on Saint")
     elif not want and on:
+        _state["fb_since"] = now
         try:
             _destroy_beams(actor)
         except Exception:  # noqa: BLE001
@@ -1144,9 +1186,36 @@ def get_pc_safe():
     return get_pc()
 
 
+def his_pawn(pc):
+    """Wilhelm's own pawn. On foot that is pc.Pawn; driving, in a passenger seat or on a turret pc.Pawn is the vehicle
+    (or its seat pawn), and he is its Driver (BL2 also keeps him as the controller's MyWillowPawn). A vehicle with
+    neither gives the vehicle back (as before), so a missing driver never retires Saint on its own.
+    "If you despawn Wolf and Saint in a car, Saint permanently sticks around" (2026-10-13): the skill's end compared
+    its owner (his pawn) with pc.Pawn (the car), _ours said no, skill_on stayed True and Saint was never retired."""
+    try:
+        p = pc.Pawn
+    except Exception:  # noqa: BLE001
+        return None
+    if p is None:
+        return None
+    try:
+        d = p.Driver                     # Vehicle only: a player pawn has no Driver
+    except Exception:  # noqa: BLE001
+        return p
+    try:
+        if d is not None and not d.bDeleteMe:
+            return d
+        m = pc.MyWillowPawn
+        if m is not None and not m.bDeleteMe:
+            return m
+    except Exception:  # noqa: BLE001
+        pass
+    return p
+
+
 def _ours(skill, ending: bool = False) -> bool:
-    """The action skill actor belongs to the local Wilhelm (its pawn is ours; at the end the pawn may already be
-    cleared, then a running Saint skill counts)."""
+    """The action skill actor belongs to the local Wilhelm (its pawn is ours, on foot or in a vehicle; at the end the
+    pawn may already be cleared, then a running Saint skill counts)."""
     try:
         from mods_base import get_pc
         pc = get_pc()
@@ -1155,7 +1224,11 @@ def _ours(skill, ending: bool = False) -> bool:
         owner = getattr(skill, "MyWillowPlayerPawn", None) or getattr(skill, "Instigator", None)
         if owner is None:
             return ending and _state.get("skill_on", False)
-        return pc.Pawn is not None and owner.Name == pc.Pawn.Name
+        names = set()
+        for p in (his_pawn(pc), pc.Pawn, getattr(pc, "MyWillowPawn", None)):
+            if p is not None:
+                names.add(p.Name)
+        return owner.Name in names
     except Exception:  # noqa: BLE001
         return False
 
@@ -1192,8 +1265,15 @@ def _ended(skill) -> None:
     """Only flagged here: destroying actors inside OnActionSkillEnded runs in the engine's teardown (the Jack mod's
     rule); the next PlayerTick removes him."""
     if _ours(skill, ending=True) and _state.get("skill_on"):
+        _end_skill("action skill ended")
+
+
+def _end_skill(why: str) -> None:
+    """The skill is over (its end hook, or the tick finding it gone): the next 1 s tick retires Saint as on foot."""
+    if _state.get("skill_on"):
         _state["skill_on"] = False
-        _log("action skill ended")
+        _state["gone_ticks"] = 0
+        _log(why)
         try:
             from . import recall
             recall.on_end(get_pc_safe())            # TPS's RetractDrones refund: on every end, recall or expiry
@@ -1250,7 +1330,7 @@ def on_burst(obj) -> None:
             return
         from mods_base import get_pc
         pc = get_pc()
-        pawn = pc.Pawn if pc is not None else None
+        pawn = his_pawn(pc) if pc is not None else None
         if pawn is None or obj.Instigator is None or obj.Instigator.Name != pawn.Name or _current() is not None:
             return
         L = obj.Location
@@ -1356,9 +1436,50 @@ def _keep_duration(pc) -> None:
         _log(f"action skill duration {want:g} s (Auxiliary Tanks grade {grade})")
 
 
+def _skill_live(pc) -> bool:
+    """His action skill is running: the controller's clock (-1 when none) or the skill instance on him."""
+    try:
+        if float(pc.ActionSkillTime) >= 0:
+            return True
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from . import hunterkiller
+        return hunterkiller._live_skill(pc) is not None
+    except Exception:  # noqa: BLE001
+        return True                     # unreadable: never end the skill on a guess
+
+
+def _sweep_orphans(pc, want: bool) -> None:
+    """A Saint this state does not know (left by an earlier state: the stuck vehicle end, a mod reload) is retired,
+    digistruct-out and all. A walk of the level's pawn list, only when the skill is not running and no Saint is
+    remembered, once per pawn change (first tick, respawn, getting in or out of a vehicle)."""
+    if want or _state["actor"] or _state.get("path") or time.monotonic() < _state.get("end_hold_until", 0.0):
+        return
+    try:
+        key = pc.Pawn.Name if pc.Pawn is not None else None
+    except Exception:  # noqa: BLE001
+        key = None
+    if key is None or _state.get("sweep_key") == key:
+        return
+    _state["sweep_key"] = key
+    found = []
+    p = pc.WorldInfo.PawnList
+    while p is not None:
+        try:
+            if p.Class.Name == "WillowAIPawn" and not p.bDeleteMe and is_saint(p):
+                found.append(p)
+        except Exception:  # noqa: BLE001
+            pass
+        p = p.NextPawn
+    if found:
+        _destroy("orphaned Saint, skill not running", found)
+
+
 def tick(pc) -> None:
-    """From body's 1 s PlayerTick: one Saint while Wolf is out, none otherwise; the heal."""
-    pawn = pc.Pawn
+    """From body's 1 s PlayerTick: one Saint while Wolf is out, none otherwise; the heal. In a vehicle too: his pawn is
+    the vehicle's Driver (his_pawn)."""
+    pawn = his_pawn(pc)
     if pawn is None or not character.is_wilhelm(pc):
         if _state["actor"]:
             _destroy("no Wilhelm pawn")
@@ -1368,10 +1489,20 @@ def tick(pc) -> None:
         _keep_duration(pc)
     except Exception:  # noqa: BLE001
         _log_once("aux-fail", "Auxiliary Tanks duration failed: " + traceback.format_exc().splitlines()[-1])
+    # a skill_on whose end never came through (the missed vehicle end above, or any other): two ticks in a row with
+    # neither the skill's clock nor its skill instance running end it here, as its end hook would have
+    if _state.get("skill_on"):
+        if _skill_live(pc):
+            _state["gone_ticks"] = 0
+        else:
+            _state["gone_ticks"] = _state.get("gone_ticks", 0) + 1
+            if _state["gone_ticks"] >= 2:
+                _end_skill("action skill ended (found gone by the tick: its end hook was missed)")
     # never a scan from here: a cast whose start this mod did not see (enabled mid-skill) still counts while his pet
     # slot holds a Wolf and the skill's clock runs
     want = bool(_state.get("skill_on")) or (float(pc.ActionSkillTime) >= 0 and _pet_wolf(pc) is not None)
     try:
+        _sweep_orphans(pc, want)
         # the full scan (_actor / _saints: find_all twice) only when he is missing or the skill just ended: run
         # every second it was a once-a-second hitch (2026-10-07)
         if want:
@@ -1580,7 +1711,7 @@ def frame(pc, dt: float) -> None:
     sec = diag.section
     t = time.perf_counter()
     try:
-        pawn = pc.Pawn
+        pawn = his_pawn(pc)                             # in a vehicle: its Driver (he follows and heals Wilhelm)
         actor = _current()
         if actor is None and time.monotonic() >= _state.get("rescan", 0.0):
             _state["rescan"] = time.monotonic() + 0.25      # path lookup failed: a throttled scan instead

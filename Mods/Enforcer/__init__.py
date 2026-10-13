@@ -7,7 +7,8 @@ character.py: Wilhelm on the character select (a DLC character, package id 28, h
 pawn). package.py: GD_Wilhelm_SF (his pawn, body, animations, default head and skin) loaded by path from DLC/Wilhelm.
 customs.py: his heads and skins as customizations of his own. classmods.py: his class mods (TPS's set and the BL2-only
 slots). body.py: the switch guard and the `enforcer` command (alias `wilhelm`).
-menucam.py: the Quick Change / inventory cameras raised for his height (TPS's Customization_Definition_Wilhelm).
+menucam.py: his Quick Change cameras (TPS's Customization_Definition_Wilhelm) and TPS's menu camera offset on his class.
+vehicles.py: his seated poses in vehicles and on turrets (Axton's crew sets under his pawn's name).
 His three TPS trees, Wolf and Saint on Gaige's action-skill slot (docs/wilhelm-port.md).
 diag.py: the "Diagnostic logging" setting and `enforcer perf`. recall.py: hold the action key to recall the drones.
 assets.py: the release's player-side build of his game files from the player's own Pre-Sequel (deltas + manifest in
@@ -21,14 +22,14 @@ import traceback
 import unrealsdk
 from mods_base import build_mod
 
-from . import audio, body, character, classmods, customs, cybercommando, diag, dreadnought, elements, hud, hunterkiller, melee, menucam, package, progression, reactions, recall, saint, saves, setup, throw, voice, wolf
+from . import audio, body, character, classmods, customs, cybercommando, diag, dreadnought, elements, hud, hunterkiller, melee, menucam, package, progression, reactions, recall, saint, saves, setup, throw, vehicles, voice, wolf
 
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 
 HOOKS = (character.HOOKS + package.HOOKS + customs.HOOKS + body.HOOKS + wolf.HOOKS + audio.HOOKS + saint.HOOKS
          + menucam.HOOKS + hud.HOOKS + voice.HOOKS + throw.HOOKS + reactions.HOOKS + melee.HOOKS + hunterkiller.HOOKS
          + progression.HOOKS + cybercommando.HOOKS + elements.HOOKS + classmods.HOOKS + dreadnought.HOOKS
-         + recall.HOOKS)
+         + recall.HOOKS + vehicles.HOOKS)
 diag.instrument(HOOKS + dreadnought.GATE_HOOKS + wolf.GATE_HOOKS)      # `enforcer perf` counts every hook; before the mod enables them
 
 _importing = [True]

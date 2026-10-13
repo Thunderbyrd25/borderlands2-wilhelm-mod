@@ -414,6 +414,30 @@ def hard_to_kill_tick(pc) -> None:
         _set_gate(armed)
 
 
+# Rapid Reinforcement's HUD icon showed twice (2026-10-13). It is the only kill skill of his whose data also sets
+# TrackedSkillType = TRACKEDSKILL_Kill (1); Suppression, Hy-Z33 and every BL2 kill skill (Axton, Zer0, Salvador, Gaige)
+# leave it at TRACKEDSKILL_Untracked. BL2 draws a kill skill's icon from its SkillType (SKILL_TYPE_Kill) and adds a
+# tracked icon for its TrackedSkillType as well, where TPS's HUD shows one. Untracked, as BL2's kill skills: the kill-skill
+# icon stays (it is the SkillType's), the effects are untouched (no behaviour graph: its BPD is empty, the kill
+# activation is native).
+RAPID_REINFORCEMENT = SKILLS + "RapidReinforcement"
+UNTRACKED = 0                       # ETrackedSkillType.TRACKEDSKILL_Untracked, in both games
+
+
+def keep_kill_icons() -> None:
+    """From cybercommando's 1 s tick: one find a second until the definition is resident, then one property read."""
+    d = _find("SkillDefinition", RAPID_REINFORCEMENT)
+    if d is None:
+        return
+    try:
+        if int(d.TrackedSkillType) != UNTRACKED:
+            was = int(d.TrackedSkillType)
+            d.TrackedSkillType = UNTRACKED
+            _log_once("rr-untracked", f"Rapid Reinforcement: TrackedSkillType {was} -> Untracked (one kill-skill icon)")
+    except Exception:  # noqa: BLE001
+        _log_once("rr-fail", "Rapid Reinforcement icon fix failed: " + traceback.format_exc().splitlines()[-1])
+
+
 def disarm() -> None:
     """Not Wilhelm any more, or the mod turned off."""
     if _htk["armed"]:

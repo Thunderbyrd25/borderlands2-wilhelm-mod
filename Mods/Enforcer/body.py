@@ -12,12 +12,17 @@ ApplyCharacterClassDefaults reads); the guard below blocks any flip that would s
     enforcer status                 his class, package, pawn, body class and customizations
     enforcer fist | legs | cannon [0|1]   flip an augmentation switch on your pawn (toggles without a value)
     enforcer view                   third person on / off
+    enforcer view probe             log the first-person eye (view location - pawn, above ground) and its inputs
+    enforcer parts [fix]            every mesh component of his pawn and its attachments (mesh, hidden, owner-no-see,
+                                    only-owner-see, depth group, parent; flags first-person leaks); fix re-dresses first
     enforcer unlocks                his reward keys, unlock items, slot machine and default unlocks
     enforcer give <leaf> [level]    drop the unlock item of Skin_X / Head_X; pool:<leaf> rolls a BL2 reward pool
     enforcer unlockall | lockall    every head and skin of his unlocked / back to the starting set (profile-wide)
-    enforcer menucam                the Quick Change / inventory camera heights now (menucam.py)
+    enforcer menucam                the Quick Change camera heights and his class's menu camera offset (menucam.py)
+    enforcer menucam probe          log the next third-person menu camera (loc / rot / FOV, pawn, definition)
     enforcer wolf [on|off]          every Wolf out and the spawn factory; off = Deathtrap again (for comparison)
     enforcer audio [bind]           his DLC folder installed, his bank objects, his events bound (audio.py)
+    enforcer dlc                    every DLC's audio packs: mapped by the DLC manager, open in the game (audio.py)
     enforcer saint                  Saint's actor, distance, socket, movement and healing skill (saint.py)
     enforcer jets [fix]             Wolf's / Saint's / the emitter pool's particle components (template, hidden, active,
                                     owner-only and foreground flags, emitters); fix resets those flags
@@ -448,6 +453,12 @@ def _command(line: str, cmd_len: int) -> None:
             _log(elements.dot_self(get_pc(), kind))
         elif what == "standin":
             _log(cybercommando.dress_all("console"))
+        elif what == "parts":
+            pawn = get_pc().Pawn
+            if len(words) > 1 and words[1].lower() == "fix" and pawn is not None:
+                cybercommando._dress_pawn(pawn, "console", force=True)
+            for row in cybercommando.parts_report(pawn):
+                _log("parts: " + row)
         elif what == "hurtwolf":
             _log(hunterkiller.hurt_wolf(get_pc()))
         elif what == "digi":
@@ -457,6 +468,9 @@ def _command(line: str, cmd_len: int) -> None:
             _log("say: " + voice.say(words[1]))
         elif what in SWITCHES:
             _switch(what, words[1] if len(words) > 1 else None)
+        elif what == "view" and len(words) > 1 and words[1].lower() == "probe":
+            for row in menucam.eye_probe(get_pc()):
+                _log("view probe: " + row)
         elif what == "view":
             pc = get_pc()
             pc.SetBehindView(not pc.bBehindView)
@@ -465,6 +479,8 @@ def _command(line: str, cmd_len: int) -> None:
             _log(customs.unlocks_status())
         elif what == "give" and len(words) > 1:
             _log(customs.give(get_pc(), words[1], int(words[2]) if len(words) > 2 else 1))
+        elif what == "menucam" and len(words) > 1 and words[1].lower() == "probe":
+            _log("menu camera " + menucam.arm_probe())
         elif what == "menucam":
             _log("menu cameras: " + menucam.status())
         elif what == "wolf" and len(words) > 1 and words[1] in ("on", "off"):
@@ -477,6 +493,10 @@ def _command(line: str, cmd_len: int) -> None:
             if len(words) > 1 and words[1] == "bind":
                 audio.bind("console")
             _log("audio: " + audio.status())
+        elif what == "dlc":
+            from . import audio
+            for row in audio.dlc_report():
+                _log("dlc: " + row)
         elif what == "sound":
             _log("sound: " + _sound_probe(get_pc(), words[1] if len(words) > 1 else None))
         elif what == "saint":
@@ -509,8 +529,8 @@ def _command(line: str, cmd_len: int) -> None:
         elif what == "lockall":
             _log("lockall: " + customs.lock_all(get_pc()))
         else:
-            _log("enforcer status | setup <status|path|build|remove> | saves <status|park|restore> | fist | legs | cannon [0|1] | view | unlocks"
-                 " | give <Skin_X|Head_X|pool:Head2> [level] | unlockall | lockall | saint | audio [bind] | icons"
+            _log("enforcer status | setup <status|path|build|remove> | saves <status|park|restore> | fist | legs | cannon [0|1] | view | parts [fix] | unlocks"
+                 " | give <Skin_X|Head_X|pool:Head2> [level] | unlockall | lockall | saint | audio [bind] | dlc | icons"
                  " | perf [secs] | diag on|off | htk | recall | com <status|setup|give|roll|tubbycheck ...>"
                  + (" | dev: zone | saintfx [n|mN] | digiout [s] | hurtwolf | dot [kind]" if dev_mode() else ""))
     except Exception:  # noqa: BLE001

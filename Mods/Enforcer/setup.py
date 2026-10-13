@@ -293,7 +293,7 @@ def poll() -> None:
             _report_failures(nd, failed)
         elif not nd.get("stopped") and not files_ready_this_launch():
             _state["activation"] = "pending"
-            _pump(True)            # its frame hook polls until the activation is done (it may wait for a DLC refresh)
+            _pump(True)            # its frame hook polls until the activation is done
     if _state["activation"] == "pending":
         _try_activate()
     _check_stuck()
@@ -339,21 +339,9 @@ def _try_activate() -> None:
             _log(MENU_TEXT)
             _dialog(MENU_TEXT)
         return
-    # his packs open only after a real compat pass has installed our folder this launch (audio.compat_installed): a
-    # launch that found the folder, or built the packs at import, had one at startup; a mod turned on mid-session (or
-    # packs built after the startup pass) gets BL2's own DLC refresh first, and activation waits for it (30 s at most)
-    from . import audio
-    if audio.on_disk() and not audio.compat_installed():
-        now = time.perf_counter()
-        asked = _state.get("pass_asked")
-        if asked is None or (not _state.get("pass_started") and now - asked > 2.0):
-            _state["pass_asked"] = now
-            _state["pass_started"] = audio.request_compat_pass("his files are built; no compat pass installed them")
-            _toast(progress_line(0.99, time.perf_counter()).split("  ")[0], "Installing his sounds")
-            return
-        if now - asked < 30.0:
-            return
-        _log("the DLC refresh did not install our folder within 30 s: activating anyway")
+    # no DLC rescan of any kind mid-session (2026-10-13: a full RefreshDLC, and a scoped one with InstallAllDLC
+    # blocked, both took Mercenary Day's NPC dialogue): activate() opens his packs with audio.install_direct; if they
+    # stay shut, his sounds start after a restart
     if not _state.get("told_adding"):
         _state["told_adding"] = True                 # shown for a frame first: the activation itself takes one call
         _toast(progress_line(0.99, time.perf_counter()).split("  ")[0], "Adding Wilhelm to the character select")
@@ -365,16 +353,22 @@ def _try_activate() -> None:
         _log(f"activated without a restart: {note} ({time.perf_counter() - _state['build_t0']:.0f}s after the build "
              f"started; build pacing: {pace.report()})")
         from . import character, saves
-        saves.after_activation()       # his saves parked while the mod was off come back now (saves.py)
-        resumed = character.resume_his_save()
+        # his saves parked while the mod was off come back now; a default save of his the menu could not load this
+        # launch (his files were being built) is the default again and loads as the current character (saves.py)
+        back = saves.after_activation()
+        resumed = back == "loaded" or character.resume_his_save()
         _toast(None)
         text = READY_TEXT if not resumed else READY_TEXT + " Your last character, Wilhelm, is loaded again."
+        if back == "available":
+            text += " Your Wilhelm save is in Select Character."
         if _state.get("audio_open") is False:
             text += " (His sounds start after the next restart.)"
         _dialog(text)
     else:
         _toast(None)
         _log(f"activation failed ({note}): {RESTART_TEXT}")
+        from . import saves
+        saves.activation_failed(note)
         _dialog(RESTART_TEXT)
 
 
@@ -401,7 +395,7 @@ def activate(why: str) -> tuple:
             problems.append("not registered")
         else:
             if audio.on_disk() and audio.mounted() is not True:
-                audio.install_batch(why)      # then package.activate: InstallNamedDLC + the package, as at a menu
+                audio.install_direct(why)     # then package.activate: InstallNamedDLC + the package, as at a menu
             _state["audio_open"] = audio.mounted() if audio.on_disk() else None
             if _state["audio_open"] is False:
                 _log("his audio pack is mapped but not open in the engine: his sounds start after a restart")
@@ -429,6 +423,11 @@ def _report_failures(res: dict, failed: list) -> None:
     msg = (f"{len(failed)} of Wilhelm's files could not be built from your Pre-Sequel files ({failed[0].rsplit('/', 1)[-1]}: "
            f"{why.get(failed[0], '?')}). Console: enforcer setup status.")
     _log(msg)
+    try:
+        from . import saves
+        saves.activation_failed("build failed")      # a default moved off his save stays on the other one
+    except Exception:  # noqa: BLE001
+        pass
     _dialog(msg)
 
 

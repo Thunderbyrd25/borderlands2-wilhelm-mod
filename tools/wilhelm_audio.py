@@ -179,6 +179,108 @@ def stop_saint_jets(bank: Bank) -> int:
     return len(new_ids)
 
 
+# --------------------------------------------------------------------------------------------- isolation from BL2
+# Wwise keeps one object per HIRC id (and one in-memory media per source id): a bank that loads an id already loaded
+# gets the resident copy (ref-counted), its own is ignored. His banks (TPS's, renamed) carry objects with BL2's ids but
+# other content (TPS's revisions: sounds, actions, attenuations, actor-mixers, media), and they load before a map's
+# banks (2026-10-13, Mercenary Day's dialogue lost whenever his banks were loaded): whichever loads first decides for
+# both, object by object, so a tree could end up half BL2's, half TPS's. So his banks keep a BL2 id only for a
+# byte-identical copy; every other object or media with a BL2 id gets a new id of its own (references rewritten), and
+# objects no event of his reaches are dropped (with their media). Events keep their ids (posted by name): an event of
+# his that BL2 has too (8 SFX ones TPS reused: Loader eye, axe impact, probe, explosions) then names his own actions,
+# so whichever copy is resident plays a complete chain, BL2's or his.
+BL2_OFFICIAL_DLC = ("Allium", "Anecana", "Anemone", "Aster", "CommDay2013", "Flax", "Gardenia01", "Gardenia04",
+                    "Gardenia05", "Gladiolus", "Iris", "Lilac", "Lobelia", "LootChest2", "Mancana", "Nasturtium",
+                    "Orchid", "PN2", "POCollectors", "POGamestop", "POPremierClub", "Peony", "Sage", "Tulip")
+
+
+def bl2_objects() -> dict:
+    """HIRC id -> {(type, body bytes)} over BL2's own banks (base game + official DLC, main and English(US) packs);
+    "__media__": in-memory media source id -> {bytes}."""
+    paths = [os.path.join(wi.BL2_DEFAULT, "WillowGame", "CookedPCConsole", "Audio_Banks.pck"),
+             os.path.join(wi.BL2_DEFAULT, "WillowGame", "CookedPCConsole", "English(US)", "Audio_Banks.pck")]
+    for dlc in BL2_OFFICIAL_DLC:
+        for sub in ("Lic", "Compat"):
+            for lang in ("", "English(US)"):
+                pth = os.path.join(wi.BL2_DEFAULT, "DLC", dlc, sub, "Audio", lang, f"Audio_Banks_{dlc.lower()}.pck")
+                if os.path.isfile(pth):
+                    paths.append(pth)
+    out, media = {}, {}
+    for pth in paths:
+        for bid, _, blob in load(pth).banks:
+            if bid == INIT:
+                continue
+            b = Bank(blob)
+            for t, oid, body in b.objects:
+                out.setdefault(oid, set()).add((t, bytes(body)))
+            for sid, (_, mb) in b.media.items():
+                media.setdefault(sid, set()).add(bytes(mb))
+    out["__media__"] = media
+    return out
+
+
+def _u32s(body: bytes) -> set:
+    return {struct.unpack_from("<I", body, k)[0] for k in range(len(body) - 3)}
+
+
+def isolate(bank: Bank, bl2: dict) -> dict:
+    """Drop what no event of his reaches; give a new id to every non-event object and every in-memory media sharing a
+    BL2 id with other content. Returns counts (and the shared events whose action list that changed)."""
+    bl2_media = bl2["__media__"]
+    events = [oid for t, oid, _ in bank.objects if t == 4]
+    keep = bank.subtree(events)
+    dropped = [o for o in bank.objects if o[1] not in keep]
+    bank.objects = [o for o in bank.objects if o[1] in keep]
+    need_media = {s[3] for s in bank.sounds() if s[2] == 0}
+    media_dropped = [sid for sid in bank.media if sid not in need_media]
+    for sid in media_dropped:
+        del bank.media[sid]
+
+    mine = {oid: (t, body) for t, oid, body in bank.objects}
+
+    def differs(oid):
+        return oid in bl2 and (mine[oid][0], mine[oid][1]) not in bl2[oid]
+    if any(differs(oid) for oid in events):
+        raise SystemExit(f"{bank.name}: events with BL2's id and other content: "
+                         f"{[hex(o) for o in events if differs(o)]}")
+    refs = {oid: _u32s(body) for oid, (t, body) in mine.items()}
+    media_renum = {sid for sid, (_, mb) in bank.media.items() if sid in bl2_media and bytes(mb) not in bl2_media[sid]}
+    renum = {oid for oid in mine if mine[oid][0] != 4 and differs(oid)}
+    while True:       # a rewritten body is no longer BL2's: a BL2-identical object naming a renumbered id goes too
+        touched = {oid for oid in mine if oid not in renum and mine[oid][0] != 4 and oid in bl2
+                   and refs[oid] & (renum | media_renum)}
+        if not touched:
+            break
+        renum |= touched
+    events_changed = sorted(hex(oid) for oid in events if oid in bl2 and refs[oid] & renum)
+    used = set(mine) | set(bl2) | set(bank.media) | set(bl2_media)
+    mapping = {}
+    for oid in sorted(renum | media_renum):
+        k = 0
+        while True:
+            nid = fnv1_32(f"Wilhelm_{oid:08x}_{k}")
+            if nid not in used:
+                break
+            k += 1
+        used.add(nid)
+        mapping[oid] = nid
+    if mapping:
+        bank.remap_u32(mapping)
+        for obj in bank.objects:
+            if obj[1] in mapping:
+                obj[1] = mapping[obj[1]]
+        bank.media = type(bank.media)((mapping.get(sid, sid), v) for sid, v in bank.media.items())
+    bank.relayout_media()
+    left = [hex(oid) for t, oid, body in bank.objects if t != 4 and oid in bl2 and (t, bytes(body)) not in bl2[oid]]
+    left += [hex(sid) for sid, (_, mb) in bank.media.items() if sid in bl2_media and bytes(mb) not in bl2_media[sid]]
+    if left:
+        raise SystemExit(f"{bank.name}: still sharing BL2 ids with other content: {left[:8]}")
+    return {"dropped": len(dropped), "media dropped": len(media_dropped), "renumbered objects": len(renum),
+            "renumbered media": len(media_renum),
+            "shared identical": sum(1 for t, oid, body in bank.objects if oid in bl2 and (t, bytes(body)) in bl2[oid]),
+            "BL2 events now naming his own actions": events_changed}
+
+
 def pack_banks(template: Pck, banks: list) -> Pck:
     """A pck with the template's language map holding only `banks` [(id, lang, bytes)] and no streamed files."""
     pk = Pck(template.to_bytes())
@@ -239,6 +341,8 @@ def build() -> str:
     sfx_lang = next(e[1] for e in main.banks if e[0] == fnv1_32(TPS_FILE + "_SFX"))
     sfx = port_bank(main.bank(fnv1_32(TPS_FILE + "_SFX")), "_SFX", remap, bl2_ids, tps_ids)
     print(f"  Jet_End_Saint: {stop_saint_jets(sfx)} jet stops added")
+    bl2 = bl2_objects()
+    print(f"  {OUR_FILE}_SFX isolated from BL2's ids: {isolate(sfx, bl2)}")
     print("written:")
     # BL2's own Init bank rides along, as in Tulip's and the Jack mod's SFX packs (every BL2 DLC SFX pack carries one;
     # ours without it stayed silent though mapped, 2026-10-06)
@@ -263,6 +367,7 @@ def build() -> str:
         old = voice_level(voice)
         print(f"  {lang}: voice root {VOICE_ROOT:#x} Volume {old:+.1f} -> {VOICE_ROOT_VOLUME[1]:+.1f} dB")
         print(f"  {lang}: {callout_routes(voice)} skill-quote containers -> callouts bus {CALLOUTS_BUS:#x}")
+        print(f"  {lang}: isolated from BL2's ids: {isolate(voice, bl2)}")
         write(os.path.join(OUT, "Audio", lang, f"Audio_Banks_{DLC_NAME}.pck"),
               pack_banks(lp, [(voice.bank_id, entry[1], voice.to_bytes())]))
         lstream = load(os.path.join(TPS_AUDIO, lang, "Audio_Streaming.pck"))

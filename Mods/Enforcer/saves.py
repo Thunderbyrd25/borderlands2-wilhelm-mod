@@ -47,9 +47,11 @@ def _player_dir() -> str:
         from . import character
         path = str(character._globals().GetWillowSaveGameManager().LastLoadedFilePath)
         if path and path != "None":
-            d = os.path.dirname(os.path.abspath(path))
-            if os.path.isdir(d):
-                return d
+            # only a SaveData/<id> folder counts: a bare or relative file name resolves against the game's own folder
+            folder = os.path.basename(os.path.dirname(path.replace("/", "\\").rstrip("\\")))
+            for d in savepark.steam_dirs():
+                if os.path.basename(d).lower() == folder.lower():
+                    return d
     except Exception:  # noqa: BLE001
         pass
     best = None
@@ -108,26 +110,56 @@ def _set_profile_id(pc, file_id: int) -> bool:
         return False
 
 
-def _fix_default(pc, why: str) -> None:
-    """Setting 116 off a parked save of his (mod off), or back onto his (mod on, after a restore)."""
+def _fix_default(pc, why: str, default_load: bool = False) -> int | None:
+    """Setting 116 (the main menu's default save):
+    - mod off: off a parked save of his;
+    - mod on and he is registered: back onto his save (after a restore, or after a launch that moved it off his save
+      because his files were not ready); returns his id then;
+    - mod on, the menu's default load (default_load) and he cannot be registered (his files are being built: an
+      update or a first install): off his save for this launch (savepark.default_while_not_ready), so BL2 shows no
+      "Unloadable Save Data"; setup.py's activation puts it back and loads his save (after_activation)."""
     if pc is None:
-        return
+        return None
     d = _player_dir()
     cur = _profile_id(pc)
     if not d or cur is None:
-        return
+        return None
     try:
         if _state["mod_on"]:
-            was = savepark.default_to_restore(d, cur)
-            if was is not None and _his_files_ready() and _set_profile_id(pc, was):
-                savepark.default_restored(d)
-                _log(f"default save back to his {savepark.save_name(was)} ({why})")
-            return
+            if _his_registered(try_now=default_load):
+                was = savepark.default_to_restore(d, cur)
+                if was is None:
+                    return None
+                if _set_profile_id(pc, was):
+                    savepark.default_restored(d)
+                    _log(f"default save back to his {savepark.save_name(was)} ({why})")
+                    return was
+                _log(f"default save: setting it back to {savepark.save_name(was)} failed ({why})")
+                return None
+            if default_load:
+                new = savepark.default_while_not_ready(d, cur)
+                if new is not None and _set_profile_id(pc, new):
+                    _log(f"default save {savepark.save_name(cur)} is his and his files are not ready (being built): "
+                         f"{savepark.save_name(new)} for now; his save comes back when he is ready ({why})")
+            return None
         new = savepark.default_needs_change(d, cur)
         if new is not None and _set_profile_id(pc, new):
             _log(f"default save {savepark.save_name(cur)} is parked: {savepark.save_name(new)} instead ({why})")
     except Exception:  # noqa: BLE001
         _log("default save: " + traceback.format_exc().splitlines()[-1])
+    return None
+
+
+def _his_registered(try_now: bool = False) -> bool:
+    """He is on the roster with his package definition (a save of his loads). try_now: the menu's default load, the
+    registration's own last chance (character.py's hook on the same call does the same; whichever runs first)."""
+    try:
+        from . import character
+        if not character.registered() and try_now:
+            character.safe_register(character.DEFAULT_SAVE_WHY)
+        return bool(character.registered())
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _his_files_ready() -> bool:
@@ -197,13 +229,69 @@ def on_enable(importing: bool) -> None:
         _log("restore: " + traceback.format_exc().splitlines()[-1])
 
 
-def after_activation() -> None:
-    """setup.py: his files were built and he was activated this launch (at the main menu)."""
+def after_activation() -> str:
+    """setup.py: his files were built and he was activated this launch (at the main menu). Parked saves come back; a
+    default save the menu could not load (savepark.default_while_not_ready) is the default again and is loaded as the
+    current character, the way the menu's own startup load does it (LoadGame by file name: BeginLoadGame ->
+    OnLoadSaveGame -> FinishSaveGameLoad, stand-in refreshed; nothing blocked or re-sent). Returns "loaded" (his save
+    is loading), "available" (the player picked another character meanwhile: his save is in Select Character) or ""."""
+    if not _state["mod_on"]:
+        return ""
+    d = _player_dir()
     try:
-        if _state["mod_on"] and _anything_parked():
+        pending = savepark.pending_resume(d) if d else None     # before restore_all, which may set the default back
+    except Exception:  # noqa: BLE001
+        pending = None
+    try:
+        if _anything_parked():
             restore_all("his files are built")
     except Exception:  # noqa: BLE001
         _log("restore after the activation: " + traceback.format_exc().splitlines()[-1])
+    try:
+        return _resume(d, pending)
+    except Exception:  # noqa: BLE001
+        _log("loading his save again: " + traceback.format_exc().splitlines()[-1])
+        return ""
+
+
+def _resume(d: str, pending) -> str:
+    pc = _pc()
+    if pc is None or not d or pending is None:
+        return ""
+    was, replacement = pending
+    name = savepark.save_name(was)
+    if not savepark._find(d, name):
+        _log(f"his save {name} is gone: the default stays where it is")
+        savepark.default_restored(d)
+        return ""
+    cur_id = None
+    try:
+        from . import character
+        mgr = character._globals().GetWillowSaveGameManager()
+        cur = mgr.GetCachedPlayerSaveGame(pc.GetMyControllerId())
+        cur_id = int(cur.SaveGameId) if cur is not None else None
+    except Exception:  # noqa: BLE001
+        pass
+    if _fix_default(pc, "his files are built") is None and _profile_id(pc) != was:
+        return ""
+    if cur_id not in (None, 0, replacement):
+        _log(f"his save {name} is the default again; not loaded now: the player chose save {cur_id:04X} meanwhile")
+        return "available"
+    res = pc.LoadGame(name, None, True)
+    _log(f"his save {name} loads as the current character again ({res})")
+    return "loaded"
+
+
+def activation_failed(note: str) -> None:
+    """setup.py: the activation failed: a default moved off his save stays on the other one (his would not load)."""
+    try:
+        d = _player_dir()
+        pending = savepark.pending_resume(d) if d else None
+        if pending is not None:
+            _log(f"his activation failed ({note}): the default save stays {savepark.save_name(pending[1])} until a "
+                 f"launch finds him ready (then {savepark.save_name(pending[0])} is the default again)")
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def on_disable(automated: bool) -> None:
@@ -237,7 +325,7 @@ def after_import(enabled: bool) -> None:
 def _before_default_load(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     """Reads setting 116 next: point it at a save that loads. Only profile settings change; the call runs as it is."""
     try:
-        _fix_default(obj, "main menu default load")
+        _fix_default(obj, "main menu default load", default_load=True)
     except Exception:  # noqa: BLE001
         _log("default load: " + traceback.format_exc().splitlines()[-1])
 

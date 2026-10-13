@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "0.9.0",
+ "version": "0.9.1",
  "block": 64,
  "sources": {
   "tps:WillowGame/CookedPCConsole/GD_Enforcer_Streaming_SF.upk": {
@@ -15010,13 +15010,13 @@
  "targets": [
   {
    "path": "DLC/Wilhelm/Compat/Audio/Audio_Banks_wilhelm.pck",
-   "size": 1277746,
-   "sha1": "cee3f7ad89af88ba02e7e386ede3b81fd86043fd",
+   "size": 1234645,
+   "sha1": "4e9547de15dd66f51668ed9c1dd8c0e753f60731",
    "delta": "DLC__Wilhelm__Compat__Audio__Audio_Banks_wilhelm.pck.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/Audio/Audio_Banks.pck"
    ],
-   "literal": 15275,
+   "literal": 20794,
    "needed": true
   },
   {
@@ -15032,13 +15032,13 @@
   },
   {
    "path": "DLC/Wilhelm/Compat/Audio/English(US)/Audio_Banks_wilhelm.pck",
-   "size": 139208,
-   "sha1": "037d62c42b003a580d4643896788a5f7d0af3649",
+   "size": 130949,
+   "sha1": "f91d751b2be6f9173352233472fd2d36c1553fe0",
    "delta": "DLC__Wilhelm__Compat__Audio__EnglishUS__Audio_Banks_wilhelm.pck.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/Audio/English(US)/Audio_Banks.pck"
    ],
-   "literal": 229,
+   "literal": 721,
    "needed": true
   },
   {
@@ -15095,7 +15095,7 @@
   {
    "path": "DLC/Wilhelm/Compat/Content/GD_Wilhelm_SF.upk",
    "size": 60344876,
-   "sha1": "78c0e8e7bc49343b11918a5664ab01926586b4ee",
+   "sha1": "7c88d3344ebab2ecacaf4010099df3e67e494de0",
    "delta": "DLC__Wilhelm__Compat__Content__GD_Wilhelm_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/GD_Enforcer_Streaming_SF.upk",

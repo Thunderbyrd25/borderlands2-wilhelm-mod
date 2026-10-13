@@ -18,9 +18,21 @@ copies that archetype's BodyClass onto the pawn) must see it, and the stand-ins 
 LoadPlayerPawnDataAsync, which takes it once "GD_Enforcer_Streaming" is in LoadedOnDemandPackageNames (package.py).
 
 Package id 28 (the character mod ID registry: Jack 26, Zane 27): a save records it and the game hangs loading a save
-whose package id no PackageDef has, so it never changes. Registration runs at import (the menu checks the last save
-before any hook fires) and again before every roster read, level start and character-select switch (WillowGlobals is
-rebuilt on level transitions). Hooks answer the licensing checks for his own objects only (matched by name), hand
+whose package id no PackageDef has, so it never changes. Registration runs at import, after every DLC install pass
+(InstallAllDLC POST), right before the main menu's default save load (ConditionalLoadDefaultSaveGame) and before every
+roster read, level start and character-select switch (WillowGlobals is rebuilt on level transitions).
+
+Late Gaige (2026-10-13; a tester who OWNS the Mechromancer pack got "Unloadable Save Data" and a silent Wilhelm): her
+objects (Tulip_Startup_SF) arrive with BL2's DLC install, which can finish after our import. The press-start script
+(decompiled: WillowGFxMoviePressStart.PerformStartupStep) is ordered: step 1 DoDlcEnumeration -> RefreshDLC (or, when
+a refresh is already running, DlcRefreshCompleteFromBusy) -> RefreshDLCComplete -> InstallAllDLC (owned bundles AND
+our compat folder, one InstallDLCs call) -> DlcRefreshComplete -> ... step 4 DoStartupDeviceSelection ->
+NotifyInitialDeviceSelectionComplete -> LoadLastSavedSaveGame -> ConditionalLoadDefaultSaveGame. So every pass of the
+startup sequence has finished before the default-save load: the pass's POST is the earliest point with her objects,
+the default-save hook the last safe one. When her objects are missing at import his package definition (id 28) is
+registered on its own (register_package_def: it needs nothing of hers), so the pass that installs our folder mounts
+his packs (the engine mounts DLC audio per registered package definition); package.py falls back to the batch install
+when the pass ran without it anyway. Hooks answer the licensing checks for his own objects only (matched by name), hand
 out his default save, pass his save's licence check and clear the two "unloaded DLC" gates on loading his save.
 """
 import os
@@ -215,7 +227,45 @@ def _gaige(cls: str, path: str):
     return obj
 
 
-HUD_AA_MOVIE = "AA-Wilhelm"      # TPS's UI_HUD_AAIcons.AA-Wilhelm (WilhelmCopy_UI_HUD_AAIcons in GD_Wilhelm_SF)
+DEFAULT_SAVE_WHY = "default save"
+DLC_PASS_WHY = "DLC install pass"
+EARLY_WHYS = (DEFAULT_SAVE_WHY, DLC_PASS_WHY)      # on the press-start screen, before the main menu
+
+# Repro switch for the late-Gaige launch on a machine where Tulip installs before our import: the file
+# sdk_mods/enforcer_late_tulip.txt (read once per launch). Present: the import registration acts as if Gaige's objects
+# were not resident. Words in it (any order): "nodef" also skips the early package definition (0.9.0's behaviour: the
+# tester's silent session), "nopass" skips the registration after the DLC pass (the default-save hook must do it).
+LATE_FLAG_FILE = os.path.join(GAME_ROOT, "sdk_mods", "enforcer_late_tulip.txt")
+_late = {"flags": None}
+
+
+def late_flags() -> frozenset | None:
+    """The repro switch's words, or None when the file is absent (normal play)."""
+    if _late["flags"] is None:
+        try:
+            with open(LATE_FLAG_FILE, encoding="utf-8", errors="replace") as fh:
+                _late["flags"] = frozenset(fh.read().lower().replace(",", " ").split()) | {"on"}
+        except OSError:
+            _late["flags"] = frozenset()
+    return _late["flags"] or None
+
+
+def _too_early(why: str) -> bool:
+    """No package loads or object constructions yet (his art, his cooldown pool): at import (the engine's startup
+    linking, the Jack mod's "mislinked" crashes), and at the DLC-pass and default-save registrations when they run on
+    the press-start screen, before the main menu (FrontendGFxMovie:Start) has begun; the menu's own pass does them."""
+    if why == "import":
+        return True
+    if why not in EARLY_WHYS:
+        return False
+    try:
+        from . import package
+        return not package.frontend_seen()
+    except Exception:  # noqa: BLE001
+        return True
+
+
+HUD_AA_MOVIE ="AA-Wilhelm"      # TPS's UI_HUD_AAIcons.AA-Wilhelm (WilhelmCopy_UI_HUD_AAIcons in GD_Wilhelm_SF)
 
 
 BAR_TEMPLATE = "GD_PlayerNameId.Soldier"        # Startup: always resident
@@ -340,7 +390,7 @@ def apply_cooldown(why: str = "") -> None:
     Pool_DeathTrapCoolDown (max = her Cooldown_DeathTrap, 60 s): his class gets a copy whose max reads his attribute
     (TPS's 42 s), and Gaige's stays hers (the Jack mod's _ensure_cooldown_pool). Never at import (constructing then
     crashed the Jack mod's launch, "mislinked"); after his package loads and at every registration."""
-    if why == "import":
+    if _too_early(why):
         return
     cd = class_def()
     attr = _find("InventoryAttributeDefinition", COOLDOWN_ATTRIBUTE)
@@ -365,7 +415,7 @@ def _apply_art(name_id, why: str) -> None:
     """His icons and portrait on his name id, from GD_Wilhelm_UI in DLC/Wilhelm (by path); Gaige's stay where the
     package is missing. Never at import: packages loaded during mod init race the engine's startup linking (the Jack
     mod's "mislinked" crashes), so the art waits for the first roster read or level start (the Zane mod's _apply_art)."""
-    if why == "import" or name_id is None:
+    if _too_early(why) or name_id is None:
         return
     cur = name_id.CharacterIconSwfMovie
     if cur is not None and cur._path_name() == ART["CharacterIconSwfMovie"]:
@@ -511,6 +561,7 @@ def _append_once(arr, obj) -> None:
 def register(why: str = "") -> None:
     """Wilhelm on the roster. Idempotent: returns at once when his name id is already in the live roster. Never while
     his files are missing (files_ready)."""
+    _state["wanted"] = True                 # the mod is on: the DLC pass hook may register him (after_dlc_pass)
     if not files_ready():
         return
     g, dlc = _globals(), _dlc_manager()
@@ -534,21 +585,27 @@ def register(why: str = "") -> None:
         _apply_art(boost_name_id(), why)
         _state["registered"] = True
         return
-    gaige_class = _gaige("PlayerClassDefinition", GAIGE_CLASS)
-    gaige_profile = _gaige("PlayerSaveGame", GAIGE_PROFILE)
+    simulated = why == "import" and late_flags() is not None
+    if simulated:
+        gaige_class = gaige_profile = None          # the repro switch: as if her DLC were not installed yet
+    else:
+        gaige_class = _gaige("PlayerClassDefinition", GAIGE_CLASS)
+        gaige_profile = _gaige("PlayerSaveGame", GAIGE_PROFILE)
     gaige_name = gaige_class.CharacterNameId if gaige_class is not None else None
     gaige_class_id = gaige_name.CharacterClassId if gaige_name is not None else None
     if None in (gaige_class, gaige_profile, gaige_name, gaige_class_id):
+        # Gaige's objects are in Tulip_Startup_SF, loaded by BL2's DLC install, which can finish after our import
+        # (owners included: 2026-10-13). Every install pass of the startup sequence ends before the main menu's
+        # default save load (module notes): the pass's POST (after_dlc_pass) and the default-save hook register him
+        # then. His package definition needs nothing of hers and goes on now, so that pass mounts his packs.
         _log_once(f"no-gaige:{why}", f"Gaige's class objects not resident ({GAIGE_CLASS}, {GAIGE_PROFILE}): Wilhelm "
-                                     f"not registered [{why}] (he needs the Mechromancer pack)")
+                                     f"not registered [{why}]" + (" (simulated: enforcer_late_tulip.txt)" if simulated
+                                                                  else "") + "; retried after the DLC install pass")
+        if not (simulated and "nodef" in late_flags()):
+            register_package_def(why)
         return
 
-    package_def = _object("DownloadablePackageDefinition", PACKAGE_DEF)
-    package_def.PackageId = PACKAGE_DEF_ID
-    package_def.PackageMask = 1
-    package_def.PackageDisplayName = "Wilhelm"
-    package_def.DLCName = "Wilhelm"
-    package_def.SeasonPassId = 0
+    package_def = _package_def()
 
     character_def = _object("DownloadableCharacterDefinition", CHARACTER_DEF)
     character_def.PackageDef = package_def
@@ -662,6 +719,68 @@ def boost_class_mod(prof, final: bool = False) -> None:
         _log("boost: his class mods are not resident; the level 30 profile has no class mod")
 
 
+def _package_def():
+    package_def = _object("DownloadablePackageDefinition", PACKAGE_DEF)
+    package_def.PackageId = PACKAGE_DEF_ID
+    package_def.PackageMask = 1
+    package_def.PackageDisplayName = "Wilhelm"
+    package_def.DLCName = "Wilhelm"
+    package_def.SeasonPassId = 0
+    return package_def
+
+
+def _live_dlc_manager():
+    """The live DLC manager even before any DLC character is installed (_dlc_manager wants one in Characters and can
+    hand back the class default then)."""
+    dlc = _dlc_manager()
+    try:
+        if dlc is not None and not dlc.Name.startswith("Default__"):
+            return dlc
+        return next((m for m in unrealsdk.find_all("WillowDownloadableContentManager")
+                     if not m.Name.startswith("Default__")), None)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def package_def_registered() -> bool:
+    """His package definition is on the DLC manager's list (what the engine mounts DLC audio from)."""
+    dlc = _live_dlc_manager()
+    try:
+        return dlc is not None and any(p is not None and p.Name == PACKAGE_DEF for p in dlc.ContentPackages)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def register_package_def(why: str) -> None:
+    """Package definition 28 alone, before Gaige's objects exist (late Tulip install, 2026-10-13): the DLC install pass
+    that installs our folder then mounts his packs as on a normal launch. The roster entries follow at the full
+    registration (the same object: _append_once). Construction and an append, as the import registration always did."""
+    dlc = _live_dlc_manager()
+    if dlc is None:
+        _log_once("no-dlc-manager", f"the DLC manager is not there yet [{why}]: his package definition waits")
+        return
+    try:
+        if package_def_registered():
+            return
+        _append_once(dlc.ContentPackages, _package_def())
+        _log(f"package definition {PACKAGE_DEF_ID} registered ahead of Gaige's objects [{why}] (his audio can mount at "
+             f"the DLC pass)")
+    except Exception:  # noqa: BLE001
+        _log("package definition: " + traceback.format_exc().splitlines()[-1])
+
+
+def after_dlc_pass() -> None:
+    """audio.py's always-on InstallAllDLC POST: the earliest point at which a late Tulip install has put Gaige's objects
+    in (before the main menu's default save load). Only while the mod is on and he is not registered yet."""
+    if not _state.get("wanted") or _state["registered"]:
+        return
+    flags = late_flags()
+    if flags is not None and "nopass" in flags:
+        _log("DLC install pass: registration skipped (enforcer_late_tulip.txt: nopass)")
+        return
+    safe_register(DLC_PASS_WHY)
+
+
 def _register_boost(g, name_id, why: str) -> None:
     """The level 30 entry beside his (idempotent; quiet while the Fight for Sanctuary objects are not resident)."""
     existing = next((n for n in g.PlayerNameIdentifiers if n is not None and n.Name == BOOST_NAME_ID), None)
@@ -740,9 +859,10 @@ def _keep_class(cd) -> None:
         old = cd.SkillTreePath
         cd.SkillTreePath = SKILL_TREE
         _log(f"{CLASS_DEF}.SkillTreePath -> {SKILL_TREE} (was {old})")
-    from . import cybercommando
+    from . import cybercommando, menucam
     cybercommando.keep_cooldown(cd)
     cybercommando.keep_injured_override(cd)
+    menucam.keep_class(cd)
 
 
 def safe_register(why: str) -> None:
@@ -757,6 +877,7 @@ def unregister(why: str) -> str:
     DLC entries stay (a save records package id 28 and the game hangs loading a save no PackageDef claims), and nothing
     is removed while he is the one being played (his pawn and menus read his name id). The re-registration hooks are
     off with the mod; turning it on again registers him through the same objects (_append_once)."""
+    _state["wanted"] = False                # the always-on DLC pass hook leaves him off too
     try:
         from mods_base import get_pc
         pc = get_pc()
@@ -982,6 +1103,23 @@ def _before_select_switch(obj: UObject, args: WrappedStruct, ret, func: BoundFun
     safe_register("character select")
 
 
+@hook("WillowGame.WillowPlayerController:ConditionalLoadDefaultSaveGame", Type.PRE, hook_identifier="enforcer_register_default_save")
+def _before_default_save(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    """The main menu's load of the last-played save (StartupLoadLastSaveGame -> LoadLastSavedSaveGame -> this, which
+    reads profile setting 116 and calls LoadGame; decompiled 2026-10-12). Gaige's objects can arrive with a DLC install
+    pass after our import (owners of her pack included), and in 0.9.0 nothing of ours ran between that pass and this
+    load: BL2's "Unloadable Save Data" popup at every launch while his save was the last played (tester), then he
+    registered at the first roster read and "loads fine". The DLC pass's POST (after_dlc_pass) normally registers him
+    first; this is the last safe point. The call itself runs untouched (a no-op when he is registered already)."""
+    if _state["registered"]:
+        return
+    safe_register(DEFAULT_SAVE_WHY)
+    if not _state["registered"]:
+        _log("the main menu's default save load came before Wilhelm could be registered: a save of his last played "
+             "shows BL2's Unloadable Save Data popup this launch")
+
+
 HOOKS = [_can_play_as, _is_licensed, _is_installed, _can_consume, _package_licensed, _package_installed,
          _content_licensed, _content_installed, _has_purchase_info, _default_save, _licensed_to_save,
-         _clear_unloaded_flag, _fix_load_result, _before_roster_read, _on_level_start, _before_select_switch]
+         _clear_unloaded_flag, _fix_load_result, _before_roster_read, _on_level_start, _before_select_switch,
+         _before_default_save]
