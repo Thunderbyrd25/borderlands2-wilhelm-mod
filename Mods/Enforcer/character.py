@@ -976,6 +976,11 @@ def _licensed_to_save(obj: UObject, args: WrappedStruct, ret, func: BoundFunctio
 @hook("WillowGame.WillowGFxMenuHelperSaveGame:LoadSelectedCharacter", Type.PRE)
 def _clear_unloaded_flag(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     """The first "unloaded DLC" gate: the save list marks a DLC character whose package is not on disk."""
+    try:
+        from . import customs
+        customs.forget_new_picks("an existing character was chosen")
+    except Exception:  # noqa: BLE001
+        pass
     safe_register("load selected character")
     try:
         idx, saves = obj.CurrentSelection, obj.SaveGames

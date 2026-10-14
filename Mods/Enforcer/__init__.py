@@ -24,7 +24,8 @@ from mods_base import build_mod
 
 from . import audio, body, character, classmods, customs, cybercommando, diag, dreadnought, elements, hud, hunterkiller, melee, menucam, package, progression, reactions, recall, saint, saves, setup, throw, vehicles, voice, wolf
 
-__version__ = "0.9.1"
+__author__ = "Isaac"
+__version__ = "0.9.2"
 
 HOOKS = (character.HOOKS + package.HOOKS + customs.HOOKS + body.HOOKS + wolf.HOOKS + audio.HOOKS + saint.HOOKS
          + menucam.HOOKS + hud.HOOKS + voice.HOOKS + throw.HOOKS + reactions.HOOKS + melee.HOOKS + hunterkiller.HOOKS
@@ -98,7 +99,7 @@ _mod = build_mod(
     name="Enforcer",
     description="Wilhelm the Enforcer from Borderlands: The Pre-Sequel as a playable character in Borderlands 2.",
     hooks=HOOKS,
-    options=[*progression.make_options(), customs.make_option(), diag.make_option()],
+    options=[*progression.make_options(), customs.make_option(), cybercommando.make_fist_option(), diag.make_option()],
     on_enable=_on_enable,
     on_disable=_on_disable,
 )

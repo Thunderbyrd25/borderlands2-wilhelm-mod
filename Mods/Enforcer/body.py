@@ -31,11 +31,14 @@ ApplyCharacterClassDefaults reads); the guard below blocks any flip that would s
     enforcer perf [secs]            the mod's cost per part of its frame work, 1 s tick and hooks over secs (10)
     enforcer diag on|off            the "Diagnostic logging" setting (enforcer_diag.log)
     enforcer htk | recall           the Hard to Kill DoT gate / the recall hold and refund
+    enforcer op                     his level, Overpower level and effective level, and the numbers that read them
+                                    (skill damage, Vengeance Cannon, Laser Guided, Wolf / Saint): compare OP0 with OP10
     enforcer com ...                his class mods (classmods.py): status | setup | give <name|rarity|all> [level] |
                                     slots | card | pres | roll <pool> [times] [level] | rot <p> <y> <r>
-    enforcer setup status | path <TPS folder> | build | remove | where
-                                    his game files, built from the player's Pre-Sequel (setup.py / assets.py); remove
-                                    deletes DLC/Wilhelm (saves are kept)
+    enforcer setup status | path <TPS folder> | build | check | remove | where
+                                    his game files, built from the player's Pre-Sequel (setup.py / assets.py); check
+                                    compares the Pre-Sequel's files with the release's; remove deletes DLC/Wilhelm
+                                    (saves are kept)
     enforcer saves status | park | restore
                                     his saves parked outside SaveData while the mod is off (saves.py / savepark.py)
 
@@ -171,9 +174,11 @@ def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
         timed("wolf", lambda: wolf.tick(obj))
         timed("saint", lambda: saint.tick(obj))
         timed("classmods", lambda: classmods.tick(obj))     # any character: libraries, pools, the Chronicler reward
+        timed("fist", cybercommando.keep_fist_damage)      # any character: the host evaluates his punch
         pawn = obj.Pawn
         if is_his_pawn(pawn):
             timed("pawn", lambda: customs.check_pawn(pawn))
+            timed("new picks", lambda: customs.new_picks_tick(pawn))
             timed("cyber", lambda: cybercommando.tick(obj))
         else:
             dreadnought.disarm()                            # Hard to Kill's gate hook: his sessions only
@@ -451,6 +456,10 @@ def _command(line: str, cmd_len: int) -> None:
             from . import elements
             kind = words[1].lower() if len(words) > 1 else "fire"
             _log(elements.dot_self(get_pc(), kind))
+        elif what == "coldwar":
+            from . import elements
+            arg = words[1].lower() if len(words) > 1 else "10"
+            _log(elements.force() if arg == "force" else elements.watch(int(arg) if arg.isdigit() else 10))
         elif what == "standin":
             _log(cybercommando.dress_all("console"))
         elif what == "parts":
@@ -516,6 +525,13 @@ def _command(line: str, cmd_len: int) -> None:
             _log(dreadnought.htk_status())
         elif what == "recall":
             _log("recall: " + recall.status())
+        elif what == "melee":
+            for row in cybercommando.melee_probe(get_pc()):
+                _log("melee: " + row)
+        elif what == "op":
+            from . import oplevel
+            for row in oplevel.probe(get_pc()):
+                _log("op: " + row)
         elif what == "level" and len(words) > 1:
             _log("level: " + _level_up(get_pc(), int(words[1])))
         elif what == "com":
@@ -531,7 +547,7 @@ def _command(line: str, cmd_len: int) -> None:
         else:
             _log("enforcer status | setup <status|path|build|remove> | saves <status|park|restore> | fist | legs | cannon [0|1] | view | parts [fix] | unlocks"
                  " | give <Skin_X|Head_X|pool:Head2> [level] | unlockall | lockall | saint | audio [bind] | dlc | icons"
-                 " | perf [secs] | diag on|off | htk | recall | com <status|setup|give|roll|tubbycheck ...>"
+                 " | perf [secs] | diag on|off | htk | recall | op | melee | coldwar [n|force] | com <status|setup|give|roll|tubbycheck ...>"
                  + (" | dev: zone | saintfx [n|mN] | digiout [s] | hurtwolf | dot [kind]" if dev_mode() else ""))
     except Exception:  # noqa: BLE001
         _log("failed: " + traceback.format_exc())

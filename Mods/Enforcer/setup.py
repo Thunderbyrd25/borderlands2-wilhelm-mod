@@ -26,7 +26,7 @@ Uninstall (the mod turned off in MODS; release installs only -- a dev install, n
   scan's corrupt-flagged entry, then call after_compat_pass) or, at the latest, a few minutes in.
 - on again: on_enable() clears the marker and rebuilds; activation as above.
 
-    enforcer setup status | path <TPS folder> | build | remove        (`enforcer setup where` for the lookup details)
+    enforcer setup status | path <TPS folder> | build | check | remove   (`where`: the lookup; `check`: the TPS files)
 """
 import sys
 import threading
@@ -139,12 +139,23 @@ def _build_audio_first() -> None:
     appends its entry). The packages follow in the paced background build."""
     small = {e["path"] for e in assets.plan()[1] if e["path"].startswith("DLC/Wilhelm/Compat/Audio/")
              or e["path"].endswith(("/contver.bin", "/WillowDlc.ini"))}
-    if not small or assets.find_tps() is None:
+    tps = assets.find_tps()
+    if tps is None:
         return
-    t0 = time.perf_counter()
-    res = assets.build(paths=small)
-    _log(f"audio packs and DLC stamps built at import for the compat pass: {len(res.get('built', []))} of {len(small)} "
-         f"in {time.perf_counter() - t0:.1f}s" + (f"; failed {res.get('failed')}" if res.get("failed") else ""))
+    if small:
+        t0 = time.perf_counter()
+        res = assets.build(paths=small)
+        _log(f"audio packs and DLC stamps built at import for the compat pass: {len(res.get('built', []))} of "
+             f"{len(small)} in {time.perf_counter() - t0:.1f}s" + (f"; failed {res.get('failed')}" if res.get("failed") else ""))
+    # his voice and skill text in the game's other languages (languages.py): before the compat pass too, so the DLC
+    # bundle lists them; a no-op (a stat per file) once they are there
+    try:
+        t0 = time.perf_counter()
+        note = assets.ensure_languages(tps_root=tps)
+        if note:
+            _log(f"other languages: {note} ({time.perf_counter() - t0:.1f}s)")
+    except Exception:  # noqa: BLE001  English stays whatever happens here
+        _log("other languages: " + traceback.format_exc().splitlines()[-1])
 
 
 def _start_build(why: str) -> bool:
@@ -153,18 +164,29 @@ def _start_build(why: str) -> bool:
     ok, todo = assets.plan()
     if not todo:
         return False
-    if assets.find_tps() is None:
+    tps = assets.find_tps()
+    if tps is None:
         _log("Borderlands: The Pre-Sequel was not found, so Wilhelm's files cannot be built. Install it, or tell the mod "
              "where it is: enforcer setup path <folder>")
+        return False
+    # heads / skins made from a Pre-Sequel DLC this PC does not have can never be built here: they stay out (customs
+    # hides them) and do not start a build on every launch; his roster files need only the base game (0.9.2)
+    can = [e for e in todo if e.get("needed") or not assets.missing_sources(e, tps)]
+    if not can:
+        _log(f"{len(todo)} head / skin file(s) need Pre-Sequel DLC files this PC does not have: left out "
+             f"(enforcer setup status)")
         return False
     _state.update(built=None, shown=False, needed=None, needed_handled=False, told_menu=False, bar_first=None,
                   bar_shown=0.0,
                   build_t0=time.perf_counter())
     # all_needed: his heads and skins too before "ready" (previewing one not built yet crashed the game, 2026-10-12)
-    assets.start_background(on_done=_built, on_needed=_needed_built, paced=True, all_needed=True)
+    assets.start_background(on_done=_built, on_needed=_needed_built, paced=True, all_needed=True,
+                            paths={e["path"] for e in can})
     _pump(True)
-    n = len([e for e in todo if e.get("needed")])
-    _log(f"building {len(todo)} of {len(ok) + len(todo)} game files in the background ({why}; {n} of them for the roster)")
+    n = len([e for e in can if e.get("needed")])
+    _log(f"building {len(can)} of {len(ok) + len(todo)} game files in the background ({why}; {n} of them for the roster)"
+         + (f"; {len(todo) - len(can)} head / skin file(s) left out (they need Pre-Sequel DLC files this PC does not "
+            f"have)" if len(can) < len(todo) else ""))
     return True
 
 
@@ -432,7 +454,13 @@ def _report_failures(res: dict, failed: list) -> None:
 
 
 def on_built(res: dict) -> None:
-    """The whole build is done (cosmetics included)."""
+    """The whole build is done (cosmetics included). His heads and skins are looked at again: what was built is listed,
+    what could not be (a source the player's Pre-Sequel lacks, a failed build) stays out, with the reason logged."""
+    try:
+        from . import customs
+        customs.availability_changed("build done")
+    except Exception:  # noqa: BLE001
+        _log("cosmetics after the build: " + traceback.format_exc().splitlines()[-1])
     if res.get("stopped"):
         return
     failed = assets.needed_failures(res)
@@ -440,7 +468,8 @@ def on_built(res: dict) -> None:
         _report_failures(res, failed)
     elif res.get("failed") or res.get("skipped"):
         n = len(res.get("failed", [])) + len(res.get("skipped", []))
-        _log(f"{n} cosmetic file(s) could not be built (heads / skins are left out): enforcer setup status")
+        _log(f"{n} cosmetic file(s) could not be built (those heads / skins are left out, he is playable): "
+             f"enforcer setup status")
     else:
         _log(f"build complete: {len(res.get('built', []))} file(s) in {res.get('seconds', 0):.0f}s; pacing: {pace.report()}")
 
@@ -626,16 +655,41 @@ def after_compat_pass() -> None:
         _purge_now(why + ", after the compat pass")
 
 
+def rebuild_damaged(why: str) -> bool:
+    """customs.ensure_data found one of his head / skin files damaged (not the manifest's size or hash): it is never
+    loaded, and a background build makes it again (any time; the cosmetics build quietly once he is activated)."""
+    if _dev() or assets.busy() or assets.removed():
+        return False
+    started = _start_build(why)
+    _log(f"{why}: " + ("rebuilding it in the background" if started else "could not start a rebuild "
+                                                                        "(enforcer setup status)"))
+    return started
+
+
 # --- console -----------------------------------------------------------------------------------------------------------
 def status() -> str:
     act = _state["activation"] or ("not needed" if _state["ready_at_start"] else "none")
     return f"{assets.status_text()} (at startup: {_state['startup']}; activation: {act})"
 
 
+def cosmetics_status() -> str:
+    """The `enforcer setup status` line on his heads and skins: which are left out, and why."""
+    try:
+        from . import customs
+        av = customs.availability()
+        bad = {k: v for k, v in av.items() if v[0] != "ok"}
+        if not bad:
+            return f"heads and skins: all {len(av)} available"
+        return f"heads and skins: {len(bad)} of {len(av)} unavailable: {customs.unavailable_text(bad)}"
+    except Exception:  # noqa: BLE001
+        return "heads and skins: check failed: " + traceback.format_exc().splitlines()[-1]
+
+
 def command(words: list) -> None:
     what = words[0].lower() if words else "status"
     if what == "status":
         _log(status())
+        _log(cosmetics_status())
     elif what == "where":
         _log(f"game {assets.GAME_ROOT}; TPS {assets.find_tps()}; Steam libraries {assets._steam_libraries()}; "
              f"Epic {assets._epic_installs()[:5]}; GOG {assets._gog_installs()[:5]}")
@@ -654,10 +708,19 @@ def command(words: list) -> None:
             _log("building in the background; enforcer setup status shows how far it is")
         else:
             _log("nothing to build (or the Pre-Sequel was not found: enforcer setup where)")
+    elif what == "check":
+        # every source file against the release's manifest (for a player whose build fails: another version of the
+        # Pre-Sequel, the native Linux one, a damaged install); a few seconds, on this thread
+        try:
+            assets.check_sources(deep=3)
+        except Exception:  # noqa: BLE001
+            _log("check failed: " + traceback.format_exc().splitlines()[-1])
+        for line in assets.take_lines():
+            _log(line)
     elif what == "remove":
         _state.update(activation=None, activated=False, ready_at_start=False)
         assets.stop_background(wait=8.0)
         _pump(False)
         _log(assets.remove("manual")["text"])
     else:
-        _log("enforcer setup status | path <Pre-Sequel folder> | build | remove | where")
+        _log("enforcer setup status | path <Pre-Sequel folder> | build | check | remove | where")

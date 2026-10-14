@@ -30,7 +30,7 @@ from mods_base import hook
 from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from . import character, diag, wolf
+from . import character, diag, oplevel, wolf
 
 MENU_SAINT = ("SkeletalMeshComponent", "GD_Enforcer_Streaming.Pawn_Enforcer.SkeletalMeshComponent_174")
 SAINT_TREE = ("WillowAnimTree", "GD_SupportDrone.Anims.AnimTree_SupportDrone")
@@ -74,7 +74,7 @@ PAWN_AIR_SPEED = 5000.0
 # Saint as a pawn (2026-10-07, user: "AI pawn"): BL2 draws the crosshair target panel (level, "<player>'s Saint", green
 # bar; TPS's) only for ITargetable actors. Spawned from Wolf's permanent archetype (a player-side flying drone pawn), no
 # controller (no AI), Saint's look, an AIClass copy named "Saint" (WillowAIPawn.GetTargetName: AIClass.DefaultDisplayName
-# then MasteredDisplayName "%s's %n" from PlayerMasterPRI), Wilhelm's level, damage blocked.
+# then MasteredDisplayName "%s's %n" from PlayerMasterPRI), Wolf's level (oplevel.pet_level), damage blocked.
 AS_PAWN = True
 SAINT_AICLASS = "AIClass_WilhelmSaint"
 SAINT_NAME = "Saint"
@@ -958,7 +958,8 @@ def _spawn_pawn(pawn, loc, rot, menu, tree):
         ("AIClass", lambda: setattr(actor, "AIClass", _saint_class(arch.AIClass))),
         ("master", lambda: setattr(actor, "PlayerMasterPRI", pc.PlayerReplicationInfo)),
         ("allegiance", lambda: setattr(actor, "Allegiance", pawn.Allegiance)),
-        ("level", lambda: (actor.SetExpLevel(pawn.GetExpLevel()), actor.SetGameStage(pawn.GetExpLevel()))),
+        # BL2's pet level (Deathtrap's rule, which Wolf's factory runs natively): his level + OP at the level cap
+        ("level", lambda: (actor.SetExpLevel(oplevel.pet_level(pawn)), actor.SetGameStage(oplevel.pet_level(pawn)))),
         ("health", lambda: (actor.SetMaxHealth(SAINT_HEALTH), actor.SetHealth(SAINT_HEALTH))),
         ("no shield", lambda: actor.DestroyShieldArmor()),           # Wolf's; TPS's Saint has none (R7.2)
         # his own voice: Wolf's archetype brings Wolf's name tag (PersonalAssistant); Saint's lines answer to

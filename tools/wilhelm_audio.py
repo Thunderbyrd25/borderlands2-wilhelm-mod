@@ -16,6 +16,7 @@ banks reference go into Audio_Streaming_wilhelm.pck (sfx) and each language's.
 The folder is installed as a DLC bundle at runtime (Mods/Enforcer/audio.py, the Jack mod's dlcbundle.py route), with
 contver.bin (our name + Tulip's version stamps) and Config/WillowDlc.ini (PackageId 28).
 """
+import json
 import os
 import shutil
 import struct
@@ -27,6 +28,7 @@ sys.path.insert(0, os.path.join(REPO, "Mods", "Enforcer"))
 sys.path.insert(0, HERE)
 from wwise_bank_tool import Bank, Pck, fnv1_32  # noqa: E402
 import wilhelm_inventory as wi  # noqa: E402
+import languages as langs  # noqa: E402
 
 TPS_AUDIO = os.path.join(wi.TPS_DEFAULT, "WillowGame", "CookedPCConsole", "Audio")
 BL2_TULIP_AUDIO = os.path.join(wi.BL2_DEFAULT, "DLC", "Tulip", "Compat")
@@ -36,32 +38,15 @@ PACKAGE_ID = 28
 OUR_FILE = "GD_Wilhelm_SF"
 TPS_FILE = "GD_Enforcer_Streaming_SF"
 INIT = fnv1_32("Init")
-LANGUAGES = ("English(US)", "French(France)", "German", "Italian", "Japanese", "Spanish(Spain)")
+LANGUAGES = langs.LANGUAGES
 
-# His voice at a BL2 player character's level (players: his lines too quiet, 2026-10-12). Summing Volume along every
-# voice sound's hierarchy plus its output bus chain (the Jack mod's measurement, jack_voice_level.py): Gaige, Maya and
-# Zer0 sit at 0 dB, Axton -3, Salvador -4; Wilhelm -4 in BL2 as in TPS, all of it the Volume -4 on his voice root
-# actor-mixer 0x2ca98bdd (TPS's player-VO mix; Jack's root had the same -4). His buses are Zer0's: spoken lines on
-# 0x1bb66a97 (the callouts sub-bus BL2's Player Callouts setting mutes, as every base character's), grunts and GEN_
-# reacts on its parent 0x2bf5aa34 (his skill quotes too, until CALLOUT_CONTAINERS below), both 0 dB in BL2's Init bank,
-# so the buses stay and only the root volume goes to 0 (+4 dB on every line of his; Wolf and Saint have their own roots
-# and keep TPS's mix).
-VOICE_ROOT = 0x2CA98BDD
-VOICE_ROOT_BUS = 0x2BF5AA34
-VOICE_ROOT_VOLUME = (-4.0, 0.0)     # TPS's value (checked, so a different source is noticed) -> ours
-CALLOUTS_BUS = 0x1BB66A97
-# His skill quotes are not under the spoken-line mixer 0x3608041b but straight under the voice root with his grunts (as
-# in TPS), so the Player Callouts setting muted every other line of his and not these (user, 2026-10-12; the Jack mod's
-# JACK_CALLOUT_CONTAINERS, 2026-10-01). Found by mapping his events -> action targets -> the node that sets their bus:
-# one switch container per event, each sent to the callouts sub-bus. The grunts (pain, pain crit/DOT, death, jump, land,
-# melee, breathing, frozen, lost O2) stay on the parent bus, PL_Menu_Select keeps its own menu bus.
-CALLOUT_CONTAINERS = {
-    0x009ECE2D: "GEN_React_Askill_Generic", 0x2AB08889: "GEN_React_Askill_Double",
-    0x16CB5733: "GEN_React_Askill_Gladiator", 0x1188AE25: "GEN_React_Askill_Lawbringer",
-    0x1804C50D: "GEN_React_Askill_Prototype", 0x30CEB8AA: "GEN_React_VCannon_Activate",
-    0x0323FE40: "GEN_React_TProtocols_Start", 0x3C583547: "GEN_React_TProtocols_End",
-    0x082B4346: "GEN_React_Inspired", 0x1B1DD67D: "PL_Upgrade",
-}
+# His voice level, his skill quotes' bus and their checks live in Mods/Enforcer/languages.py (the player-side builder
+# makes the other languages' packs with the same code; delta_make.py checks it rebuilds the English pair byte for byte).
+VOICE_ROOT, VOICE_ROOT_BUS, VOICE_ROOT_VOLUME = langs.VOICE_ROOT, langs.VOICE_ROOT_BUS, langs.VOICE_ROOT_VOLUME
+CALLOUTS_BUS, CALLOUT_CONTAINERS = langs.CALLOUTS_BUS, langs.CALLOUT_CONTAINERS
+voice_level = langs.voice_level
+callout_routes = langs.callout_routes
+RECIPE = os.path.join(REPO, "work", "audio", "voice_recipe.json")
 
 
 def load(path):
@@ -96,58 +81,6 @@ def port_bank(blob: bytes, suffix: str, remap: dict, bl2_ids: set, tps_ids: set)
     if problems or dangling:
         raise SystemExit("bank does not validate")
     return bank
-
-
-def voice_level(bank: Bank) -> float:
-    """VOICE_ROOT_VOLUME on his voice bank's root actor-mixer; returns the volume it had. Raises when the mixer, its
-    bus or its volume is not TPS's (re-measure before changing anything)."""
-    t, body = next(((t, b) for t, oid, b in bank.objects if oid == VOICE_ROOT), (None, None))
-    if t != 7:
-        raise SystemExit(f"voice bank: actor-mixer {VOICE_ROOT:#x} missing (type {t})")
-    p = 1
-    nfx = body[p]
-    p += 1 + (1 + nfx * 7 if nfx else 0)
-    bus = struct.unpack_from("<I", body, p)[0]
-    p += 8 + 2
-    n = body[p]
-    ids = list(body[p + 1:p + 1 + n])
-    if bus != VOICE_ROOT_BUS or 0 not in ids:
-        raise SystemExit(f"voice bank: {VOICE_ROOT:#x} sends to {bus:#x} with props {ids}; expected bus "
-                         f"{VOICE_ROOT_BUS:#x} and a Volume")
-    old = struct.unpack_from("<f", body, p + 1 + n + 4 * ids.index(0))[0]
-    if abs(old - VOICE_ROOT_VOLUME[0]) > 1e-3 and abs(old - VOICE_ROOT_VOLUME[1]) > 1e-3:
-        raise SystemExit(f"voice bank: {VOICE_ROOT:#x} Volume is {old:.2f}, expected {VOICE_ROOT_VOLUME[0]}")
-    if not bank.set_mixer_route(VOICE_ROOT, VOICE_ROOT_BUS, VOICE_ROOT_VOLUME[1]):
-        raise SystemExit(f"voice bank: {VOICE_ROOT:#x} not set")
-    return old
-
-
-def callout_routes(bank: Bank) -> int:
-    """CALLOUT_CONTAINERS -> CALLOUTS_BUS on his voice bank; returns how many. Raises when a container is missing, is not
-    a direct child of the voice root, or already sends somewhere else (re-map the events before changing anything)."""
-    nodes = {oid: (t, body) for t, oid, body in bank.objects}
-    events = {fnv1_32("Play_VOBD_Cork_Enforcer_" + n) for n in CALLOUT_CONTAINERS.values()}
-    missing = events - set(nodes)
-    if missing:
-        raise SystemExit(f"voice bank: events {sorted(hex(e) for e in missing)} missing")
-    for oid, name in CALLOUT_CONTAINERS.items():
-        t, body = nodes.get(oid, (None, None))
-        if t not in (5, 6, 9):
-            raise SystemExit(f"voice bank: {name} container {oid:#x} missing (type {t})")
-        p = 1
-        nfx = body[p]
-        p += 1 + (1 + nfx * 7 if nfx else 0)
-        bus, parent = struct.unpack_from("<II", body, p)
-        if parent != VOICE_ROOT or bus not in (0, CALLOUTS_BUS):
-            raise SystemExit(f"voice bank: {name} {oid:#x} has parent {parent:#x} bus {bus:#x}; expected the voice root, no bus")
-        ev = nodes[fnv1_32("Play_VOBD_Cork_Enforcer_" + name)][1]
-        targets = {struct.unpack_from("<I", nodes[a][1], 2)[0] for a in
-                   (struct.unpack_from("<I", ev, 4 + 4 * k)[0] for k in range(struct.unpack_from("<I", ev, 0)[0])) if a in nodes}
-        if oid not in targets:
-            raise SystemExit(f"voice bank: event {name} does not play {oid:#x}")
-        if not bank.set_mixer_route(oid, CALLOUTS_BUS):
-            raise SystemExit(f"voice bank: {oid:#x} not set")
-    return len(CALLOUT_CONTAINERS)
 
 
 def stop_saint_jets(bank: Bank) -> int:
@@ -271,6 +204,7 @@ def isolate(bank: Bank, bl2: dict) -> dict:
                 obj[1] = mapping[obj[1]]
         bank.media = type(bank.media)((mapping.get(sid, sid), v) for sid, v in bank.media.items())
     bank.relayout_media()
+    bank.isolate_mapping = mapping      # the player-side builder repeats these decisions for the other languages
     left = [hex(oid) for t, oid, body in bank.objects if t != 4 and oid in bl2 and (t, bytes(body)) not in bl2[oid]]
     left += [hex(sid) for sid, (_, mb) in bank.media.items() if sid in bl2_media and bytes(mb) not in bl2_media[sid]]
     if left:
@@ -368,6 +302,14 @@ def build() -> str:
         print(f"  {lang}: voice root {VOICE_ROOT:#x} Volume {old:+.1f} -> {VOICE_ROOT_VOLUME[1]:+.1f} dB")
         print(f"  {lang}: {callout_routes(voice)} skill-quote containers -> callouts bus {CALLOUTS_BUS:#x}")
         print(f"  {lang}: isolated from BL2's ids: {isolate(voice, bl2)}")
+        if lang == langs.VOICE_LANG:
+            recipe = {"remap": {str(k): v for k, v in sorted(remap.items())},
+                      "renumber": {str(k): v for k, v in sorted(voice.isolate_mapping.items())},
+                      "shape": langs.shape(voice)}
+            os.makedirs(os.path.dirname(RECIPE), exist_ok=True)
+            with open(RECIPE, "w", encoding="utf-8") as fh:
+                json.dump(recipe, fh, indent=1)
+            print(f"  voice recipe for the other languages -> {os.path.relpath(RECIPE, REPO)}")
         write(os.path.join(OUT, "Audio", lang, f"Audio_Banks_{DLC_NAME}.pck"),
               pack_banks(lp, [(voice.bank_id, entry[1], voice.to_bytes())]))
         lstream = load(os.path.join(TPS_AUDIO, lang, "Audio_Streaming.pck"))

@@ -10,6 +10,12 @@ manifest's hash before it is written, so it is byte-identical to the developer's
 A source is described only by the segments a target reads (a package's compressed chunks, a texture cache's chunks, an
 audio pack's entries), each with the sha1 of its bytes on disk: the builder reads, checks and inflates just those, in a
 bounded cache, so a 1.5 GB texture cache or TPS's 79 MB Startup never sits in the 32-bit game's memory whole.
+A segment whose bytes on disk are not the manifest's is read again through the player's file as it describes itself
+(sourceview.py: the same content compressed another way, entries elsewhere, the native Linux Pre-Sequel) and checked
+by its decompressed sha1; a file that really is another version is named with its build fields (version_hint).
+
+His voice and skill text in the game's other languages are not manifest files: ensure_languages (languages.py) makes
+them from the player's own Pre-Sequel languages, after the English ones.
 
 The module is the builder only. Call shape (for the mod, the console and, next, the no-restart first launch):
 
@@ -40,9 +46,11 @@ import traceback
 import zlib
 
 try:
-    from . import pace, upkinflate
+    from . import languages, pace, sourceview, upkinflate
 except ImportError:                                   # dev tools and tests import this as a plain module
+    import languages
     import pace
+    import sourceview
     import upkinflate
 
 TAG = "[Enforcer] setup:"
@@ -148,6 +156,7 @@ def configure(game_root: str | None = None, out_root: str | None = None, assets_
         TPS_PATH_FILE = os.path.join(ASSETS_DIR, "tps_path.txt")
         REMOVED_MARKER = os.path.join(ASSETS_DIR, "removed.txt")
     _manifest = None
+    _index["tps_at"] = -1e9
 
 
 def _say(status, msg: str) -> None:
@@ -201,30 +210,61 @@ def sha1_bytes(data) -> str:
 
 # --- where TPS is (the Jack mod's lookup) ------------------------------------------------------------------------------
 def _is_tps(root: str) -> bool:
-    return bool(root) and os.path.isfile(os.path.join(root, TPS_MARKER))
+    return bool(root) and languages.ci_path(root, *TPS_MARKER.split(os.sep)) is not None
 
 
 def _tps_under(root: str, depth: int = 2) -> str | None:
     """The TPS folder at `root` or up to `depth` folders below it: a store's record can point at a bundle folder that
-    holds the game in a subfolder (the Epic Handsome Collection)."""
+    holds the game in a subfolder (the Epic Handsome Collection), and the native Linux version keeps its game files in
+    BorderlandsPreSequel/steamassets (a Proton BL2 sees it as Z:/home/<user>/.local/share/Steam/...)."""
     if not root or not os.path.isdir(root):
         return None
     if _is_tps(root):
         return root
     if depth <= 0:
         return None
+    linux = languages.ci_path(root, "steamassets")
+    if linux and _is_tps(linux):
+        return linux
     try:
         subs = [os.path.join(root, d) for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)) and not d.startswith(".")]
     except OSError:
         return None
     for sub in subs:
-        if "presequel" in sub.lower().replace(" ", "").replace("-", "") and _is_tps(sub):
-            return sub
+        if "presequel" in sub.lower().replace(" ", "").replace("-", "") and _tps_under(sub, 1):
+            return _tps_under(sub, 1)
     for sub in subs:
         found = _tps_under(sub, depth - 1)
         if found:
             return found
     return None
+
+
+def _unix_to_wine(path: str) -> str:
+    """A Linux path from a Steam library file (/home/me/Games) as Wine shows it (Z: is the Linux root)."""
+    if os.name == "nt" and path.startswith("/"):
+        return "Z:" + path.replace("/", "\\")
+    return path
+
+
+def _linux_steam_roots() -> list:
+    """Steam's folders in the Linux homes a Proton / Wine BL2 can see (Z: is the Linux root): the native client,
+    ~/.steam, the Flatpak and the Snap."""
+    out = []
+    home = "Z:\\home"
+    if os.name != "nt" or not os.path.isdir(home):
+        return out
+    try:
+        homes = [os.path.join(home, h) for h in os.listdir(home)]
+    except OSError:
+        return out
+    for h in homes + ["Z:\\root"]:
+        for rel in (".local/share/Steam", ".steam/steam", ".steam/root", ".var/app/com.valvesoftware.Steam/.local/share/Steam",
+                    "snap/steam/common/.local/share/Steam"):
+            d = os.path.join(h, *rel.split("/"))
+            if os.path.isdir(os.path.join(d, "steamapps")):
+                out.append(os.path.normpath(d))
+    return out
 
 
 def _steam_libraries() -> list:
@@ -246,6 +286,7 @@ def _steam_libraries() -> list:
     steamapps = os.path.abspath(os.path.join(GAME_ROOT, os.pardir, os.pardir))    # <lib>/steamapps/common/Borderlands 2
     if os.path.basename(steamapps).lower() == "steamapps":
         roots.add(os.path.dirname(steamapps))
+    roots.update(_linux_steam_roots())
     libs = set(roots)
     for r in list(roots):
         vdf = os.path.join(r, "steamapps", "libraryfolders.vdf")
@@ -254,7 +295,7 @@ def _steam_libraries() -> list:
                 with open(vdf, encoding="utf-8", errors="replace") as fh:
                     text = fh.read()
                 for m in re.finditer(r'"path"\s+"([^"]+)"', text):
-                    libs.add(os.path.normpath(m.group(1).replace("\\\\", "\\")))
+                    libs.add(os.path.normpath(_unix_to_wine(m.group(1).replace("\\\\", "\\"))))
             except OSError:
                 pass
     return sorted(libs)
@@ -352,7 +393,10 @@ def set_tps_path(path: str) -> str:
 # --- sources ---------------------------------------------------------------------------------------------------------
 class Sources:
     """The player's files the deltas copy from, read segment by segment ([voff, vlen, foff, flen, sha1, codec, extra]),
-    each segment's file bytes checked against the manifest before use."""
+    each segment's file bytes checked against the manifest before use. A segment whose bytes on disk are not the
+    manifest's is read again through the player's own file (sourceview.py: another compression, other offsets, an
+    audio entry elsewhere) and used when its decompressed bytes are the manifest's ("vsha1"); what that took is kept in
+    `notes`, and a file whose content really differs raises SourceMismatch naming its build (the header fields)."""
 
     def __init__(self, tps_root: str):
         self.roots = {"tps": tps_root, "bl2": GAME_ROOT}
@@ -360,6 +404,11 @@ class Sources:
         self.cache = {}          # (sid, segment index) -> bytes, insertion-ordered for eviction
         self.cached = 0
         self.handles = {}
+        self.views = {}          # sid -> sourceview object (or the error that made one impossible)
+        self.view_cache = {}     # (path, chunk) -> payload of the player's own chunks
+        self.notes = {}          # sid -> set of what the fallback did ("same contents, compressed differently", ...)
+        self.mismatched = {}     # sid -> why: a file whose content is not the release's
+        self.bad = set()         # (sid, segment index) the fallback could not find
 
     def close(self) -> None:
         for fh in self.handles.values():
@@ -367,7 +416,12 @@ class Sources:
                 fh.close()
             except OSError:
                 pass
+        for v in self.views.values():
+            if hasattr(v, "close"):
+                v.close()
         self.handles.clear()
+        self.views.clear()
+        self.view_cache.clear()
         self.cache.clear()
         self.cached = 0
 
@@ -378,8 +432,8 @@ class Sources:
         root = self.roots[entry["store"]]
         found = None
         for rel in entry["paths"]:
-            p = os.path.join(root, *rel.split("/"))
-            if os.path.isfile(p):
+            p = languages.ci_path(root, *rel.split("/"))         # exact first, then without regard to case
+            if p and os.path.isfile(p):
                 found = p
                 break
         self.paths[sid] = found
@@ -404,8 +458,8 @@ class Sources:
         else:
             raw = self._file_bytes(sid, foff, flen)
             if len(raw) != flen or hashlib.sha1(raw).hexdigest() != digest:
-                raise SourceMismatch(sid, f"bytes at {foff} are not the expected data")
-            if codec == "raw":
+                data = self._fallback(sid, k)
+            elif codec == "raw":
                 data = raw
             elif codec == "chunk":
                 data = upkinflate.inflate_chunk(raw, 0)[0]
@@ -425,6 +479,93 @@ class Sources:
             old = next(iter(self.cache))
             self.cached -= len(self.cache.pop(old))
         return data
+
+    # -- a segment not where (or not how) the manifest says: the player's file as it describes itself ---------------
+    def _view(self, sid: str):
+        v = self.views.get(sid)
+        if v is None:
+            kind = manifest()["sources"][sid].get("kind", "package")
+            try:
+                v = sourceview.PckView(self.resolve(sid)) if kind == "pck" else sourceview.PackageView(self.resolve(sid))
+            except (OSError, ValueError, struct.error) as ex:
+                v = ex
+            self.views[sid] = v
+        if isinstance(v, Exception):
+            raise SourceMismatch(sid, f"cannot be read ({v})")
+        return v
+
+    def _note(self, sid: str, what: str) -> None:
+        self.notes.setdefault(sid, set()).add(what)
+
+    def _differs(self, sid: str, where: str):
+        src = manifest()["sources"][sid]
+        fields = None
+        if src.get("kind", "").startswith("package"):
+            try:
+                fields = self._view(sid).fields
+            except SourceMismatch:
+                pass
+        why = (f"its contents differ from the release's {where}, not only in how it is compressed: this is another "
+               f"version of the file" + (f" ({sourceview.describe(fields, src.get('header'))})" if fields else ""))
+        self.mismatched[sid] = why
+        return SourceMismatch(sid, why, plain=True)
+
+    def _fallback(self, sid: str, k: int) -> bytes:
+        """_relocate once per segment: a segment found to differ is not inflated again for the next target."""
+        if (sid, k) in self.bad:
+            raise SourceMismatch(sid, self.mismatched.get(sid, "not the expected data"), plain=True)
+        try:
+            return self._relocate(sid, k)
+        except SourceMismatch:
+            self.bad.add((sid, k))
+            raise
+
+    def _relocate(self, sid: str, k: int) -> bytes:
+        src = manifest()["sources"][sid]
+        voff, vlen, foff, flen, digest, codec, extra = src["segments"][k]
+        vsha = (src.get("vsha1") or [None] * len(src["segments"]))[k]
+        kind = src.get("kind", "package")
+        pace.checkpoint()
+        if kind == "pck":
+            ids = src.get("ids") or []
+            fid = ids[k] if k < len(ids) else None
+            data = self._view(sid).read(fid) if fid is not None else None
+            if data is not None and len(data) == flen and hashlib.sha1(data).hexdigest() == digest:
+                self._note(sid, "its entries sit elsewhere in the pack")
+                return data
+            raise self._differs(sid, f"(entry {fid:#x})" if fid is not None else f"at {foff}")
+        if kind == "tfc":
+            data = sourceview.tfc_chunk(self.resolve(sid), foff, flen)
+            if data is not None and vsha and len(data) == vlen and hashlib.sha1(data).hexdigest() == vsha:
+                self._note(sid, "same contents, compressed differently")
+                return data
+            raise self._differs(sid, f"at {foff}")
+        view = self._view(sid)
+        if codec == "summary":
+            data = view.virtual_summary(vlen)
+            if len(data) == vlen:
+                if vsha and hashlib.sha1(data).hexdigest() == vsha:
+                    self._note(sid, "same header, compressed differently")
+                else:
+                    # a field differs (GUID, engine or cooker version): the target may not copy it; its sha1 decides
+                    self._note(sid, f"header fields differ ({sourceview.describe(view.fields, src.get('header'))})")
+                return data
+            raise self._differs(sid, "in its header (another length)")
+        if not vsha:
+            raise SourceMismatch(sid, f"bytes at {foff} are not the expected data")
+        ours = src.get("name_offset")
+        shift = (view.name_offset - ours) if ours is not None and view.name_offset is not None else 0
+        for at in [voff] + ([voff + shift] if shift and voff >= ours else []):
+            try:
+                data = view.read(at, vlen, self.view_cache)
+            except (OSError, ValueError, struct.error, IndexError, zlib.error) as ex:
+                raise SourceMismatch(sid, f"cannot be read at {at} ({ex})")
+            while len(self.view_cache) > 8:                  # the player's own chunks: a few at a time
+                self.view_cache.pop(next(iter(self.view_cache)))
+            if hashlib.sha1(data).hexdigest() == vsha:
+                self._note(sid, "same contents, compressed differently" + (f", {shift:+d} bytes along" if at != voff else ""))
+                return data
+        raise self._differs(sid, f"at {voff}")
 
     def read(self, sid: str, off: int, length: int) -> bytes:
         segs = manifest()["sources"][sid]["segments"]
@@ -451,8 +592,9 @@ class Sources:
 
 
 class SourceMismatch(ValueError):
-    def __init__(self, sid: str, why: str):
-        super().__init__(f"{sid.split(':', 1)[1]}: {why} (your copy differs from the one the release was made with)")
+    def __init__(self, sid: str, why: str, plain: bool = False):
+        super().__init__(f"{sid.split(':', 1)[1]}: {why}" + ("" if plain else
+                                                           " (your copy differs from the one the release was made with)"))
         self.sid = sid
 
 
@@ -583,6 +725,119 @@ def plan(paths=None) -> tuple:
     return ok, todo
 
 
+# --- one built file, before the mod loads it (customs.py's heads and skins) ----------------------------------------------
+# A package the engine cannot read in full is a fatal "I/O failure operating on '<package>'" dialog, not a Python
+# exception (0.9.1, a player wearing CD_Wilhelm_Head_Ma_Enf04: the file was there, so it was loaded). So a file of ours
+# is loaded only when it is the manifest's file, size and sha1 (target_ok: a stat once the record has it); never while
+# the build has it in hand; and a file that is missing says why (its sources, the last build's result).
+DLC_NAMES = {"tps": {"Marigold": "The Claptastic Voyage", "Petunia": "the Holodome Onslaught",
+                     "Crocus": "the Lady Hammerlock pack", "Quince": "the Handsome Jack Doppelganger pack"},
+             "bl2": {"Tulip": "the Mechromancer pack"}}
+STORE_NAMES = {"tps": "the Pre-Sequel", "bl2": "Borderlands 2"}
+_index = {"manifest": None, "by_path": {}, "tps": None, "tps_at": -1e9}
+
+
+def entry_for(rel: str) -> dict | None:
+    """The manifest's target entry for a path relative to the game folder ('DLC/Wilhelm/...'), None without one."""
+    if not has_manifest():
+        return None
+    m = manifest()
+    if _index["manifest"] is not m:
+        _index["manifest"] = m
+        _index["by_path"] = {e["path"].lower(): e for e in m["targets"]}
+    return _index["by_path"].get(rel.replace("\\", "/").lower())
+
+
+def _tps_cached() -> str | None:
+    """find_tps() at most every 30 s (it reads the registry and probes drives)."""
+    if time.monotonic() - _index["tps_at"] > 30.0:
+        _index["tps"] = find_tps()
+        _index["tps_at"] = time.monotonic()
+        _index["present"] = {}
+    return _index["tps"]
+
+
+def missing_sources(entry: dict, tps_root: str | None = None) -> list:
+    """The source ids of `entry` that are not on this PC (the Pre-Sequel's and Borderlands 2's own files)."""
+    roots = {"tps": tps_root or _tps_cached(), "bl2": GAME_ROOT}
+    seen = _index.setdefault("present", {})                 # (root, sid) -> on disk; 85 targets share their sources
+    out = []
+    for sid in entry_sources(entry):
+        src = manifest()["sources"].get(sid, {})
+        root = roots.get(src.get("store", sid.split(":", 1)[0]))
+        key = (root, sid)
+        if key not in seen:
+            seen[key] = bool(root) and any(os.path.isfile(languages.ci_path(root, *rel.split("/")) or "")
+                                           for rel in src.get("paths", []))
+        if not seen[key]:
+            out.append(sid)
+    return out
+
+
+def needs_text(sids: list) -> str:
+    """'needs the Pre-Sequel's The Claptastic Voyage files (DLC/Marigold)' for missing source ids, grouped by DLC."""
+    groups = []
+    for sid in sids:
+        store, rel = sid.split(":", 1) if ":" in sid else ("tps", sid)
+        parts = rel.split("/")
+        if parts[0] == "DLC" and len(parts) > 1:
+            name = DLC_NAMES.get(store, {}).get(parts[1], parts[1])
+            text = f"{STORE_NAMES.get(store, store)}'s {name} files (DLC/{parts[1]})"
+        else:
+            text = f"{STORE_NAMES.get(store, store)}'s {rel}"
+        if text not in groups:
+            groups.append(text)
+    return "needs " + ", ".join(groups[:3]) + (f" and {len(groups) - 3} more" if len(groups) > 3 else "")
+
+
+def why_not_built(entry: dict) -> str:
+    """Why a target is not on disk: the last build's word for it, else its missing sources, else not built yet."""
+    for p, why in _last.get("failed", []):
+        if p == entry["path"]:
+            return f"its build failed: {why}"
+    gone = missing_sources(entry)
+    if gone:
+        return needs_text(gone)
+    for p, why in _last.get("skipped", []):
+        if p == entry["path"]:
+            return f"not built: {why}"
+    if _tps_cached() is None:
+        return "not built: the Pre-Sequel was not found (enforcer setup path <folder>)"
+    return "not built yet (enforcer setup build)"
+
+
+def file_state(rel: str, verify: bool = True, state: dict | None = None) -> tuple:
+    """(status, why) of one file of ours: "ok", "building" (the running build has it to write), "missing" or
+    "damaged" (not the manifest's size or sha1: an interrupted copy, a disk or antivirus fault, an old build).
+    verify=False checks presence and size only (cheap, for lists); True also the hash (a stat once recorded). A path
+    the manifest does not list (a dev install) is checked for presence and the package magic only."""
+    p = target_path(rel)
+    if pending(p):
+        return "building", "still being built"
+    entry = entry_for(rel)
+    try:
+        st = os.stat(p)
+    except OSError:
+        return "missing", (why_not_built(entry) if entry is not None else "not installed")
+    if entry is None:
+        try:
+            with open(p, "rb") as fh:
+                magic = fh.read(4)
+        except OSError as ex:
+            return "damaged", f"unreadable ({ex.strerror or ex})"
+        return ("ok", "") if magic == b"\xc1\x83\x2a\x9e" else ("damaged", "not a package file")
+    if st.st_size != entry["size"]:
+        return "damaged", f"{st.st_size} bytes instead of {entry['size']} (a partial or damaged file)"
+    if verify:
+        try:
+            good = target_ok(entry, state, record=not busy())
+        except OSError as ex:
+            return "damaged", f"unreadable ({ex.strerror or ex})"
+        if not good:
+            return "damaged", "its contents are not the release's (hash mismatch)"
+    return "ok", ""
+
+
 def needed_ready() -> bool | None:
     """The files his roster entry needs (manifest "needed") are present and current; None without a manifest (a dev
     install: tools/install.py put the files, the caller checks them itself)."""
@@ -593,6 +848,108 @@ def needed_ready() -> bool | None:
     state = read_state()
     record = not busy()                 # the build thread owns the record while it runs (one writer)
     return all(target_ok(e, state, record=record) for e in manifest()["targets"] if e.get("needed"))
+
+
+# --- the other languages (languages.py) -------------------------------------------------------------------------------
+def compat_dir() -> str:
+    return os.path.join(OUT_ROOT, *DLC_REL.split("/"), "Compat")
+
+
+def ensure_languages(status=None, tps_root: str | None = None) -> str:
+    """His voice in every other language folder BL2 has (TPS's lines of that language when the player has them, else
+    English) and TPS's skill text in every language it has, next to the release's English files. Under a second per
+    language the first time, a stat per file after (stamped). Returns a one-line summary ("" when nothing applies)."""
+    if not has_manifest() or removed():
+        return ""
+    m = manifest()
+    recipe = m.get("voice")
+    english = [e for e in m["targets"] if "/Audio/English(US)/" in e["path"]]
+    tps = tps_root or find_tps()
+    parts = []
+
+    def log(line: str) -> None:
+        _say(status, line)
+    state = read_state()
+    if recipe and english and all(target_ok(e, state, record=not busy()) for e in english):
+        done = languages.ensure_voice(tps, GAME_ROOT, compat_dir(), recipe, [e["sha1"] for e in english], log)
+        own = [lang for lang, got in done if got == "tps"]
+        eng = [lang for lang, got in done if got != "tps"]
+        if own:
+            parts.append(f"his voice in {', '.join(own)}")
+        if eng:
+            parts.append(f"English voice for {', '.join(eng)} (the Pre-Sequel has no voice files for them here)")
+    if tps:
+        text = languages.ensure_text(tps, compat_dir(), log)
+        if text:
+            parts.append(f"skill text in {', '.join(text)}")
+    return "; ".join(parts)
+
+
+def check_sources(status=None, deep: int = 3) -> list:
+    """`enforcer setup check`: every source file the release reads, against the manifest: present, its segments as on
+    the developer's disk, or the same content stored another way, or another version (with its header fields beside
+    the release's). The first `deep` files that differ on disk are also read through their own tables (inflating)."""
+    lines = []
+
+    def say(line: str) -> None:
+        lines.append(line)
+        _say(status, line)
+    if not has_manifest():
+        say("no assets manifest (a development install)")
+        return lines
+    tps = find_tps()
+    say(f"Pre-Sequel: {tps or 'not found'}" + (" (the native Linux version)" if linux_tps(tps) else "")
+        + f"; the release was made from build {(manifest().get('tps_build') or {}).get('steam', '?')} (Windows, Steam)")
+    sources = Sources(tps)
+    counts = {"ok": 0, "missing": 0, "other": 0, "differs": 0}
+    try:
+        for sid, src in sorted(manifest()["sources"].items()):
+            pace.checkpoint()
+            path = sources.resolve(sid) if (src["store"] != "tps" or tps) else None
+            name = sid.split(":", 1)[1]
+            if path is None:
+                counts["missing"] += 1
+                say(f"missing: {name}")
+                continue
+            bad = []
+            for k, seg in enumerate(src["segments"]):
+                voff, vlen, foff, flen, digest, codec, extra = seg
+                if codec in ("zlib", "copy"):
+                    continue
+                raw = sources._file_bytes(sid, foff, flen)
+                if len(raw) != flen or hashlib.sha1(raw).hexdigest() != digest:
+                    bad.append(k)
+            if not bad:
+                counts["ok"] += 1
+                continue
+            head = ""
+            if src.get("kind", "").startswith("package"):
+                try:
+                    head = "; " + sourceview.describe(sources._view(sid).fields, src.get("header"))
+                except SourceMismatch as ex:
+                    head = f"; {ex}"
+            verdict = f"{len(bad)} of {len(src['segments'])} segments not as on the developer's disk"
+            if deep > 0:
+                deep -= 1
+                try:
+                    for k in bad:
+                        sources._segment(sid, k)
+                    verdict += f"; the same content stored another way ({'; '.join(sorted(sources.notes.get(sid, ())))})"
+                    counts["other"] += 1
+                except SourceMismatch as ex:
+                    verdict += f"; DIFFERENT: {str(ex).split(': ', 1)[-1]}"
+                    counts["differs"] += 1
+                sources.cache.clear()
+                sources.cached = 0
+            else:
+                counts["differs"] += 1
+            say(f"{name}: {verdict}{head}")
+    finally:
+        sources.close()
+    say(f"{counts['ok']} source files as the release expects, {counts['other']} stored another way, "
+        f"{counts['differs']} not (or not checked deeply), {counts['missing']} missing"
+        + (f". {version_hint(tps)}" if counts["differs"] else ""))
+    return lines
 
 
 # --- building ----------------------------------------------------------------------------------------------------------
@@ -606,6 +963,20 @@ def _write_file(entry: dict, data: bytes) -> bool:
         fh.write(data)
     os.replace(tmp, p)
     return created
+
+
+def _drop_bad(entry: dict) -> str:
+    """A target this build could not make, still on disk from before: it is not the manifest's file (plan() put it in
+    the to-do list), so it goes, and nothing (the engine's by-name lookup included) can read it. Not one the game has
+    open (WinError 32): that one stays, and the mod never loads it by path (file_state)."""
+    p = target_path(entry)
+    if "/CD_Wilhelm_" not in entry["path"] or not os.path.exists(p):
+        return ""                 # his heads and skins only: the roster's files have their own gate (needed_ready)
+    try:
+        os.remove(p)
+        return "; the old file there (not the release's) was deleted"
+    except OSError as ex:
+        return f"; the old file there (not the release's) is kept: {ex.strerror or ex}"
 
 
 def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None, on_needed=None, all_needed=False):
@@ -688,15 +1059,19 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None, 
                                  cur_u0=_progress["units"], recipe_c0=None)
             gone = [sid for sid in entry_sources(e) if sources.resolve(sid) is None]
             if gone:
-                why = "needs " + ", ".join(g.split(":", 1)[1] for g in gone[:3])
+                why = needs_text(gone)           # skipped cleanly: a cosmetic is left out, never half-written
                 result["skipped"].append((e["path"], why))
-                _say(status, f"skipped {e['path']}: {why}")
+                _say(status, f"skipped {e['path']}: {why}" + _drop_bad(e))
             else:
                 t1 = time.time()
                 try:
                     data = build_bytes(e, sources)
                     if len(data) != e["size"] or sha1_bytes(data) != e["sha1"]:
-                        raise ValueError(f"built {len(data)} B, hash mismatch (a source file differs from the one the release was made with)")
+                        read = [f"{sid.rsplit('/', 1)[-1]}: {'; '.join(sorted(sources.notes[sid]))}"
+                                for sid in entry_sources(e) if sid in sources.notes]
+                        raise ValueError(f"built {len(data)} B, hash mismatch (a source file differs from the one the "
+                                         f"release was made with" + (f"; read another way: {', '.join(read[:3])}" if read
+                                                                     else "") + ")")
                     if _write_file(e, data):
                         result["created"].append(e["path"])
                     _record(e, state)
@@ -711,7 +1086,7 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None, 
                 except Exception as ex:  # noqa: BLE001
                     msg = str(ex) if isinstance(ex, (ValueError, OSError)) else traceback.format_exc().splitlines()[-1]
                     result["failed"].append((e["path"], msg))
-                    _say(status, f"FAILED {e['path']}: {msg}")
+                    _say(status, f"FAILED {e['path']}: {msg}" + _drop_bad(e))
             with _lock:
                 _progress["done"] += 1
                 if _roster(e):
@@ -727,6 +1102,8 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None, 
             needed_step(e["path"])
             yield result
     finally:
+        for line in source_report(sources, tps):
+            _say(status, line)
         sources.close()
         with _lock:
             _progress.update({"phase": "done", "current": ""})
@@ -736,6 +1113,37 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None, 
         _last.update(result)
         _say(status, f"{len(result['built'])} built, {len(result['failed'])} failed, {len(result['skipped'])} skipped "
                      f"in {result['seconds']:.0f}s")
+
+
+def linux_tps(tps: str | None) -> bool:
+    """The native Linux version of the Pre-Sequel (its game files in BorderlandsPreSequel/steamassets)."""
+    return bool(tps) and "steamassets" in tps.replace("\\", "/").lower().split("/")
+
+
+def version_hint(tps: str | None) -> str:
+    """What to do about Pre-Sequel files of another version."""
+    build = (manifest().get("tps_build") or {}).get("steam") if has_manifest() else None
+    made = f"the Windows Steam version of the Pre-Sequel{f' (build {build})' if build else ''}"
+    if linux_tps(tps):
+        return (f"this is the native Linux version of the Pre-Sequel, whose files are not those of {made}, which the "
+                f"release was made from. In Steam: the Pre-Sequel > Properties > Compatibility > 'Force the use of a "
+                f"specific Steam Play compatibility tool' (any Proton): Steam then installs the Windows version in the "
+                f"same folder (no need to play it). Then start Borderlands 2 again, or type enforcer setup build")
+    return (f"the release was made from {made}; verify the Pre-Sequel's files in Steam (Properties > Installed Files "
+            f"> Verify integrity), then enforcer setup build")
+
+
+def source_report(sources: Sources, tps: str | None) -> list:
+    """The build's lines on sources read another way, or of another version (one line per file, then the hint)."""
+    out = []
+    for sid, notes in sorted(sources.notes.items()):
+        if sid not in sources.mismatched:
+            out.append(f"read another way: {sid.split(':', 1)[1]}: {'; '.join(sorted(notes))}")
+    if sources.mismatched:
+        names = sorted(sid.rsplit("/", 1)[-1] for sid in sources.mismatched)
+        out.append(f"{len(names)} Pre-Sequel file(s) on this PC are another version than the release's "
+                   f"({', '.join(names[:4])}{' ...' if len(names) > 4 else ''}): {version_hint(tps)}")
+    return out
 
 
 def build(status=None, paths=None, tps_root=None, stop=None, on_needed=None, all_needed=False) -> dict:

@@ -970,7 +970,6 @@ VC_ACTIVE = SKILLS + "VengeanceCannon_Active"
 VC_PROJECTILE = "GD_Enforcer_Skills.Projectiles.Projectile_VengeanceCannon"
 VC_INTERVAL = 0.7
 VC_DAMAGE_SCALE, VC_STATUS_SCALE = 3.2, 0.3
-WEAPON_DAMAGE = ("AttributeInitializationDefinition", "GD_Balance_HealthAndDamage.HealthAndDamage.Init_WeaponDamage")
 VC_SOUND = "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_VengeanceCannon_"
 VC_FIRE_SOUND = "WilhelmCopy_Ake_Cork_FX_Player_Enforcer.Ak_Play_Cork_FX_Enforcer_Vengeance_Fire"
 VC_AIM = 6000.0
@@ -1368,17 +1367,15 @@ def _vc_sound(pawn, which: str) -> None:
 
 
 def _vc_damage(pc):
-    init = _find(*WEAPON_DAMAGE)
-    if init is None:
+    """(shot, status) damage: Init_WeaponDamage x 3.2 / x 0.3 for a weapon of his effective level. TPS spawns the
+    cannon at his GetGameStage (SpawnAndGiveScriptedWeapon), his level + OP at the cap; this read the HELD gun's
+    level before 0.9.2 (oplevel.py)."""
+    from . import oplevel
+    pawn = pc.Pawn
+    if pawn is None:
         return (0.0, 0.0)
-    ev = unrealsdk.find_class("AttributeInitializationDefinition").ClassDefaultObject
-    out = []
-    for scale in (VC_DAMAGE_SCALE, VC_STATUS_SCALE):
-        data = unrealsdk.make_struct("AttributeInitializationData", BaseValueConstant=1.0, BaseValueAttribute=None,
-                                     InitializationDefinition=init, BaseValueScaleConstant=scale)
-        r = ev.EvaluateInitializationData(InitializationData=data, ContextSource=pc.Pawn)
-        out.append(float(r[0] if isinstance(r, tuple) else r))
-    return tuple(out)
+    level = oplevel.pet_level(pawn)
+    return tuple(oplevel.weapon_damage(pawn, level, scale) for scale in (VC_DAMAGE_SCALE, VC_STATUS_SCALE))
 
 
 def _vc_dress(proj) -> None:
@@ -1537,6 +1534,157 @@ def capture_projectile(obj) -> None:
         _vc["capture"].append(obj)
     if _dfa["capture"] is not None:
         _dfa["capture"].append(obj)
+
+
+# ---------------------------------------------------------------- Power Fist + roid shields
+# Report (0.9.2): "Power Fist doesn't apply Roid shield damage." A roid shield's bonus is data, not native: its
+# Roid_Shield_Skill (active while the shield is down) PostAdds D_Attributes.Shield.RoidMeleeDamage to the pawn's
+# InstigatedMeleeDamageAddedBuff, and only Init_PlayerMeleeDamage reads that buff (its formula: 2.5 x
+# Init_PlayerMeleeDamageBase + buff; BL2 and TPS identical). The normal punch's MeleeDefinition takes
+# Init_PlayerMeleeDamage, so it has the bonus; Power Fist's (BehaviorData_PowerfistMeleeData, TPS as shipped) takes
+# Init_PlayerSkillDamage x10, which has no buff term. The % melee bonuses (InstigatedMeleeDamageModifier: class mods,
+# relics, skills) already applied to it: its damage source is WillowDmgSource_Melee, which the game scales natively.
+# Fix: the punch's damage becomes its own formula, 10 x skill damage + the melee added buff (the roid bonus once,
+# unscaled, as the normal punch adds it). Same data path as BL2's own melee; nothing dealt or changed in a hook.
+FIST_MELEE_NODE = ("Behavior_MeleeAttack", "GD_Enforcer_Skills.Misc.SpecialMove_PowerFist_Master.Behavior_MeleeAttack_0")
+MELEE_ADDED_BUFF = ("AttributeDefinition", "D_Attributes.DamageSourceModifiers.InstigatedMeleeDamageAddedBuff")
+MELEE_MODIFIER = ("AttributeDefinition", "D_Attributes.DamageSourceModifiers.InstigatedMeleeDamageModifier")
+ROID_DAMAGE = ("AttributeDefinition", "D_Attributes.Shield.RoidMeleeDamage")
+PLAYER_MELEE = ("AttributeInitializationDefinition", "GD_Balance_HealthAndDamage.HealthAndDamage.Init_PlayerMeleeDamage")
+FIST_INIT_NAME = "Init_PowerFistDamage_Wilhelm"
+FIST_SCALE = 10.0                       # TPS: BehaviorData_PowerfistMeleeData.Damage, Init_PlayerSkillDamage x10
+
+
+def _aid(const=0.0, attr=None, init=None, scale=1.0):
+    """An AttributeInitializationData with every field set (make_struct zero-fills: scale would be 0)."""
+    return unrealsdk.make_struct("AttributeInitializationData", BaseValueConstant=const, BaseValueAttribute=attr,
+                                 InitializationDefinition=init, BaseValueScaleConstant=scale)
+
+
+def _fist_melee_def():
+    node = _find(*FIST_MELEE_NODE)
+    return node.MeleeDefinition if node is not None else None
+
+
+def keep_fist_damage() -> None:
+    """From the 1 s tick (any character: the host evaluates the punch). Re-applied when his package (re)loads."""
+    try:
+        _keep_fist_damage()
+    except Exception:  # noqa: BLE001
+        _log_once("fist-dmg-fail", "Power Fist roid bonus failed: " + traceback.format_exc().splitlines()[-1])
+
+
+# The roid bonus is our addition: TPS's own data gives Power Fist none, so it is a setting, off by default (user,
+# 2026-10-14). Off: the punch keeps TPS's 10 x Init_PlayerSkillDamage (restored if it was switched on).
+_fist_roid = {"option": None}
+
+
+def make_fist_option():
+    from mods_base import BoolOption
+    from .customs import _on_change_kwarg
+
+    def changed(_option, _value) -> None:
+        keep_fist_damage()
+
+    _fist_roid["option"] = BoolOption(
+        "Power Fist uses Roid shields", False, "On", "Off",
+        description="Adds a Roid shield's melee bonus to Power Fist punches. The Pre-Sequel doesn't.",
+        **_on_change_kwarg(changed))
+    return _fist_roid["option"]
+
+
+def _fist_roid_on() -> bool:
+    opt = _fist_roid["option"]
+    return bool(opt is not None and opt.value)
+
+
+def _keep_fist_damage() -> None:
+    md = _fist_melee_def()
+    if md is None:
+        return
+    dmg = md.Damage
+    cur = dmg.InitializationDefinition
+    ours = cur is not None and cur.Name == FIST_INIT_NAME
+    if not _fist_roid_on():
+        if ours:        # back to TPS's formula: the skill-damage init and scale our formula multiplied
+            m = cur.ValueFormula.Multiplier
+            md.Damage = _aid(init=m.InitializationDefinition, scale=float(m.BaseValueScaleConstant) or FIST_SCALE)
+            _log_once("fist-dmg-off", "Power Fist damage: TPS's formula (roid shields setting off)")
+        return
+    if ours:
+        return
+    buff = _find(*MELEE_ADDED_BUFF)
+    skill = cur if cur is not None else _find(*SKILL_DAMAGE)
+    if buff is None or skill is None:
+        _log_once("fist-dmg-missing", f"Power Fist roid bonus not set (buff {buff is not None}, skill {skill is not None})")
+        return
+    scale = float(dmg.BaseValueScaleConstant) or FIST_SCALE
+    init = _find("AttributeInitializationDefinition", f"{md._path_name()}.{FIST_INIT_NAME}")
+    if init is None:
+        init = unrealsdk.construct_object("AttributeInitializationDefinition", md, FIST_INIT_NAME, 0, None)
+    f = init.ValueFormula
+    f.bEnabled = True
+    f.Multiplier = _aid(init=skill, scale=scale)    # Multiplier x Level ^ Power + Offset
+    f.Level = _aid(const=1.0)
+    f.Power = _aid(const=1.0)
+    f.Offset = _aid(attr=buff)
+    init.ValueFormula = f
+    md.Damage = _aid(init=init)
+    _log_once("fist-dmg", f"Power Fist damage: {scale:g} x {skill.Name} + {buff.Name} (roid shields)")
+
+
+def _attr(path, ctx):
+    a = _find(*path)
+    if a is None or ctx is None:
+        return None
+    r = a.GetValue(ctx)
+    return float(r[0] if isinstance(r, tuple) else r)
+
+
+def melee_probe(pc) -> list:
+    """`enforcer melee`: the punch numbers, to compare with and without the shield, Power Fist ready or not."""
+    pawn = pc.Pawn if pc is not None else None
+    if pawn is None:
+        return ["no pawn"]
+    ev = unrealsdk.find_class("AttributeInitializationDefinition").ClassDefaultObject
+
+    def ev_data(data) -> float:
+        r = ev.EvaluateInitializationData(InitializationData=data, ContextSource=pawn)
+        return float(r[0] if isinstance(r, tuple) else r)
+
+    out = []
+    try:
+        buff, mod = _attr(MELEE_ADDED_BUFF, pawn), _attr(MELEE_MODIFIER, pawn)
+        try:
+            roid = _attr(ROID_DAMAGE, pawn)
+        except Exception:  # noqa: BLE001
+            roid = None
+        shield = "?"
+        try:
+            shield = f"{float(pawn.GetShieldStrength()):.0f}/{float(pawn.GetMaxShieldStrength()):.0f}"
+        except Exception:  # noqa: BLE001
+            pass
+        out.append(f"shield {shield}; roid shield bonus (RoidMeleeDamage) {roid if roid is None else round(roid)}; "
+                   f"melee added buff now {buff if buff is None else round(buff)} (the roid bonus while the shield is "
+                   f"down); melee % modifier {mod if mod is None else round(mod, 3)} (the game applies it after)")
+        normal = _find(*PLAYER_MELEE)
+        if normal is not None:
+            out.append(f"normal punch (Init_PlayerMeleeDamage = 2.5 x base + buff): {ev_data(_aid(init=normal)):.0f}")
+        skill = _find(*SKILL_DAMAGE)
+        md = _fist_melee_def()
+        if md is None:
+            out.append("Power Fist punch data not resident")
+        else:
+            cur = md.Damage.InitializationDefinition
+            ours = cur is not None and cur.Name == FIST_INIT_NAME
+            sk = ev_data(_aid(init=skill, scale=FIST_SCALE)) if skill is not None else 0.0
+            out.append(f"Power Fist: {ev_data(md.Damage):.0f} = {FIST_SCALE:g} x skill damage {sk:.0f}"
+                       + (f" + buff {buff:.0f}" if ours and buff is not None else "")
+                       + f" (roid bonus {'included' if ours else 'NOT included: ' + (cur.Name if cur else 'None')}); "
+                       f"Power Fist grade {_grade(pc, POWER_FIST)}")
+    except Exception:  # noqa: BLE001
+        out.append("failed: " + traceback.format_exc().splitlines()[-1])
+    return out
 
 
 # ---------------------------------------------------------------- Death From Above

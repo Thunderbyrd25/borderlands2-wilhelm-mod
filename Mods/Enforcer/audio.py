@@ -32,7 +32,7 @@ from mods_base import hook
 from unrealsdk.hooks import Block, Type
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
-from . import character
+from . import character, languages
 from .wwise_bank_tool import Bank, Pck, fnv1_32
 
 DLC_NAME = "wilhelm"
@@ -49,16 +49,20 @@ def _log(msg: str) -> None:
 
 
 def content_files() -> list:
-    """Every pack, the version stamp and the ini, in the engine's own spelling (backslashes, relative)."""
+    """Every pack (each language folder's too: the engine takes the _Voice bank from the folder of the game's
+    language, so a French game needs Audio\\French(France)\\... listed, as a real DLC lists every language it ships),
+    the version stamp, the ini, and his skill text's localization files (languages.py: the bundle has to list them, or
+    the engine never reads them, the Jack mod's subtitles 2026-09-29), in the engine's own spelling (backslashes,
+    relative)."""
     out = []
     for d, _, files in os.walk(COMPAT_DIR):
         rel = os.path.relpath(d, COMPAT_DIR)
-        if rel.split(os.sep)[0] == "Content":
+        if rel.split(os.sep)[0] in ("Content", "Localization"):
             continue
         for f in sorted(files):
             if f.endswith((".pck", ".bin", ".ini")):
                 out.append(f if rel == "." else os.path.join(rel, f).replace("/", "\\"))
-    return out
+    return out + languages.localization_files(COMPAT_DIR)
 
 
 def on_disk() -> bool:

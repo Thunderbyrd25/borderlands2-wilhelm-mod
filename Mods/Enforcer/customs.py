@@ -118,12 +118,19 @@ def _set_slots(save, head, skin) -> list:
     return changed
 
 
+def data_rel(pkg: str) -> str:
+    """His package file for a customization's PackageName, relative to the game folder (the manifest's path)."""
+    return f"DLC/Wilhelm/Compat/Content/{pkg}_SF.upk"
+
+
 def ensure_data(d) -> bool:
     """The data of one of his customizations resident before the engine looks for it: the engine loads a
     customization's package BY NAME when its data is not in memory, and his load only by path
     (DLC/Wilhelm/Compat/Content/<PackageName>_SF.upk). The defaults' data lives in GD_Wilhelm_SF. False when it could
-    not be made resident (its package not built yet, or missing): the engine's by-name load of it then crashes the
-    game (2026-10-12, previewing a head still being built), so the caller must not let the request through."""
+    not be made resident: the engine's by-name load of it then crashes the game (2026-10-12, previewing a head still
+    being built), so the caller must not let the request through. The file is loaded only when it is the manifest's
+    file (size and sha1): a present but partial or damaged package is a fatal "I/O failure operating on
+    'CD_Wilhelm_..._SF'" inside load_package (0.9.1, a player's Head_Ma_Enf04), so it is never opened, and is rebuilt."""
     if not is_ours(d):
         return True
     try:
@@ -133,14 +140,11 @@ def ensure_data(d) -> bool:
     cls = "CustomizationData_Skin" if "Skin" in d.Name else "CustomizationData_Head"
     if _find(cls, f"{pkg}.{data}") is not None:
         return True
+    status, why = file_status(pkg, verify=True)
+    if status != "ok":
+        _unavailable_now(d, pkg, status, why)
+        return False
     path = os.path.join(package.CONTENT, pkg + "_SF.upk")
-    from . import assets
-    if assets.pending(path):
-        character._log_once(("building", pkg), f"customs: {pkg} is still being built: {d.CustomizationName} shows once it is")
-        return False
-    if not os.path.exists(path):
-        character._log_once(("missing", pkg), f"customs: {path} missing: {d.CustomizationName} cannot show")
-        return False
     t0 = time.perf_counter()
     try:
         unrealsdk.load_package(path)
@@ -156,6 +160,105 @@ def ensure_data(d) -> bool:
     _log(f"{d.CustomizationName}: {pkg} loaded in {1000 * (time.perf_counter() - t0):.0f} ms"
          + ("" if obj is not None else f", but {pkg}.{data} is not in it"))
     return obj is not None
+
+
+# --- which of his heads and skins can be shown: their package built and verified ---------------------------------------
+# A head or skin whose file is missing (a source the player's Pre-Sequel lacks, a failed build), still being built, or
+# damaged is left out of the Quick Change list, his drops, the slot machines and "Unlock all cosmetics", and a save
+# wearing it gets his default instead (on_save_load); `enforcer setup status` and the log say which and why.
+# Lists use the cheap check (present, the manifest's size, not in the running build); a load verifies the hash too.
+_avail = {"leaves": None, "logged": None, "rebuild_asked": False}
+
+
+def file_status(pkg: str, verify: bool = False) -> tuple:
+    from . import assets
+    try:
+        return assets.file_state(data_rel(pkg), verify=verify)
+    except Exception:  # noqa: BLE001  a broken manifest: not loadable
+        return "missing", "file check failed: " + traceback.format_exc().splitlines()[-1]
+
+
+def _unavailable_now(d, pkg: str, status: str, why: str) -> None:
+    """A load refused at the last moment: logged once per package, out of the list, a damaged file rebuilt."""
+    try:
+        name = str(d.CustomizationName)
+    except Exception:  # noqa: BLE001
+        name = pkg
+    character._log_once((status, pkg), f"customs: {name} ({pkg}) not loaded: {status}, {why}")
+    leaves = _avail["leaves"]
+    if leaves is not None and pkg.startswith("CD_Wilhelm_"):
+        leaves[pkg[len("CD_Wilhelm_"):]] = (status, why)
+    if status == "damaged" and not _avail["rebuild_asked"]:
+        _avail["rebuild_asked"] = True
+        try:
+            from . import setup
+            setup.rebuild_damaged(f"{pkg} is damaged")
+        except Exception:  # noqa: BLE001
+            _log("rebuild request failed: " + traceback.format_exc().splitlines()[-1])
+
+
+def availability() -> dict:
+    """leaf -> (status, why) for every head and skin of his in customs_unlocks.json (the cheap check; kept until
+    availability_changed())."""
+    if _avail["leaves"] is None:
+        out = {}
+        for leaf in _unlocks().get("definitions", {}):
+            out[leaf] = file_status("CD_Wilhelm_" + leaf, verify=False)
+        _avail["leaves"] = out
+        bad = {k: v for k, v in out.items() if v[0] != "ok"}
+        key = tuple(sorted((k, v[0]) for k, v in bad.items()))
+        if bad and key != _avail["logged"]:
+            _avail["logged"] = key
+            _log(f"{len(bad)} of {len(out)} heads and skins left out: " + unavailable_text(bad))
+        elif not bad and _avail["logged"]:
+            _avail["logged"] = None
+            _log("every head and skin is available again")
+    return _avail["leaves"]
+
+
+def available_leaf(leaf: str) -> bool:
+    return availability().get(leaf, ("ok", ""))[0] == "ok"
+
+
+def available(d) -> bool:
+    """One of his definitions may be listed / dropped / unlocked: the defaults always (their data is in GD_Wilhelm_SF)."""
+    if not is_ours(d):
+        return True
+    try:
+        if d._path_name().startswith(OUR_DEFS[0]):
+            return True
+        return available_leaf(str(d.Name))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def unavailable_text(bad: dict | None = None) -> str:
+    """'Head_Ma_Enf04, Skin_Ma_Enf04 (+3): needs the Pre-Sequel's The Claptastic Voyage files (DLC/Marigold); ...'"""
+    if bad is None:
+        bad = {k: v for k, v in availability().items() if v[0] != "ok"}
+    if not bad:
+        return "none"
+    groups = {}
+    for leaf, (status, why) in sorted(bad.items()):
+        groups.setdefault(why if status == "missing" else f"{status}: {why}", []).append(leaf)
+    parts = []
+    for why, leaves in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        more = f" (+{len(leaves) - 3})" if len(leaves) > 3 else ""
+        parts.append(f"{', '.join(leaves[:3])}{more}: {why}")
+    return "; ".join(parts)
+
+
+def availability_changed(why: str = "") -> None:
+    """A build finished (or a file was found damaged): look again, and re-list / re-bind with the answer."""
+    _avail["leaves"] = None
+    _avail["rebuild_asked"] = False
+    _unlock_state["bound_key"] = None
+    _unlock_state["pools_key"] = None
+    try:
+        if customs_loaded():
+            register(why or "cosmetic files changed")
+    except Exception:  # noqa: BLE001
+        _log("re-registering after a file change failed: " + traceback.format_exc().splitlines()[-1])
 
 
 @hook("WillowGame.WillowCustomizationManager:InitiateCustomizationRequest", Type.PRE)
@@ -201,11 +304,21 @@ def register(why: str = "") -> str:
         pass
     m = _manager()
     if m is not None:
-        have = {x._path_name() for x in m.AllCustomizations if x is not None}
-        added = [d.Name for d in our_definitions() if d._path_name() not in have]
-        for d in our_definitions():
+        arr = m.AllCustomizations
+        dropped = []
+        for i in range(len(arr) - 1, -1, -1):        # his heads / skins whose file is not available (any more)
+            x = arr[i]
+            if x is not None and is_ours(x) and not available(x):
+                dropped.append(x.Name)
+                arr.pop(i)
+        if dropped:
+            notes.append(f"{len(dropped)} unlisted (their files are not available)")
+        have = {x._path_name() for x in arr if x is not None}
+        mine = [d for d in our_definitions() if available(d)]
+        added = [d.Name for d in mine if d._path_name() not in have]
+        for d in mine:
             if d.Name in added:
-                m.AllCustomizations.append(d)
+                arr.append(d)
         if added:
             notes.append(f"{len(added)} listed" + (f" ({', '.join(added)})" if len(added) <= 4 else ""))
         _state["listed_len"] = len(m.AllCustomizations)      # unlocks_tick re-registers when the list changes
@@ -240,7 +353,8 @@ def on_save_load(save) -> None:
                 slots[i] = fallback
     if swapped:
         save.AppliedCustomizations = tuple(slots)
-        _log("the save wears customizations not built yet: his defaults for now (" + ", ".join(swapped) + ")")
+        _log("the save wears heads / skins whose files are not available: his defaults for now ("
+             + ", ".join(swapped) + "; enforcer setup status says why)")
 
 
 def check_pawn(pawn) -> None:
@@ -333,6 +447,9 @@ def reset_after_build() -> None:
     """setup.activate: his files were (re)built this launch; forget the failures recorded while they were missing."""
     _unlock_state["customs_failed"] = False
     _state["def_paths"] = None
+    _avail["leaves"] = None
+    _avail["rebuild_asked"] = False
+    _unlock_state["bound_key"] = None
 
 
 def customs_loaded() -> bool:
@@ -390,17 +507,98 @@ def keyed_pools() -> list:
 
 def _our_pool(leaf: str):
     for e in _unlocks().get("pools", {}).values():
-        if e["ours"].rsplit(".", 1)[-1] == leaf:
+        if e["ours"].rsplit(".", 1)[-1] == leaf and pool_ok(e["ours"]):
             return _find("ItemPoolDefinition", e["ours"])
     return None
 
 
+def _fallback_pool(leaf: str, kind: str):
+    """FALLBACK_HEAD / FALLBACK_SKIN, or the first pool of that kind whose cosmetics are available."""
+    pool = _our_pool(leaf)
+    if pool is not None:
+        return pool
+    for name, e in _unlocks().get("pools", {}).items():
+        if name.startswith(kind) and pool_ok(e["ours"]):
+            return _find("ItemPoolDefinition", e["ours"])
+    return None
+
+
+def pool_members() -> dict:
+    """our pool path -> the heads / skins whose unlock items it holds (customs_unlocks.json; BL2_* keys share a
+    cosmetic's pool)."""
+    if _unlock_state.get("members") is None:
+        defs = _unlocks().get("definitions", {})
+        out = {}
+        for leaf, e in _unlocks().get("pools", {}).items():
+            if leaf in defs:
+                out.setdefault(e["ours"], []).append(leaf)
+        _unlock_state["members"] = out
+    return _unlock_state["members"]
+
+
+def pool_ok(path: str) -> bool:
+    """A pool of his drops something: at least one of its cosmetics has its file."""
+    members = pool_members().get(path)
+    return members is None or any(available_leaf(leaf) for leaf in members)
+
+
+def prune_pools() -> str:
+    """The unlock items of heads / skins whose files are not available taken out of the pools they share with available
+    ones (a pool with none available is not bound at all), and put back once they are (availability_changed). Our
+    pools are GD_Wilhelm_Customs's, rooted: the edit lasts the session."""
+    bad = tuple(sorted(leaf for leaf, (st, _w) in availability().items() if st != "ok"))
+    if _unlock_state.get("pools_key") == bad:
+        return ""
+    balances = _unlocks().get("balances", {})
+    pruned = _unlock_state.setdefault("pruned", {})          # pool path -> [(leaf, balance path, base, scale)]
+    out, back = 0, 0
+    for path, members in pool_members().items():
+        pool = _find("ItemPoolDefinition", path)
+        if pool is None:
+            continue
+        for item in list(pruned.get(path, [])):                # available again: back in
+            leaf, bal_path, base, scale = item
+            bal = _find("InventoryBalanceDefinition", bal_path)
+            if leaf in bad or bal is None:
+                continue
+            try:
+                prob = unrealsdk.make_struct("AttributeInitializationData", BaseValueConstant=base,
+                                             BaseValueScaleConstant=scale)
+                pool.BalancedItems.emplace_struct(ItmPoolDefinition=None, InvBalanceDefinition=bal, Probability=prob,
+                                                  bDropOnDeath=True)
+                pruned[path].remove(item)
+                back += 1
+            except Exception:  # noqa: BLE001
+                _log(f"putting {leaf} back in {path} failed: " + traceback.format_exc().splitlines()[-1])
+        gone = {balances[leaf].lower(): leaf for leaf in members if leaf in bad and leaf in balances}
+        if not gone or not any(available_leaf(leaf) for leaf in members):
+            continue                                          # nothing to take out / not bound at all
+        arr = pool.BalancedItems
+        for i in range(len(arr) - 1, -1, -1):
+            x = arr[i]
+            bal = x.InvBalanceDefinition
+            leaf = gone.get(bal._path_name().lower()) if bal is not None else None
+            if leaf is None:
+                continue
+            try:
+                base, scale = float(x.Probability.BaseValueConstant), float(x.Probability.BaseValueScaleConstant)
+            except Exception:  # noqa: BLE001
+                base, scale = 1.0, 1.0
+            pruned.setdefault(path, []).append((leaf, bal._path_name(), base, scale))
+            arr.pop(i)
+            out += 1
+    _unlock_state["pools_key"] = bad
+    return f"drops: {out} unlock item(s) of unavailable heads / skins taken out, {back} put back" if out or back else ""
+
+
 def _entries() -> tuple:
-    """([(key, our pool)] for every unlock whose pool is resident, [missing leaves])."""
+    """([(key, our pool)] for every unlock whose pool is resident and drops something available, [missing leaves])."""
     out, missing, seen = [], [], set()
     for leaf, e in _unlocks().get("pools", {}).items():
         if (int(e["key"]), e["ours"]) in seen:        # several cosmetics share a key (a DLC's holiday pool)
             continue
+        if not pool_ok(e["ours"]):
+            continue                                  # every cosmetic in it is unavailable: the key is covered below
         pool = _find("ItemPoolDefinition", e["ours"])
         if pool is None:
             missing.append(leaf)
@@ -416,7 +614,7 @@ def unlocks_bound() -> bool:
     2026-10-11 audit) runs once per WillowGlobals (a new one per level) or when the class id or the array's length
     changed since it last passed."""
     cid = _class_id()
-    wanted = {(int(e["key"]), e["ours"]) for e in _unlocks().get("pools", {}).values()}
+    wanted = {(int(e["key"]), e["ours"]) for e in _unlocks().get("pools", {}).values() if pool_ok(e["ours"])}
     if cid is None or not wanted:
         return False
     try:
@@ -442,6 +640,9 @@ def bind_unlocks() -> str:
     cid = _class_id()
     if cid is None:
         return "unlocks: no class id yet"
+    pruned = prune_pools()
+    if pruned:
+        _log(pruned)
     if unlocks_bound():
         return "unlocks: bound"
     entries, missing = _entries()
@@ -452,7 +653,7 @@ def bind_unlocks() -> str:
     for key, pool in entries:
         arr.emplace_struct(ItemPoolKey=key, CustomizationItemPool=pool)
     claimed = {key for key, _ in entries}
-    head, skin = _our_pool(FALLBACK_HEAD), _our_pool(FALLBACK_SKIN)
+    head, skin = _fallback_pool(FALLBACK_HEAD, "Head"), _fallback_pool(FALLBACK_SKIN, "Skin")
     spare = []
     if head is not None and skin is not None:
         for path, key in keyed_pools():
@@ -565,7 +766,7 @@ def slot_machine_patched() -> bool:
         have = {x.ItmPoolDefinition._path_name() for x in pool.BalancedItems if x.ItmPoolDefinition is not None}
     except Exception:  # noqa: BLE001
         return False
-    return all(p in have for p in _unlocks().get("slot_machine", []))
+    return all(p in have for p in _unlocks().get("slot_machine", []) if pool_ok(p))
 
 
 def patch_slot_machine() -> str:
@@ -581,7 +782,7 @@ def patch_slot_machine() -> str:
     n = 0
     for path in _unlocks().get("slot_machine", []):
         ours = _find("ItemPoolDefinition", path)
-        if ours is None or path in have:
+        if ours is None or path in have or not pool_ok(path):
             continue
         try:
             prob = unrealsdk.make_struct("AttributeInitializationData", BaseValueConstant=1.0, BaseValueScaleConstant=1.0)
@@ -653,6 +854,9 @@ def unlocks_tick(pc) -> None:
         times.append((label, (time.perf_counter() - t0) * 1000.0))
         return r
 
+    pruned = timed("prune", prune_pools)
+    if pruned:
+        notes.append(pruned)
     if _class_id() is not None and not timed("bound", unlocks_bound):      # none until the roster registers him
         notes.append(timed("bind", bind_unlocks))
     if not timed("joined", libraries_joined):
@@ -722,9 +926,13 @@ def _set_all_locked(pc, locked: bool, keep=()) -> str:
     if m is None:
         return "no customization manager"
     n = 0
+    skipped = 0
     for leaf, path in _unlocks().get("definitions", {}).items():
         d = _find("CustomizationDefinition", path)
         if d is None or leaf in keep:
+            continue
+        if not locked and not available_leaf(leaf):
+            skipped += 1                    # its file is not available: left as it is (it is not listed either)
             continue
         try:
             m.SetCustomizationLocked(Definition=d, Controller=pc, bLocked=locked)
@@ -735,7 +943,8 @@ def _set_all_locked(pc, locked: bool, keep=()) -> str:
         pc.WriteCustomizationUnlocksToProfile()
     except Exception:  # noqa: BLE001
         pass
-    return f"{n} {'locked' if locked else 'unlocked'}" + (f" ({len(keep)} starting ones kept)" if keep else "")
+    return (f"{n} {'locked' if locked else 'unlocked'}" + (f" ({len(keep)} starting ones kept)" if keep else "")
+            + (f", {skipped} without their files skipped" if skipped else ""))
 
 
 def unlock_all(pc) -> str:
@@ -756,7 +965,7 @@ def unlocks_status() -> str:
             f"{len(cid.CharacterCustomizations) if cid is not None else 'no class id'}, bound {unlocks_bound()}; pools "
             f"resident {len(entries)}, missing {missing[:4]}; libraries {libraries_joined()}; slot machine "
             f"{'none here' if _find('ItemPoolDefinition', SLOT_POOL) is None else slot_machine_patched()}; defaults "
-            f"unlocked {_unlock_state['defaults_unlocked']}")
+            f"unlocked {_unlock_state['defaults_unlocked']}; unavailable heads / skins: {unavailable_text()}")
 
 
 def give(pc, leaf: str, level: int = 1) -> str:
@@ -798,4 +1007,106 @@ def give(pc, leaf: str, level: int = 1) -> str:
     return f"{leaf}: {ok} -> {names}"
 
 
-HOOKS = [_before_request]
+# --- a new Wilhelm wears the head and skin picked on the new-character screen (the Jack mod's 0.9.9 fix) ---------------
+# The screen's ConfirmCharacter(PlayerIndex) requests EquippedHeadCustomization[PlayerIndex] /
+# EquippedSkinCustomization[PlayerIndex] through the menu's replication info and starts the game, whose
+# ApplyPlayerCustomizationData is then handed his new-character template save (wearing his defaults, register()) or a
+# previous Wilhelm's save: nothing writes the picks into the new character. So they are read off the screen at confirm,
+# by path (never held as objects across the map change), and once the new Wilhelm is in play they are requested through
+# his PRI, again whenever RemoteCustomizations does not list them, for NEW_PICKS_WATCH seconds (a single request during
+# the load was overridden by the rest of it, the Jack mod 2026-09-29). The next save records them. Choosing an existing
+# character from the load list drops the picks. The Equipped* arrays are per-player fixed arrays (tuples).
+NEW_PICKS_SECONDS = 300.0       # a confirm older than this did not start the game being entered
+NEW_PICKS_FIRST = 3.0           # first request, seconds after the new Wilhelm is first seen in play
+NEW_PICKS_RETRY = 2.0
+NEW_PICKS_WATCH = 40.0          # seconds after the first sighting to keep them on
+NEW_PICKS_MAX_ROUNDS = 12
+_new_picks = {"picks": {}, "at": 0.0, "st": {}}      # picks: "Head" / "Skin" -> CustomizationDefinition path
+
+
+def forget_new_picks(why: str = "") -> None:
+    if _new_picks["picks"] and why:
+        _log(f"new-character picks dropped ({why})")
+    _new_picks["picks"] = {}
+    _new_picks["st"] = {}
+    _new_picks["at"] = 0.0
+
+
+@hook("WillowGame.CharacterSelectionReduxGFxMovie:ConfirmCharacter", Type.PRE, hook_identifier="enforcer_confirm_character")
+def _on_confirm_character(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    forget_new_picks()
+    try:
+        index = int(args.PlayerIndex)
+    except Exception:  # noqa: BLE001
+        index = 0
+    got = {}
+    for kind, attr in (("Head", "EquippedHeadCustomization"), ("Skin", "EquippedSkinCustomization")):
+        try:
+            slots = getattr(obj, attr)
+            c = slots[index] if 0 <= index < len(slots) else None
+            if c is not None and is_ours(c):
+                got[kind] = c._path_name()
+        except Exception:  # noqa: BLE001
+            continue
+    if not got:
+        return                                  # another class confirmed (or nothing picked)
+    _new_picks["picks"] = got
+    _new_picks["at"] = time.monotonic()
+    _log("new Wilhelm confirmed wearing " + ", ".join(p.rsplit(".", 1)[-1] for p in got.values()))
+
+
+def new_picks_tick(pawn) -> None:
+    """From body.py's 1 s tick while Wilhelm is in play: put the new character's picks on him and keep them there."""
+    picks = _new_picks["picks"]
+    if not picks:
+        return
+    now = time.monotonic()
+    st = _new_picks["st"]
+    if not st:
+        if now - _new_picks["at"] > NEW_PICKS_SECONDS:
+            forget_new_picks(f"the confirm was over {NEW_PICKS_SECONDS:.0f} s before Wilhelm came into play")
+            return
+        st.update(started=now, due=now + NEW_PICKS_FIRST, rounds=0, requested=0, worn_logged=False)
+        return
+    if now < st["due"]:
+        return
+    st["due"] = now + NEW_PICKS_RETRY
+
+    def leaf(paths) -> str:
+        return ", ".join(x.rsplit(".", 1)[-1] for x in paths) or "nothing"
+    try:
+        pri = pawn.PlayerReplicationInfo
+        if pri is None:
+            return
+        try:
+            worn = [c._path_name() for c in pri.RemoteCustomizations if c is not None]
+        except Exception:  # noqa: BLE001
+            worn = []
+        missing = [path for path in picks.values() if path not in worn]
+        if now - st["started"] > NEW_PICKS_WATCH or st["rounds"] >= NEW_PICKS_MAX_ROUNDS:
+            if missing:
+                _log(f"the new Wilhelm still lacks {leaf(missing)} after {st['requested']} request(s); he wears "
+                     f"{leaf(worn)}")
+            forget_new_picks()
+            return
+        if not missing:
+            if not st["worn_logged"]:
+                st["worn_logged"] = True
+                _log(f"the new Wilhelm wears the screen's picks ({leaf(picks.values())}) after {st['requested']} "
+                     f"request(s)")
+            return                              # watched to the end of the window: the load can still swap them
+        st["rounds"] += 1
+        st["worn_logged"] = False
+        for path in missing:
+            d = _find("CustomizationDefinition", path)
+            if d is not None and available(d):
+                pri.InitiateCustomizationRequest(NewCustomization=d)
+                st["requested"] += 1
+        if st["rounds"] <= 4:
+            _log(f"new Wilhelm wore {leaf(worn)}; requested {leaf(missing)} ({now - st['started']:.1f} s in)")
+    except Exception:  # noqa: BLE001
+        _log("new-character picks: " + traceback.format_exc().splitlines()[-1])
+        forget_new_picks()
+
+
+HOOKS = [_before_request, _on_confirm_character]

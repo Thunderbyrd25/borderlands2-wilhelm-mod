@@ -10,7 +10,9 @@ Wolf's tree skills TPS ran from PersonalAssistActionSkill's script (Leon's tps_r
         at spawn (KamaziActive, HealthMinValue 1: his own graph), else desummons.
   Skill end -> Desummon on Wolf (TPS DeactivateWolf; his own check comes up to 5 s later).
   Laser Guided -> on cast and on the press while active, the enemy nearest the crosshair gets TPS's LaserGuided_Target
-    (+25 % damage received; the previous one loses it), Wolf targets it, and its death adds 5 s to the skill.
+    (+25 % damage received, x1.5 of that in UVHM; the previous one loses it), Wolf targets it, and its death adds 5 s
+    to the skill. Any enemy WillowPawn can be painted, turrets (DeployableTurretActor) too, as TPS's SetAutoAimTarget
+    takes any WillowPawn that passes the friendly-fire check (not vehicles: they are not WillowPawns).
 """
 import math
 import time
@@ -38,6 +40,16 @@ HEALTH_MIN = ("AttributeDefinition", "D_Attributes.HealthResourcePool.HealthMinV
 RECEIVED = tuple("D_Attributes.DamageSourceModifiers.Received" + k + "DamageModifier"
                  for k in ("Bullet", "Grenade", "Melee", "Rocket", "StatusEffect"))
 AMPLIFY = ("AttributeDefinition", RECEIVED[0])
+# TPS's value (LaserGuided_Target E0: MT_Scale BaseValueConstant 0.25), and its UVHM rule, read from TPS's exe
+# (2026-10-13, 0.9.2 tester report "no UVHM buff"): the damage code multiplies by the target controller's
+# ReceivedAmplifyDamageModifier (1.25 painted) and, when that is above 1.0001, by
+# BalanceModifierDefinition.GetAmplifiedDamageMultiplier() first: the playthrough's BalanceModifiers[].
+# AmplifiedDamageMultiplier from playthrough index 2 (UVHM) on, 1.0 below (TPS MainGameRefs BalanceMod_PT3: 1.5; BL2's
+# own UVHM BalanceMod_PT3 in Gladiolus: 1.5, the same native, slag's x3). So TPS's UVHM paint is x1.875. BL2 applies
+# it to ReceivedAmplifyDamageModifier only, and the paint lives on the five attributes above: their MT_Scale value is
+# set to 1.25 x BL2's own GetAmplifiedDamageMultiplier() - 1 at each paint (0.25 / 0.875).
+LASER_BASE = 0.25
+AMP_THRESHOLD = 1.0001
 PRESS_AFTER_CAST = 0.5
 # Omega Strike: TPS fires each child missile once, in a direction its parent's graph works out from instance data that
 # does not come through in BL2 (the missiles often missed, 2026-10-08). No homing in TPS either: the child is aimed once,
@@ -182,6 +194,22 @@ def _aim(pc):
     return (math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), math.sin(p))
 
 
+def _is_a(obj, class_name: str) -> bool:
+    c = obj.Class
+    while c is not None:
+        if c.Name == class_name:
+            return True
+        c = c.SuperField
+    return False
+
+
+def _paintable(p, me) -> bool:
+    """TPS's SetAutoAimTarget: any WillowPawn that is not a player and passes the friendly-fire check (WillowAIPawn,
+    DeployableTurretActor turrets, WillowAICranePawn...). Only `WillowAIPawn` itself passed before 0.9.2."""
+    return (p != me and not p.bDeleteMe and _is_a(p, "WillowPawn") and not _is_a(p, "WillowPlayerPawn")
+            and p.GetHealth() > 0 and me.IsEnemy(p))
+
+
 def _pick_target(pc):
     me = pc.Pawn
     if me is None:
@@ -192,7 +220,7 @@ def _pick_target(pc):
     p = pc.WorldInfo.PawnList
     while p is not None:
         try:
-            if p.Class.Name == "WillowAIPawn" and p != me and p.GetHealth() > 0 and me.IsEnemy(p):
+            if _paintable(p, me):
                 d = (p.Location.X - eye.X, p.Location.Y - eye.Y, p.Location.Z - eye.Z)
                 n = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)
                 if 0 < n <= PAINT_RANGE:
@@ -258,7 +286,7 @@ def _painted_pawn():
     if not path:
         return None
     try:
-        return unrealsdk.find_object("WillowAIPawn", path)
+        return unrealsdk.find_object("WillowPawn", path)
     except ValueError:
         return None
 
@@ -270,7 +298,7 @@ def _unpaint() -> None:
     if not path:
         return
     try:
-        t = unrealsdk.find_object("WillowAIPawn", path)
+        t = unrealsdk.find_object("WillowPawn", path)
     except ValueError:
         t = None
     d = _find("SkillDefinition", LASER_TARGET)
@@ -282,11 +310,31 @@ def _unpaint() -> None:
             pass
 
 
-def _bl2_effects(d) -> None:
-    """LaserGuided_Target's effect onto BL2's five received-damage attributes (once per game: the definition keeps it)."""
+def amp_multiplier() -> float:
+    """BL2's BalanceModifierDefinition.GetAmplifiedDamageMultiplier (static native): 1.5 in UVHM, else 1.0."""
+    try:
+        cdo = unrealsdk.find_class("BalanceModifierDefinition").ClassDefaultObject
+        r = cdo.GetAmplifiedDamageMultiplier()
+        return float(r[0] if isinstance(r, tuple) else r)
+    except Exception:  # noqa: BLE001
+        _log_once("amp-fail", "GetAmplifiedDamageMultiplier failed: " + traceback.format_exc().splitlines()[-1])
+        return 1.0
+
+
+def laser_multiplier() -> float:
+    """The painted enemy's damage taken, as TPS's damage code works it out (AMPLIFY's comment)."""
+    amp = 1.0 + LASER_BASE
+    return amp * amp_multiplier() if amp > AMP_THRESHOLD else amp
+
+
+def _bl2_effects(d, value: float) -> None:
+    """LaserGuided_Target's effect onto BL2's five received-damage attributes, MT_Scale `value` (the definition keeps
+    the five for the game; the value is set again whenever it changes, e.g. after a playthrough change)."""
     effects = list(d.SkillEffectDefinitions)
     names = [str(e.AttributeToModify.Name) if e.AttributeToModify is not None else "None" for e in effects]
-    if not effects or names == [p.rsplit(".", 1)[1] for p in RECEIVED]:
+    if not effects:
+        return
+    if names == [p.rsplit(".", 1)[1] for p in RECEIVED] and             all(abs(float(e.BaseModifierValue.BaseValueConstant) - value) < 1e-6 for e in effects):
         return
     _log_once("effects-before", f"LaserGuided_Target effects before: {names}")
     src = effects[0]
@@ -298,13 +346,15 @@ def _bl2_effects(d) -> None:
         e = unrealsdk.make_struct("SkillEffectData")
         for f in ("bIncludeDuelingTargets", "bIncludeSelfAsTarget", "bOnlyEffectTargetsInRange",
                   "bExcludeNonPlayerCharacters", "EffectTarget", "TargetInstanceDataName", "TargetCriteria",
-                  "ModifierType", "BaseModifierValue", "GradeToStartApplyingEffect", "PerGradeUpgradeInterval",
-                  "PerGradeUpgrade"):
+                  "ModifierType", "GradeToStartApplyingEffect", "PerGradeUpgradeInterval", "PerGradeUpgrade"):
             setattr(e, f, getattr(src, f))
+        e.BaseModifierValue = unrealsdk.make_struct("AttributeInitializationData", BaseValueConstant=value,
+                                                    BaseValueAttribute=None, InitializationDefinition=None,
+                                                    BaseValueScaleConstant=1.0)
         e.AttributeToModify = attr
         out.append(e)
     d.SkillEffectDefinitions = out
-    _log(f"LaserGuided_Target: effect moved to BL2's {len(out)} received-damage attributes")
+    _log(f"LaserGuided_Target: effect on BL2's {len(out)} received-damage attributes, MT_Scale {value:g}")
 
 
 def _paint(pc) -> None:
@@ -317,9 +367,11 @@ def _paint(pc) -> None:
     _unpaint()
     if _grade(pc, LASER_GUIDED) > 0:
         d = _find("SkillDefinition", LASER_TARGET)
+        if d is not None and t.Controller is None:
+            _log_once("nocontroller", f"Laser Guided: {t.Name} ({t.Class.Name}) has no controller: marked, no damage bonus")
         if d is not None and t.Controller is not None:
             mgr = pc.GetSkillManager()
-            _bl2_effects(d)
+            _bl2_effects(d, laser_multiplier() - 1.0)
             before = _amplify(t.Controller)
             ok = mgr.ActivateSkill(Definition=d, SkillInstigator=t.Controller, SkillGrade=1)
             _state["painted"] = t._path_name()
@@ -505,7 +557,7 @@ def _nearest_enemy(pc, L, limit):
     p = pc.WorldInfo.PawnList
     while p is not None:
         try:
-            if p.Class.Name == "WillowAIPawn" and p.GetHealth() > 0 and me.IsEnemy(p):
+            if _paintable(p, me):
                 d = (p.Location.X - L.X) ** 2 + (p.Location.Y - L.Y) ** 2 + (p.Location.Z - L.Z) ** 2
                 if d < best_d:
                     best, best_d = p, d

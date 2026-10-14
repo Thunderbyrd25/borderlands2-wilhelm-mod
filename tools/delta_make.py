@@ -31,6 +31,7 @@ import hashlib
 import json
 import mmap
 import os
+import re
 import shutil
 import struct
 import sys
@@ -46,6 +47,8 @@ sys.path.insert(0, os.path.join(HERE, "upktools"))
 sys.path.insert(0, MOD)
 import gamepaths  # noqa: E402
 import install  # noqa: E402
+import languages  # noqa: E402
+import sourceview  # noqa: E402
 import upkinflate  # noqa: E402
 
 GAME = gamepaths.bl2_root()
@@ -165,12 +168,17 @@ class Source:
         self.size = os.path.getsize(self.path)
         self.segs = []             # [voff, vlen, foff, flen, sha1, codec, extra]
         self.used = set()          # indices of segments a target reads
+        self.ids = {}              # pck: segment index -> entry id (the builder finds an entry by id if it moved)
+        self.header = None         # package: the summary fields (the builder names what differs in another version)
         if kind == "tfc" or kind == "pck":
             # picks: [(file offset, file length)] -> back to back; a tfc chunk is inflated, a pck entry is as it is
             with open(self.path, "rb") as fh:
                 mm = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
             data = bytearray()
+            by_place = {v: fid for fid, v in pck_entries(self.path).items()} if kind == "pck" else {}
             for off, size in sorted(picks):
+                if kind == "pck":
+                    self.ids[len(self.segs)] = by_place[(off, size)]
                 raw = mm[off:off + size]
                 if kind == "tfc":
                     payload, used = upkinflate.inflate_chunk(raw, 0)
@@ -214,6 +222,7 @@ class Source:
                 self.segs.append([0, header_end, 0, first_co, sha1_bytes(raw[:first_co]), "summary", [cflags_pos, len(chunks)]])
                 for uo, us, co, cs in sorted(chunks):
                     self.segs.append([uo, us, co, cs, sha1_bytes(raw[co:co + cs]), "chunk", None])
+        self.header = sourceview.header_fields(data if whole is not raw else raw)
         if kind.startswith("package+swf:"):
             start, length, compressed = swf_raw_range(data, kind.split(":", 1)[1])
             body = zlib.decompress(data[start:start + length]) if compressed else data[start:start + length]
@@ -239,9 +248,20 @@ class Source:
             k += 1
 
     def describe(self):
-        segs = [self.segs[k] for k in sorted(self.used)]
-        return {"store": self.store, "paths": self.rels, "kind": self.kind.split(":", 1)[0], "size": self.size,
-                "virtual": len(self.data), "segments": segs}
+        """The manifest's entry: the segments targets read, each with the sha1 of its bytes on disk and of its
+        decompressed bytes ("vsha1": the builder's check when the player's file stores the same content another way,
+        sourceview.py), a pack's entry ids, a package's name-table offset and summary fields."""
+        used = sorted(self.used)
+        segs = [self.segs[k] for k in used]
+        out = {"store": self.store, "paths": self.rels, "kind": self.kind.split(":", 1)[0], "size": self.size,
+               "virtual": len(self.data), "segments": segs,
+               "vsha1": [sha1_bytes(self.data[sg[0]:sg[0] + sg[1]]) for sg in segs]}
+        if self.ids:
+            out["ids"] = [self.ids.get(k) for k in used]
+        if self.header:
+            out["header"] = {k: v for k, v in self.header.items() if k != "chunks"}
+            out["name_offset"] = self.header["name_offset"]
+        return out
 
 
 # --- picking chunks / entries ------------------------------------------------------------------------------------------
@@ -329,6 +349,45 @@ def pck_picks(targets):
     return picks
 
 
+# --- runs that are not content ---------------------------------------------------------------------------------
+_NAME_ENTRY = re.compile(rb"([\x02-\x7f])\x00\x00\x00([A-Za-z0-9_]+)\x00[\x00-\xff]{8}", re.S)
+_NAME_HEAD = re.compile(rb"(?:[A-Za-z0-9_]*\x00)?[\x00-\xff]{0,8}", re.S)       # the end of an entry cut by the run
+_NAME_TAIL = re.compile(rb"[\x00-\xff]{0,4}(?:[A-Za-z0-9_]+(?:\x00[\x00-\xff]{0,7})?)?", re.S)   # an entry's start
+
+
+def _names_only(b: bytes) -> bool:
+    """The run is a stretch of a package's name table (FString length, identifier, NUL, 8 flag bytes per entry, partial
+    entries at its two ends): identifiers our own objects are named by (a DLC cosmetic's definition name, 0.9.2:
+    GD_Wilhelm_Customs's name table runs Head_Ma_Enf01..08 in TPS's sorted order), not content."""
+    for h in range(0, min(len(b), 80)):
+        if not _NAME_HEAD.fullmatch(b, 0, h):
+            continue
+        p, n = h, 0
+        while True:
+            m = _NAME_ENTRY.match(b, p)
+            if m is None or m.group(1)[0] != len(m.group(2)) + 1:
+                break
+            p, n = m.end(), n + 1
+        if n >= 2 and _NAME_TAIL.fullmatch(b, p):
+            return True
+    return False
+
+
+def _flat_blocks(b: bytes) -> bool:
+    """Flat-colour texture data: at some 8-byte phase the run is at most 4 distinct DXT blocks (a black mip's solid
+    00000000aaaaaaaa, matched in a DLC texture cache too)."""
+    for ph in range(8):
+        units = {b[k:k + 8] for k in range(ph, len(b) - 7, 8)}
+        if len(units) <= 4:
+            return True
+    return False
+
+
+def trivial_run(b: bytes) -> bool:
+    """A run of TPS bytes that is not content (build_release.py's check; delta_make's base-only choice)."""
+    return _names_only(b) or _flat_blocks(b)
+
+
 # --- matching ------------------------------------------------------------------------------------------------------
 class Index:
     """Every source's 64-byte blocks at a 64-byte stride. A block is kept with up to CANDIDATES places (in source order):
@@ -366,10 +425,13 @@ class Index:
         hits = self.find_all(t, p)
         return hits[0] if hits else None
 
-    def best(self, t, p, lit):
-        """(si, start, source offset, length) of the longest match through t[p], or None."""
+    def best(self, t, p, lit, allow=None):
+        """(si, start, source offset, length) of the longest match through t[p], or None; allow: the source indices
+        that may be used (None: all)."""
         out = None
         for si, q in self.find_all(t, p):
+            if allow is not None and si not in allow:
+                continue
             start, soff, length = extend(t, p, self.sources[si].data, q, lit)
             if out is None or length > out[3]:
                 out = (si, start, soff, length)
@@ -394,13 +456,13 @@ def extend(t, p, s, q, lit_start):
     return p - b, q - b, e + b
 
 
-def make_delta(t, index):
-    """[("copy", si, off, len) | ("lit", start, len)] covering t."""
+def make_delta(t, index, allow=None):
+    """[("copy", si, off, len) | ("lit", start, len)] covering t (copies only out of `allow`'s sources, when given)."""
     ops = []
     n = len(t)
     p = lit = 0
     while p + BLOCK <= n:
-        hit = index.best(t, p, lit)
+        hit = index.best(t, p, lit, allow)
         if hit is None:
             p += 1
             continue
@@ -441,15 +503,56 @@ def groups(sources):
     bl2_cd = [sid for sid in sources if "/CD_Mechro_" in sid]
     startups = [sid for sid in sources if "_Startup_SF" in sid or sid.endswith("/Startup.upk")]
     streaming = ["tps:" + COOKED + "GD_Enforcer_Streaming_SF.upk", "bl2:DLC/Tulip/Compat/Content/GD_Tulip_Mechro_Streaming_SF.upk"]
+    main = streaming + startups + [s for s in tps_cd if "_Default_SF" in s or "BanditA" in s] + bl2_cd + tfcs
+    customs = tps_cd + bl2_cd + startups + tfcs + streaming
     return [
+        # his roster files from the Pre-Sequel's base game only (0.9.2): a player without one of its DLC still gets
+        # him; only the heads / skins made from that DLC's files are left out. Base sources first everywhere else too,
+        # so a head / skin needs a DLC only for what is in that DLC alone (a block is credited to the first source).
+        ("roster", lambda rel: rel in ROSTER_BASE_ONLY, base_first([s for s in dict.fromkeys(main + customs) if not tps_dlc(s)])),
         ("audio", lambda rel: rel.endswith(".pck"), pcks),
         ("ui-input", lambda rel: rel == "ui-input", ["tps:" + COOKED + "Startup.upk", "tps:" + COOKED + "GD_Enforcer_Streaming_SF.upk"]
          + [s for s in tfcs if "/CookedPCConsole/" in s] + ["bl2:DLC/Tulip/Compat/Content/Tulip_Startup_SF.upk",
                                                            "bl2:DLC/Tulip/Compat/Content/GD_Tulip_Mechro_Streaming_SF.upk"]),
-        ("customs", lambda rel: "/CD_Wilhelm_" in rel or rel.endswith("/GD_Wilhelm_Customs.upk"),
-         tps_cd + bl2_cd + startups + tfcs + streaming),
-        ("main", lambda rel: True, streaming + startups + [s for s in tps_cd if "_Default_SF" in s or "BanditA" in s] + bl2_cd + tfcs),
+        ("customs", lambda rel: "/CD_Wilhelm_" in rel or rel.endswith("/GD_Wilhelm_Customs.upk"), base_first(customs)),
+        ("main", lambda rel: True, base_first(main)),
     ]
+
+
+def tps_dlc(sid: str) -> bool:
+    """A source in one of the Pre-Sequel's DLC folders (a player may not have it)."""
+    return sid.startswith("tps:DLC/")
+
+
+def base_first(sids: list) -> list:
+    """The same sources, the Pre-Sequel's DLC ones last (stable otherwise)."""
+    return sorted(sids, key=tps_dlc)
+
+
+# the roster files a player without any Pre-Sequel DLC must still be able to build (build_release.py checks it)
+ROSTER_BASE_ONLY = ("DLC/Wilhelm/Compat/Content/GD_Wilhelm_SF.upk", "DLC/Wilhelm/Compat/Content/GD_Wilhelm_Customs.upk")
+
+
+def dlc_content(t, ops, index) -> list:
+    """Runs of MIN_COPY+ bytes in the literals of `ops` that a source of `index` has and that are content (not
+    trivial_run): what a base-only delta would ship of TPS's. Returns ["@offset: n bytes of <source>"]."""
+    found = []
+    for op in ops:
+        if op[0] != "lit" or op[2] < MIN_COPY:
+            continue
+        _, start, length = op
+        seg = t[start:start + length]
+        p = 0
+        while p + BLOCK <= len(seg):
+            hit = index.best(seg, p, 0)
+            if hit is None:
+                p += 1
+                continue
+            si, s0, _soff, n = hit
+            if n >= MIN_COPY and not trivial_run(seg[s0:s0 + n]):
+                found.append(f"@{start + s0}: {n} bytes of {index.sources[si].rels[0]}")
+            p = max(p + 1, s0 + n)
+    return found
 
 
 # --- the UI package's recipe -----------------------------------------------------------------------------------------
@@ -473,6 +576,47 @@ def check_ui(blob: bytes, rec: dict, target: bytes) -> None:
         n = next((i for i in range(min(len(data), len(target))) if data[i] != target[i]), min(len(data), len(target)))
         raise SystemExit(f"the UI recipe does not rebuild {UI_TARGET}: {len(data)} B vs {len(target)} B, first difference at {n}")
     print(f"   UI recipe rebuilds the package byte for byte ({time.time() - t0:.1f}s in the player's code)")
+
+
+# --- the other languages (Mods/Enforcer/languages.py) ------------------------------------------------------------------
+VOICE_RECIPE = os.path.join(REPO, "work", "audio", "voice_recipe.json")
+
+
+def tps_build() -> dict:
+    """The Steam build of the Pre-Sequel the release is made from (named in the builder's message for another
+    version)."""
+    acf = os.path.join(os.path.dirname(os.path.dirname(TPS)), "appmanifest_261640.acf")
+    try:
+        with open(acf, encoding="utf-8", errors="replace") as fh:
+            m = re.search(r'"buildid"\s+"(\d+)"', fh.read())
+        return {"steam": m.group(1)} if m else {}
+    except OSError:
+        return {}
+
+
+def voice_recipe() -> dict:
+    """tools/wilhelm_audio.py's record of the English voice bank's edits, for the other languages' packs."""
+    if not os.path.isfile(VOICE_RECIPE):
+        raise SystemExit(f"{VOICE_RECIPE} missing: run python tools/wilhelm_audio.py first (it records the recipe)")
+    with open(VOICE_RECIPE, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def check_languages(manifest: dict) -> None:
+    """The player's code for the other languages' voice (languages.build_voice) run on this machine's English(US) TPS
+    files must rebuild the release's English pair byte for byte: the same steps, in the same order, as
+    wilhelm_audio.py's."""
+    want = {e["path"].rsplit("/", 1)[1]: e["sha1"] for e in manifest["targets"] if "/Audio/English(US)/" in e["path"]}
+    if len(want) != 2:
+        print("   (no English(US) voice pair in this manifest: the languages check is skipped)")
+        return
+    t0 = time.time()
+    banks, streams, note = languages.build_voice(TPS, languages.VOICE_LANG, manifest["voice"])
+    got = {languages.VOICE_FILES[0]: sha1_bytes(banks), languages.VOICE_FILES[1]: sha1_bytes(streams)}
+    if got != want:
+        raise SystemExit(f"languages.build_voice does not rebuild the English voice pair: {got} vs {want}")
+    print(f"   other languages: the player's voice builder rebuilds the English pair byte for byte ({note}, "
+          f"{time.time() - t0:.1f}s)")
 
 
 def main():
@@ -511,7 +655,8 @@ def main():
         loaded[sid] = Source(sid, store, rels, kind, picks)
         print(f"   {rels[0]}: {len(picks)} entries, {len(loaded[sid].data) / 1e6:.1f} MB")
 
-    manifest = {"format": 1, "version": args.version, "block": BLOCK, "sources": {}, "targets": []}
+    manifest = {"format": 1, "version": args.version, "block": BLOCK, "sources": {}, "targets": [],
+                "tps_build": tps_build(), "voice": voice_recipe()}
     if args.only:                                          # a partial run keeps the other targets' entries
         try:
             with open(os.path.join(args.out, "assets_manifest.json"), encoding="utf-8") as fh:
@@ -551,6 +696,16 @@ def main():
             else:
                 t1 = time.time()
                 ops = make_delta(t, index)
+                if any(op[0] == "copy" and tps_dlc(sources[op[1]].id) for op in ops):
+                    # a Pre-Sequel DLC's bytes: needed only when the base game's sources cannot stand in without TPS
+                    # content landing in our literals (most such runs are name-table stretches every package shares)
+                    base = {si for si, s in enumerate(sources) if not tps_dlc(s.id)}
+                    alt = make_delta(t, index, base)
+                    dirty = dlc_content(t, alt, index)
+                    if not dirty:
+                        ops = alt
+                    elif rel in ROSTER_BASE_ONLY:
+                        raise SystemExit(f"{rel} needs Pre-Sequel DLC bytes: {dirty[:3]}")
                 used, lit = {}, 0
                 for op in ops:
                     if op[0] == "lit":
@@ -584,6 +739,7 @@ def main():
         if s.used:
             manifest["sources"][s.id] = s.describe()
     manifest["targets"].sort(key=lambda e: (not e["needed"], e["path"]))
+    check_languages(manifest)
     with open(os.path.join(args.out, "assets_manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=1)
     print(f"{chr(10)}{'target':72s} {'size':>11s} {'ours':>10s}")

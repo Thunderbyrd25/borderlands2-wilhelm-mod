@@ -62,6 +62,12 @@ INSTALL
    character list at the main menu, no restart needed. (If he ever cannot be installed that way, the message asks you
    to restart Borderlands 2 once instead.)
 
+   Wilhelm speaks your game's language and his skill text is translated when your Pre-Sequel has that language.
+
+   Linux: if the console says your Pre-Sequel's files are "another version" (the native Linux Pre-Sequel can be), set
+   the Pre-Sequel to use Proton in Steam (Properties > Compatibility) so Steam installs its Windows files, then start
+   Borderlands 2 again. "enforcer setup check" lists every file the mod builds from.
+
    If TPS is not found, open the console and type
    enforcer setup path <your TPS folder>      for example   enforcer setup path D:\\Games\\BorderlandsPreSequel
    then   enforcer setup build
@@ -81,10 +87,13 @@ Save Data" once at the main menu); turn the mod back on and it loads again.
 CONSOLE
 
 enforcer setup status | path <folder> | build | remove     the built files, the TPS folder, rebuild, uninstall
+enforcer setup check                                       compare your Pre-Sequel's files with the release's
 enforcer status                                            his class, package, pawn and customizations
 enforcer diag on|off                                       diagnostic logging, for bug reports
 
 CREDITS
+
+Made by Isaac.
 
 Wilhelm's character content belongs to Gearbox Software and stays in your copy of Borderlands: The Pre-Sequel; this mod
 only describes how to rebuild it for the Borderlands 2 engine. Thanks to the PythonSDK team.
@@ -154,6 +163,24 @@ def _filler(b: bytes) -> bool:
     return len(set(b)) <= 4
 
 
+def _trivial_run(b: bytes) -> bool:
+    """A matched run that is not content: a stretch of a name table, flat-colour texture blocks (delta_make)."""
+    import delta_make as dm
+    return dm.trivial_run(b)
+
+
+def roster_base_only(m: dict) -> list:
+    """The roster files must be buildable from the Pre-Sequel's base game alone (0.9.2: a player without a TPS DLC
+    still gets Wilhelm; delta_make.ROSTER_BASE_ONLY). Returns the offending 'target: source' lines."""
+    import delta_make as dm
+    bad = []
+    for t in m["targets"]:
+        if t["path"] in dm.ROSTER_BASE_ONLY or t.get("needed"):
+            srcs = list(t.get("sources", [])) + list(t.get("input", {}).get("sources", []))
+            bad += [f"{t['path']}: {s}" for s in srcs if dm.tps_dlc(s)]
+    return bad
+
+
 def tps_content_check(ours: list) -> list:
     """ours: [(label, bytes)]. Returns ["label @offset: n bytes of <tps file>"] for every run of MIN_RUN+ bytes that is
     in a TPS source. Sources are indexed a group at a time to keep memory bounded."""
@@ -190,7 +217,7 @@ def tps_content_check(ours: list) -> list:
                     p += 1
                     continue
                 si, start, soff, n = hit
-                if n >= MIN_RUN:
+                if n >= MIN_RUN and not _trivial_run(data[start:start + n]):
                     found.append(f"{label} @{start}: {n} bytes of {batch[si].rels[0]}")
                 p = start + n
         del index
@@ -212,6 +239,9 @@ def main(version: str) -> None:
     if stale or extra:
         raise SystemExit(f"the deltas do not describe the dev-built files (python tools/delta_make.py): "
                          f"stale {stale[:5]}, not described {extra[:5]}")
+    dlc_bound = roster_base_only(m)
+    if dlc_bound:
+        raise SystemExit("roster files read Pre-Sequel DLC files (python tools/delta_make.py): " + "; ".join(dlc_bound[:5]))
     files = runtime_files()
     for f in files:
         if f.endswith(".py"):
