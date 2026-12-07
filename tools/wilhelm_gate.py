@@ -535,6 +535,51 @@ def retype_optimize_nodes(src_path, out_path):
         fh.write(bytes(data))
 
 
+# His posture nodes -> plain AnimNodeBlendList, their child picked from Python (cybercommando.keep_posture). BL2's
+# AnimNodeBlendByPosture native picks Sprinting from Pawn.bIsSprinting, the same value BL2's
+# WillowWeapon::IsCrosshairEnabled hides the crosshair on; TPS shows his crosshair for the whole sprint with Shock
+# Absorbers (CanFireWhileSprintingSkill, its exe 2026-10-14), so the mod zeroes bIsSprinting then, and his sprint pose
+# must come from the controller's bInSprintState instead.
+POSTURE_NODES = ("GD_Enforcer_Streaming.Character.AnimTree_EnforcerHands.AnimNodeBlendByPosture_3",
+                 "GD_Enforcer_Streaming.Character.AnimTree_EnforcerHands.AnimNodeBlendByPosture_64",
+                 "GD_Enforcer_Streaming.Character.AnimTree_Enforcer.AnimNodeBlendByPosture_0")
+POSTURE_ONLY_PROPS = {"bZeroPostSprintBlendWhenFiring"}
+
+
+def retype_posture_nodes(src_path, out_path):
+    """AnimNodeBlendByPosture -> Engine.AnimNodeBlendList (its parent class): class index re-pointed, the
+    posture-only tag dropped. The new data goes to EOF (export re-pointed); relayout afterwards."""
+    pk = Pkg(src_path)
+    data = bytearray(pk.t)
+    names = pk.names
+    lst = [i for i in range(len(pk.imports)) if pk.full_path(-(i + 1)) == "Engine.AnimNodeBlendList"]
+    if not lst:
+        raise SystemExit("Engine.AnimNodeBlendList is not imported")
+    list_idx = -(lst[0] + 1)
+    for path in POSTURE_NODES:
+        j = pk.find(path)
+        cls, sup, outer, name, size, off = pk.exports[j - 1]
+        t = pk.t
+        body = bytearray()
+        tail = b""
+        for nm, ty, a, b in tagged_entries(t, names, off + 4, off + size):
+            if nm in POSTURE_ONLY_PROPS:
+                continue
+            body += t[a:b]
+            if nm == "None":
+                tail = t[b:off + size]
+                break
+        blob = bytes(t[off:off + 4]) + bytes(body) + bytes(tail)
+        new_off = len(data)
+        data += blob
+        epos = tps_export_entry_pos(pk, j)
+        struct.pack_into("<i", data, epos, list_idx)
+        struct.pack_into("<ii", data, epos + 32, len(blob), new_off)
+        log(f"  {path.split('.')[-1]} ({path.split('.')[-2]}) -> AnimNodeBlendList ({size} -> {len(blob)} B)")
+    with open(out_path, "wb") as fh:
+        fh.write(bytes(data))
+
+
 def overwrite_stale_imports(src_path, out_path):
     pk = Pkg(src_path)
     data = bytearray(pk.t)
@@ -1020,7 +1065,10 @@ def main():
 
     log("7. TPS anim-tree condition nodes -> AnimNodeBlend; emptied arrays; stale class imports")
     retype_optimize_nodes(step(8, "marker"), step(9, "animnodes_retyped"))
-    cur = step(9, "animnodes_retyped")
+    tool("upk_relayout", step(9, "animnodes_retyped"), step(9, "posture_eof"))
+    tool("upk_add_import", step(9, "posture_eof"), step(9, "posture_import"), "Engine.AnimNodeBlendList|Core|Class")
+    retype_posture_nodes(step(9, "posture_import"), step(9, "posture_retyped"))
+    cur = step(9, "posture_retyped")
     for k, (export, tag) in enumerate(EMPTY_ARRAYS):
         out = step(9, f"empty{k}")
         tool("upk_truncate_array", cur, out, export, tag, 0)

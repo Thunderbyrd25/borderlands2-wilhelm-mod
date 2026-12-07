@@ -548,6 +548,9 @@ def _build_chronicler() -> dict:
              _slot(stat, "PrimaryStatBonus02", A_SLAG_DAMAGE, None, (1, I_MED, 1), (0.01, None, 1), True, stat),
              # TPS's shield: 0.18 of the shield formula, 0.01 of it a grade (run as a skill, as the Jack mod's tested build)
              _slot(skill, "StatPenalty", A_SHIELD, A_SHIELD_ON, (0, I_SHIELD, 0.18), (0.01, I_SHIELD, 0.01), True, skill)]
+    # the bullet list under the stats is every slot with bIncludeInFunStats, which the Skill1 template it is copied from
+    # has: the card read "Shield Capacity" above "+4 Rolling Thunder Skill" (2026-11-01). The shield is a stat line only
+    slots[-1].bIncludeInFunStats = False
     if shown is not None:
         slots.append(shown)
     # the base skill points alone: TPS's Chronicler gives +4 (the Jack mod: the template's 0.34 a grade made a fifth)
@@ -1311,6 +1314,7 @@ def _on_attach_mesh_to_pickup(obj: UObject, args: WrappedStruct, ret, func: Boun
         d = obj.DefinitionData.ItemDefinition
         if d is None or not d._path_name().startswith(DEF_GROUP + "."):
             return
+        _state["want_materials"] = True      # one of his on the ground: its look, whoever plays (next tick)
         try:
             comp = args.NewMesh
         except Exception:  # noqa: BLE001
@@ -1334,6 +1338,30 @@ def _on_attach_mesh_to_pickup(obj: UObject, args: WrappedStruct, ret, func: Boun
         _log_once("pickup-rotated", f"pickup mesh {comp.Name} of {d.Name} rotated {PICKUP_ROTATION_DEG}")
     except Exception:  # noqa: BLE001
         _log_once("pickup-rot", "pickup rotation failed: " + traceback.format_exc().splitlines()[-1])
+
+
+def _holds_ours(pc) -> bool:
+    """One of his class mods in this player's backpack or equipped (a trade, a drop picked up as another class)."""
+    try:
+        inv = pc.GetPawnInventoryManager()
+    except Exception:  # noqa: BLE001
+        return False
+    if inv is None:
+        return False
+    items = list(inv.Backpack)
+    it = inv.ItemChain
+    while it is not None and len(items) < 512:
+        items.append(it)
+        it = it.Inventory
+    for it in items:
+        try:
+            if it is not None and it.Class.Name == "WillowClassMod":
+                d = it.DefinitionData.ItemDefinition
+                if d is not None and d._path_name().startswith(DEF_GROUP + "."):
+                    return True
+        except Exception:  # noqa: BLE001
+            continue
+    return False
 
 
 # --- when -------------------------------------------------------------------------------------------------------------
@@ -1395,6 +1423,11 @@ def tick(pc) -> None:
     if wilhelm and _state["done"]:
         ensure_materials("his tick")
         _flag_tick(pc)
+    elif _state["done"] and not _state["materials"] and _state.get("want_materials"):
+        # another character with one of his class mods on screen (a drop, his backpack): its look now, or it shows
+        # TPS's material, which BL2 draws untextured ("class mods aren't getting textures", reports 2026-10-15/25).
+        # Still never at the menu (the black Gaige cliff when built at the DLC refresh, the Jack mod 2026-09-24)
+        ensure_materials("one of his class mods in another character's game")
     now = time.monotonic()
     if now < _state["next_try"]:
         return
@@ -1407,6 +1440,8 @@ def tick(pc) -> None:
     if not libraries_joined():
         _log("re-registered: " + setup(force=True))
         return
+    if not wilhelm and not _state["materials"] and not _state.get("want_materials") and _holds_ours(pc):
+        _state["want_materials"] = True
     if now < _state["full_at"]:
         return
     _state["full_at"] = now + FULL_CHECK_SECONDS

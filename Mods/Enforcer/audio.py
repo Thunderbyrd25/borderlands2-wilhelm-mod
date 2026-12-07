@@ -470,7 +470,41 @@ def _before_pass(enumerator) -> None:
              f"{len(enumerator.NamedDLCBundles)}")
     except Exception:  # noqa: BLE001
         _log("DLC install pass: " + traceback.format_exc().splitlines()[-1])
+    _log_corrupt(enumerator, "before")
     _replace_scan_entry(enumerator)
+    _log_corrupt(enumerator, "after our entry")
+
+
+def _log_corrupt(enumerator, when: str) -> None:
+    """Every DLC entry the scan flagged corrupt, by name (a player's "DLC corrupt" popup, 2026-11-01: the log showed our
+    entry cleaned, so whose was it?). One line, only when there is one."""
+    try:
+        bad = []
+        for field in ("DLCBundles", "NamedDLCCompatibilityBundles", "NamedDLCBundles"):
+            arr = getattr(enumerator, field)
+            for i in range(len(arr)):
+                b = arr[i]
+                try:
+                    if not bool(b.bIsCorrupt):
+                        continue
+                    name = str(b.NameInfo.ContentName)
+                except Exception:  # noqa: BLE001  a list whose struct has no such field
+                    break
+                try:
+                    where = str(b.ContentPath)
+                except Exception:  # noqa: BLE001
+                    where = "?"
+                bad.append(f"{field}: {name} ({where})")
+        if bad:
+            _log(f"corrupt-flagged DLC {when}: " + "; ".join(bad))
+    except Exception:  # noqa: BLE001
+        _log("corrupt-flagged DLC: " + traceback.format_exc().splitlines()[-1])
+
+
+@hook("WillowGame.WillowGFxMoviePressStart:ShowCorruptDlcOkBox", Type.PRE)
+def _corrupt_popup(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    """BL2's "Corrupt File" popup is about to show: the line says when (the pass lines above say whose)."""
+    _log("BL2's corrupt-DLC popup shows now (the corrupt-flagged DLC lines above name the entries)")
 
 
 def _after_pass() -> None:
@@ -492,6 +526,11 @@ def _after_pass() -> None:
         setup.after_compat_pass()
     except Exception:  # noqa: BLE001
         _log("after the compat pass: " + traceback.format_exc().splitlines()[-1])
+    try:
+        from . import customs
+        customs.register_by_name("after a DLC pass")      # a pass may clear the cache's DLC entries: his again
+    except Exception:  # noqa: BLE001
+        _log("by-name registration after the pass: " + traceback.format_exc().splitlines()[-1])
 
 
 @hook("Engine.DownloadableContentEnumerator:InstallAllDLC", Type.PRE)
@@ -520,7 +559,7 @@ def _after_install_all_dev(obj: UObject, args: WrappedStruct, ret, func: BoundFu
     _after_pass()
 
 
-ALWAYS_ON_HOOKS = (_on_install_all, _on_install_all_dev, _after_install_all, _after_install_all_dev)
+ALWAYS_ON_HOOKS = (_on_install_all, _on_install_all_dev, _after_install_all, _after_install_all_dev, _corrupt_popup)
 
 
 def enable_always_on() -> None:

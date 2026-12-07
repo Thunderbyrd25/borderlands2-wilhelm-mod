@@ -34,11 +34,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from upk_dump_props import Pkg  # noqa: E402
 
+# BVAR_DirectionVector: FName (DIRECTION_*), int, 9 zeros (54 records in TPS/BL2/Marigold). As 12 plain ints the
+# name stayed the source index: "Bad name index 1885/1534" (lasers mod, 2026-11-21).
 RECORD = {"BVAR_Attribute": ("i", "f", "o", "o", "f"), "BVAR_InstanceData": ("i", "n", "n0"), "BVAR_BinaryMath": ("i", "i", "i"),
           "BVAR_Object": ("o",), "BVAR_Float": ("f",), "BVAR_Int": ("i",), "BVAR_Bool": ("i",), "BVAR_NamedVariable": (),
           "BVAR_Vector": ("f", "f", "f"),     # measured 2026-09-13 on BL2's Projectile_GenericGrenade provider (140 B tail, 5 vectors)
           "BVAR_UnaryMath": ("i", "i"), "BVAR_AllPlayers": (),
-          "BVAR_DirectionVector": tuple("i" * 12)}   # 48 B, from Gaige's ActionSkill_DeathTrap provider (164 B tail, 2026-09-13)   # from the size deltas of TPS's Accountability/Delegation/Commitment providers
+          "BVAR_DirectionVector": ("n", "n0") + tuple("i" * 10)}   # 48 B, from Gaige's ActionSkill_DeathTrap provider (164 B tail, 2026-09-13)   # from the size deltas of TPS's Accountability/Delegation/Commitment providers
 
 
 def tagged_end(pkg, idx):

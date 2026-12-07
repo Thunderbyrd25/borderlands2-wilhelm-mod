@@ -159,9 +159,9 @@ def _on_input_key(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -
         if pc is None or pc.Pawn is None or str(args.Key) not in _key_names(pc):
             return
         if event == IE_RELEASED:
-            done, paint = _state["hold_done"], _state["tap_paint"]
+            done = _state["hold_done"]
             _state.update(down_since=0.0, hold_done=False, tap_paint=False)
-            if not done and paint and _skill_running():
+            if not done and _skill_running() and time.monotonic() - _state["recalled_at"] >= 1.0:
                 from . import hunterkiller
                 hunterkiller.paint_tap(pc)                  # the tap: Laser Guided's paint
             return

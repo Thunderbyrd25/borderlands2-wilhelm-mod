@@ -304,7 +304,9 @@ def main(version: str) -> None:
     with open(os.path.join(out, "ENFORCER-README.txt"), "w", newline="\r\n", encoding="utf-8") as fh:
         fh.write(README.format(version=version))
     made = "\n".join(f"built {t['size']:>11}  {t['sha1']}  {t['path'].replace('/', chr(92))}" for t in m["targets"])
-    with open(os.path.join(out, "MANIFEST.txt"), "w", newline="\r\n", encoding="utf-8") as fh:
+    # named after the mod like the readme: a bare MANIFEST.txt in the game folder overwrote (or was overwritten by)
+    # another character mod's (the Athena mod's, a player's report 2026-10-13)
+    with open(os.path.join(out, "ENFORCER-MANIFEST.txt"), "w", newline="\r\n", encoding="utf-8") as fh:
         fh.write(f"# Enforcer {version}. Columns: kind, bytes, sha1, path relative to the Borderlands 2 folder\n"
                  f"# {len(lines)} files in this download, {total} bytes; the 'built' files are made on your PC by the mod\n"
                  + "\n".join(lines) + "\n" + made + "\n")

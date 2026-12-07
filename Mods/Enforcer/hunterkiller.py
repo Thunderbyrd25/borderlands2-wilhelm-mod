@@ -73,6 +73,15 @@ def _log(msg: str) -> None:
     character.diag(f"hunterkiller: {msg}")
 
 
+def _log_change_paint(msg: str) -> None:
+    """Every paint miss (not once a session: 'F does nothing' reports need each press in the log), at most twice a
+    second."""
+    now = time.monotonic()
+    if now >= _state.get("miss_log_at", 0.0):
+        _state["miss_log_at"] = now + 0.5
+        _log(msg)
+
+
 def _log_once(key: str, msg: str) -> None:
     if key not in _state["logged"]:
         _state["logged"].add(key)
@@ -210,23 +219,51 @@ def _paintable(p, me) -> bool:
             and p.GetHealth() > 0 and me.IsEnemy(p))
 
 
+def _eye(pc, me):
+    """The camera's location (the crosshair's ray starts there, not at his pawn's middle), else his pawn's."""
+    try:
+        cam = pc.PlayerCamera
+        if cam is not None:
+            loc = cam.CameraCache.POV.Location
+            if loc.X or loc.Y or loc.Z:
+                return loc
+    except Exception:  # noqa: BLE001
+        pass
+    return me.Location
+
+
+def _size(p) -> float:
+    try:
+        c = p.CylinderComponent
+        return max(float(c.CollisionRadius), float(c.CollisionHeight) * 0.6)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
 def _pick_target(pc):
+    """The enemy the crosshair is on: the smallest miss of the aim ray, a miss inside an enemy's own collision size
+    counting as on him (big enemies close up fell outside a fixed cone measured to their middle), else within
+    PAINT_CONE of the ray. From the camera, as the crosshair is (it was from his pawn's middle)."""
     me = pc.Pawn
     if me is None:
         return None
-    eye = me.Location
+    eye = _eye(pc, me)
     f = _aim(pc)
-    best, best_dot = None, PAINT_CONE
+    best, best_score = None, None
     p = pc.WorldInfo.PawnList
     while p is not None:
         try:
             if _paintable(p, me):
                 d = (p.Location.X - eye.X, p.Location.Y - eye.Y, p.Location.Z - eye.Z)
                 n = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)
-                if 0 < n <= PAINT_RANGE:
-                    dot = (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / n
-                    if dot > best_dot:
-                        best, best_dot = p, dot
+                along = d[0] * f[0] + d[1] * f[1] + d[2] * f[2]
+                if 0 < n <= PAINT_RANGE and along > 0:
+                    miss = math.sqrt(max(0.0, n * n - along * along))
+                    on_him = miss <= _size(p)
+                    if on_him or along / n > PAINT_CONE:
+                        score = (0 if on_him else 1, miss / n if not on_him else n)
+                        if best_score is None or score < best_score:
+                            best, best_score = p, score
         except Exception:  # noqa: BLE001
             pass
         p = p.NextPawn
@@ -360,7 +397,7 @@ def _bl2_effects(d, value: float) -> None:
 def _paint(pc) -> None:
     t = _pick_target(pc)
     if t is None:
-        _log_once("notarget", "Laser Guided: no enemy within 12 degrees of the crosshair")
+        _log_change_paint("Laser Guided: no enemy under or within 12 degrees of the crosshair")
         return
     if _state.get("painted") == t._path_name():
         return
@@ -453,8 +490,13 @@ def _died(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
 
 
 def paint_tap(pc) -> None:
-    """recall.py: the action key went up before the hold time, so the press was a tap: Laser Guided's paint."""
+    """recall.py: the action key went up before the hold time, so the press was a tap: Laser Guided's paint. Every tap
+    paints from here, not only one BL2 also passed to StartActionSkillActiveAbility: BL2 gates that call by Gaige's
+    action skill's own active-ability rules (TPS's are open), and a player found F did nothing at all while others
+    found it missed now and then (0.9.2 reports, 2026-10-14)."""
     try:
+        if time.monotonic() - _state["cast_at"] < PRESS_AFTER_CAST:
+            return
         if _live_skill(pc) is not None and _grade(pc, LASER_GUIDED) > 0:
             _paint(pc)
     except Exception:  # noqa: BLE001
@@ -479,6 +521,12 @@ def frame(pc) -> None:
                 _log_once("digi-out", saint.digistruct_out(w))
         except Exception:  # noqa: BLE001
             _log_once("digi-out-fail", "digistruct-out failed: " + traceback.format_exc().splitlines()[-1])
+    if _state.get("rockets"):
+        try:
+            _rocket_tick()
+        except Exception:  # noqa: BLE001
+            _state["rockets"] = {}
+            _log_once("rocket-fail", "rocket proximity failed: " + traceback.format_exc().splitlines()[-1])
     if _state["missiles"]:
         try:
             _aim_missiles(pc)
@@ -567,6 +615,121 @@ def _nearest_enemy(pc, L, limit):
     return best
 
 
+# Wolf's rockets (AirPower_Projectile, and _Corrosive with Hunter-Killer's), as TPS sets them off (2026-11-01 reports:
+# "Wolf's shots hitting but dealing no damage" on stalkers and crouching marauders; "Wolf feels weak"). Their graph:
+# OnCloseToTarget / OnHitDamagableObject -> CauseDamage_53 (the projectile's own damage, Init_ProjectileDamage at its
+# level) and Detonate; OnHitTheWorld -> CauseDamage_52, a flat 56.96. TPS raises OnCloseToTarget natively every tick
+# (UProjectileDefinition::OnCloseToTarget, from AWillowProjectile's tick: tps_re_wolf.md Q3) once the rocket's
+# collision cylinder overlaps its homing target's; BL2 has no such native, so a rocket that grazed a small or crouching
+# target flew on into the floor beside it for 57 damage. Here, every frame: TPS's test, then its event, raised on the
+# rocket's own graph (the Jack mod's Delegation bolts, the same call).
+ROCKET = "AirPower_Projectile"
+ROCKET_LIFE = 6.0                       # s: MaxLifespan 5.0, then forgotten
+
+
+def _extent(actor):
+    """(radius, half height) of an actor's collision cylinder (TPS 0x660a70: its CylinderComponent), else zeros."""
+    try:
+        c = actor.CylinderComponent
+        if c is not None:
+            return float(c.CollisionRadius), float(c.CollisionHeight)
+    except Exception:  # noqa: BLE001
+        pass
+    return 0.0, 0.0
+
+
+def _rocket_tick() -> None:
+    now = time.monotonic()
+    rockets = _state["rockets"]
+    for path, seen in list(rockets.items()):
+        t0, prev = seen if isinstance(seen, tuple) else (seen, None)
+        proj = _find("WillowProjectile", path)
+        if proj is None or proj.bDeleteMe or now - t0 > ROCKET_LIFE:
+            rockets.pop(path, None)
+            continue
+        L = proj.Location
+        cur = (L.X, L.Y, L.Z)
+        rockets[path] = (t0, cur)
+        target = proj.HomingActor
+        if target is None or target.bDeleteMe:
+            continue
+        T = target.Location
+        # TPS tests the rocket where its tick leaves it; at 2500 u/s that is ~40 u a frame here, so the point of this
+        # frame's path nearest the target is tested (a small target was skipped between two frames otherwise)
+        a = _nearest_on_segment(prev or cur, cur, (T.X, T.Y, T.Z))
+        pr, ph = _extent(proj)
+        tr, th = _extent(target)
+        if abs(T.Z - a[2]) <= ph + th and (T.X - a[0]) ** 2 + (T.Y - a[1]) ** 2 <= (pr + tr) ** 2:
+            rockets.pop(path, None)
+            _rocket_close(proj, target)
+
+
+def _nearest_on_segment(p, q, t):
+    d = (q[0] - p[0], q[1] - p[1], q[2] - p[2])
+    dd = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]
+    if dd <= 0.0:
+        return q
+    k = max(0.0, min(1.0, ((t[0] - p[0]) * d[0] + (t[1] - p[1]) * d[1] + (t[2] - p[2]) * d[2]) / dd))
+    return (p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k)
+
+
+def _rocket_close(proj, target) -> None:
+    """TPS's OnCloseToTarget(ConsumerHandle, Target) on the rocket's graph: its damage and detonation."""
+    try:
+        kernel = unrealsdk.find_class("BehaviorKernel").ClassDefaultObject
+        param = unrealsdk.make_struct("BehaviorVariableValue", VariableType=5, ObjectValue=target)
+        kernel.ActivateBehaviorEventFromScript(ConsumerHandle=proj.GetBehaviorConsumerHandle(),
+                                               ProviderDefinition=proj.Definition.BehaviorProviderDefinition,
+                                               EventName="OnCloseToTarget", EventOutputToActivate=0, Parameters=[param])
+        n = _state.get("rocket_hits", 0) + 1
+        _state["rocket_hits"] = n
+        if n <= 4:
+            wolf = proj.Instigator
+            _log(f"rocket {proj.Name} close to {target.Name}: OnCloseToTarget raised (damage {float(proj.Damage):.0f}, "
+                 f"level {int(proj.ExpLevel)}; Wolf level {int(wolf.GetExpLevel()) if wolf is not None else '?'}; "
+                 f"target health {float(target.GetHealth()):.0f} of {float(target.GetMaxHealth()):.0f}; #{n})")
+    except Exception:  # noqa: BLE001
+        _log_once("rocket-close", "OnCloseToTarget failed: " + traceback.format_exc().splitlines()[-1])
+
+
+def _child_damage(m, d, level: int) -> float:
+    """The child's Damage (x Init_ProjectileDamage: Multiplier x Level ^ ProjectileLevel, min its range's MinValue) at
+    `level`, by parts: the formula's Power reads the projectile's own level."""
+    from . import oplevel
+    data = d.Damage
+    init = data.InitializationDefinition
+    if init is None:
+        return 0.0
+    f = init.ValueFormula
+    value = oplevel._eval(f.Multiplier, m) * oplevel._eval(f.Level, m) ** float(level)
+    try:
+        value = max(value, oplevel._eval(init.RangeRestriction.MinValue, m))
+    except Exception:  # noqa: BLE001
+        pass
+    return value * float(data.BaseValueScaleConstant)
+
+
+def _level_child(m, d) -> None:
+    """Omega Strike's children are spawned by their parent missile's graph, and BL2 gives them no level of Wolf's:
+    their Init_ProjectileDamage (8 x 1.13 ^ ProjectileLevel) came out at a low level's value, 52 a hit on a level 70
+    UVHM bullymong (0.9.2 report, 2026-10-14). Each child takes Wolf's level (his own, OP included) and the damage of
+    that level, as his other missiles do."""
+    wolf = m.Instigator
+    if wolf is None:
+        return
+    level = int(wolf.GetExpLevel())
+    had_level, had = int(m.ExpLevel), float(m.Damage)
+    if had_level >= level:
+        return
+    want = _child_damage(m, d, level)
+    m.ExpLevel = level
+    if want > had:
+        m.Damage = want
+    _state["levelled"] = _state.get("levelled", 0) + 1
+    if _state["levelled"] <= 4:
+        _log(f"Omega Strike: child at level {had_level}, damage {had:.0f} -> level {level}, damage {float(m.Damage):.0f}")
+
+
 def _aim_missiles(pc) -> None:
     paths, _state["missiles"] = _state["missiles"], []
     for path in paths:
@@ -574,8 +737,24 @@ def _aim_missiles(pc) -> None:
         if m is None or m.bDeleteMe:
             continue
         d = m.Definition
+        if d is not None:
+            kinds = _state.setdefault("kinds", set())
+            if d.Name not in kinds:
+                kinds.add(d.Name)
+                _log(f"Wolf fires {d.Name} (level {int(m.ExpLevel)}, damage {float(m.Damage):.0f}, homing on "
+                     f"{m.HomingActor.Name if m.HomingActor is not None else None})")
+        if d is not None and d.Name.startswith(ROCKET):
+            _state.setdefault("rockets", {})[path] = time.monotonic()
+            _state["tracked"] = _state.get("tracked", 0) + 1
+            if _state["tracked"] in (1, 10, 50):
+                _log(f"rocket proximity: {_state['tracked']} rocket(s) tracked so far")
+            continue
         if d is None or d.Name != OMEGA_CHILD:
             continue
+        try:
+            _level_child(m, d)
+        except Exception:  # noqa: BLE001
+            _log_once("omega-level-fail", "Omega Strike child level failed: " + traceback.format_exc().splitlines()[-1])
         L = m.Location
         t = _painted_pawn()
         if t is None or float(t.GetHealth()) <= 0:

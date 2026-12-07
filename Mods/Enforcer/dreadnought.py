@@ -216,7 +216,35 @@ def _toward(a, b):
 def on_cast(pc) -> None:
     """His action skill started (saint._started)."""
     now = time.monotonic()
-    _state.update(cast=now, overcharge_done=_grade(pc, OVERCHARGE) <= 0, energize_next=None)
+    _state.update(cast=now, overcharge_done=_grade(pc, OVERCHARGE) <= 0, energize_next=None,
+                  cast_pawn=pawn_key(_his_pawn(pc)))
+
+
+def pawn_key(pawn):
+    """A pawn told apart from a later one: its name and spawn time (a new level numbers its pawns from 0 again, so the
+    name alone repeats across a save-quit)."""
+    if pawn is None:
+        return None
+    try:
+        return f"{pawn.Name}@{float(pawn.CreationTime):.3f}"
+    except Exception:  # noqa: BLE001
+        return pawn.Name
+
+
+def _his_pawn(pc):
+    """His own pawn, in a vehicle too (pc.Pawn is the car then)."""
+    try:
+        return pc.MyWillowPawn or pc.Pawn
+    except Exception:  # noqa: BLE001
+        return pc.Pawn
+
+
+def _same_pawn(pc) -> bool:
+    """The pawn that cast is the one here now. After a save-quit the skill's end is found by Saint's tick on the NEW
+    pawn (quitting to the menu is no map change, so nothing reset it): Zero Hour's zone landed at his feet as he loaded
+    in (2026-11-01 report). A new pawn means the cast belongs to the last session."""
+    pawn = _his_pawn(pc)
+    return pawn is not None and _state.get("cast_pawn") == pawn_key(pawn)
 
 
 def on_saint(pc) -> None:
@@ -227,8 +255,12 @@ def on_saint(pc) -> None:
 
 def on_end(pc) -> None:
     """His action skill ended (saint._ended): Zero Hour's zone at his feet."""
-    _state.update(cast=None, energize_next=None, overcharge_done=True)
+    same = _same_pawn(pc)
+    _state.update(cast=None, energize_next=None, overcharge_done=True, cast_pawn=None)
     if _grade(pc, ZERO_HOUR) <= 0 or pc.Pawn is None:
+        return
+    if not same:
+        _log_once("zh-stale", "Zero Hour skipped: the skill's end was found on a new pawn (a load, not its expiry)")
         return
     # TPS: Saint plays Anim_ZeroHour (1.47 s), and its end sets off the blast and the zone, then he is destroyed
     from . import saint
@@ -374,7 +406,11 @@ def frame(pc) -> None:
             _zero_hour_after_anim(pc)
         zone = _state["zone"]
         if zone is not None:
-            if now >= zone["until"]:
+            his = _his_pawn(pc)
+            if zone.get("pawn") is None:
+                zone["pawn"] = pawn_key(his)
+            if now >= zone["until"] or (his is not None and zone["pawn"] != pawn_key(his)):
+                # over, or left behind by a save-quit / a respawn (a zone in another session's world)
                 _state["zone"] = None
             elif now >= zone["next"]:
                 zone["next"] = now + ZONE_EVERY

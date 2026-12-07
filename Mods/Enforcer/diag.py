@@ -80,6 +80,18 @@ def always(msg: str) -> None:
     _write(msg)
 
 
+def flushed(msg: str) -> None:
+    """The diag file whatever the setting, flushed to disk at once: the line before a call that may end the game."""
+    try:
+        with open(DIAG_FILE, "a", encoding="utf-8") as fh:
+            fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+    except OSError:
+        return
+    _written[0] += 1
+
+
 def detail(msg: str) -> None:
     """Diagnostic logging only, whatever the message says."""
     if enabled:

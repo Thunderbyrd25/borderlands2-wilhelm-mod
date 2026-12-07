@@ -144,6 +144,7 @@ def _tick(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
         run("frame progression", progression.frame_tick, obj)
         if his:
             run("frame recall", recall.frame, obj)
+            run("frame posture", cybercommando.keep_posture, obj)
             run("frame cannon", cybercommando.vc_frame, obj)
             run("frame death from above", cybercommando.dfa_frame, obj)
             run("frame elements", elements.frame, obj)
@@ -462,6 +463,9 @@ def _command(line: str, cmd_len: int) -> None:
             _log(elements.force() if arg == "force" else elements.watch(int(arg) if arg.isdigit() else 10))
         elif what == "standin":
             _log(cybercommando.dress_all("console"))
+        elif what == "menudrone":
+            from . import menudrones
+            _log(menudrones.command(words[1:]))
         elif what == "parts":
             pawn = get_pc().Pawn
             if len(words) > 1 and words[1].lower() == "fix" and pawn is not None:

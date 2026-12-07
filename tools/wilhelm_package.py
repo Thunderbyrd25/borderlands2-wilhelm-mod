@@ -87,6 +87,17 @@ OBJECT_RENAMES = (
     ("GD_Wilhelm_Itempools.ClassModPools.Pool_ClassMod_Enforcer_06_EridianVanquisher", "ItemPoolDefinition",
      "Pool_ClassMod_Enforcer_06_SlayerOfTerramorphous"),
 )
+# Objects of his own namespaces that another of our mods now owns at the same path (all our mods load together, and
+# two packages exporting one path replace each other's objects at load). TPS cooked its first-person laser AnimSet
+# into his streaming package, so the gate's Anim_Co_1st_Person copy carries it (69 exports); the lasers mod owns that
+# path (user, 2026-11-17: "lasers should own all the laser stuff"). Nothing of his references it (upk_find_refs,
+# 2026-11-21: only the set's own sequences; his hands use 1st_Person_Enforcer_Skills / _VengeanceCannon), so ours
+# keeps working under a name of his own: (path after step 3, class, new leaf; children follow, references are by index)
+SHARED_RENAMES = (
+    ("Anim_Co_1st_Person.1st_Person_Laser", "AnimSet", "1st_Person_Laser_Wilhelm"),
+)
+# paths (lower case, with everything under them) his package must never export: the lasers mod's
+LASERS_OWNED = ("anim_co_1st_person.1st_person_laser", "anim_co_1st_person.laser")
 COPY_PREFIX = "WilhelmCopy_"
 # his player dialog group and Wolf's / Saint's (paths after step 3), parent group cleared in step 4d
 DIALOG_GROUPS = (COPY_PREFIX + "GD_Cork_Dialog_Player.VOBD_Player_Enforcer.DialogGroup_PL_Enforcer",
@@ -183,7 +194,8 @@ def build() -> str:
         if top in OWN_NAMESPACES or top in KEEP:
             continue
         renames[top] = RENAMED.get(top, COPY_PREFIX + top)
-    c.tool("upk_add_names", *sorted(set(renames.values()) | {"Wilhelm", USAGE} | {leaf for _p, _c, leaf in OBJECT_RENAMES}))
+    c.tool("upk_add_names", *sorted(set(renames.values()) | {"Wilhelm", USAGE}
+                                    | {leaf for _p, _c, leaf in OBJECT_RENAMES + SHARED_RENAMES}))
     c.tool("upk_add_import", f"WillowGame.{USAGE}|Core|Class")
     c.tool("upk_relayout")
     # imports of BL2 objects hang under these EXPORT package stubs; renamed with them they pointed at WilhelmCopy_*
@@ -195,6 +207,8 @@ def build() -> str:
     c.tool("upk_rename_export", *specs)
     c.tool("upk_rename_export", *(f"{path}|{cls}|-|{leaf}" for path, cls, leaf in OBJECT_RENAMES))
     log("  class mods: " + ", ".join(f"{path.split('.')[-1]} -> {leaf}" for path, _c, leaf in OBJECT_RENAMES))
+    c.tool("upk_rename_export", *(f"{path}|{cls}|-|{leaf}" for path, cls, leaf in SHARED_RENAMES))
+    log("  owned by another of our mods, renamed: " + ", ".join(f"{path} -> {leaf}" for path, _c, leaf in SHARED_RENAMES))
     log(f"  {len(renames)} namespaces renamed: " + ", ".join(f"{a}->{b}" for a, b in renames.items() if not b.startswith(COPY_PREFIX))
         + f"; {sum(b.startswith(COPY_PREFIX) for b in renames.values())} under {COPY_PREFIX}")
 
@@ -266,6 +280,10 @@ def check(out: str) -> None:
                    and not t.startswith((COPY_PREFIX, "ObjectReferencer")))
     if stray:
         raise SystemExit(f"top-level names not of Wilhelm's own: {stray[:10]}")
+    owned = [p for p in paths if p.lower() in LASERS_OWNED or p.lower().startswith(tuple(o + "." for o in LASERS_OWNED))]
+    if owned:
+        raise SystemExit(f"{len(owned)} export(s) at paths the lasers mod owns: {owned[:5]}")
+    log(f"  lasers mod's paths: none exported ({', '.join(LASERS_OWNED)})")
     gaige = sorted(t for t in tops if any(k in t for k in ("Tulip", "Mechro")) and not t.startswith(COPY_PREFIX))
     if gaige:
         raise SystemExit(f"Gaige's namespaces still at her paths: {gaige}")

@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "0.9.2",
+ "version": "0.9.3",
  "block": 64,
  "sources": {
   "tps:WillowGame/CookedPCConsole/GD_Enforcer_Streaming_SF.upk": {
@@ -125,7 +125,1977 @@
     "name_offset": 805,
     "guid": "6c1a667bc6c0b24f8b521115ec82aa96"
    },
-   "name_offset": 805
+   "name_offset": 805,
+   "objects": [
+    [
+     947529,
+     52676,
+     "GD_Cork_PersonalAssistant.AI.WillowAIDef_PersonalAssistant.AIBehaviorProviderDefinition_1",
+     "3b1783bb79eb4f4a1ee6976903ea481b854eee3c"
+    ],
+    [
+     1072398,
+     967,
+     "GD_Enforcer_Streaming.Character.AnimTree_Enforcer.AnimNodeBlendPerBone_24",
+     "3bbc080573fa9be8a3905396f45e6f228ac57bc8"
+    ],
+    [
+     1714311,
+     1704,
+     "Anim_1st_Person.1st_Person_Shotgun.AnimSequence_21",
+     "ced3a88c8f22f032b13b2af870cbf09d3762ce9f"
+    ],
+    [
+     1781438,
+     3976,
+     "Anim_1st_Person.1st_Person_Shotgun.AnimSequence_7",
+     "7765355b6a59d32d733f56ad0fc650cadb87233a"
+    ],
+    [
+     1785414,
+     3976,
+     "Anim_1st_Person.1st_Person_Shotgun.AnimSequence_8",
+     "dd6bbbb5582308411000fe1bb4fb1a11ca567d74"
+    ],
+    [
+     2272583,
+     3396,
+     "Anim_1st_Person.1st_Person_Unarmed.Melee_Unarmed",
+     "a97197efc1c2437f20a67ece8c2fbe6fba5555de"
+    ],
+    [
+     2284947,
+     3972,
+     "Anim_Co_1st_Person.1st_Person_Enforcer_Skills.PowerFist_Melee",
+     "74157d65701eac5c70813867da4a20d4b0d87aca"
+    ],
+    [
+     2288919,
+     480,
+     "Anim_Co_1st_Person.1st_Person_Enforcer_VengeanceCannon.VengeanceCannon_Equip",
+     "f4b9d684e8abaacc8fcd5eed2387e23e55e8c213"
+    ],
+    [
+     2290071,
+     396,
+     "Anim_Co_1st_Person.1st_Person_Enforcer_VengeanceCannon.VengeanceCannon_UnEquip",
+     "6a4c9ab753b91629c7329f3a1ed776b8b748c962"
+    ],
+    [
+     2290467,
+     3137,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_0",
+     "5ac4eba510b176f83fd0d61b5e8f37aa9596ef86"
+    ],
+    [
+     2293604,
+     2100,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_1",
+     "1f24857f7dfec5fbd28f993e80d3a3b572abb794"
+    ],
+    [
+     2295704,
+     2192,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_10",
+     "06b2a1a294673812c98272ac783e2d15a3fbe815"
+    ],
+    [
+     2297896,
+     1884,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_11",
+     "df80e752b3d16551c60c07f9322133faa56ba887"
+    ],
+    [
+     2299780,
+     3492,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_12",
+     "fa57f61d9d0de07b6dc4c9b3143a834c70155432"
+    ],
+    [
+     2303272,
+     3492,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_13",
+     "1e64f162a03a76c4a94f6b41fa427b5e4ef8dbc7"
+    ],
+    [
+     2306764,
+     3492,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_14",
+     "ad46e659374d9c3299f65d6ed90910ac5a49bbfd"
+    ],
+    [
+     2310256,
+     3016,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_15",
+     "cd9ec715fb6f29fd7b27b47f01da18097f4469ed"
+    ],
+    [
+     2313272,
+     2257,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_16",
+     "eb574987e4966691a9e442f757ad2d68425f7315"
+    ],
+    [
+     2315529,
+     2000,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_17",
+     "76e8082aea058f70e73e5df6b0e8c8780a2959e9"
+    ],
+    [
+     2317529,
+     2281,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_18",
+     "31c142ac07d5dab29138493d96cfc7798db174a1"
+    ],
+    [
+     2319810,
+     2437,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_19",
+     "17b9d879f9dad732138b0a10a0b2ca48d5683bed"
+    ],
+    [
+     2322247,
+     1873,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_2",
+     "0127ef3943bc959a3a831010f1284b04a93aa2f5"
+    ],
+    [
+     2324120,
+     2449,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_20",
+     "c9f351aa7eec03cad9a3e2dc5b5db52d1477c56a"
+    ],
+    [
+     2326569,
+     1765,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_21",
+     "15a329a86517ed4d90a3dc2a851888daea9136eb"
+    ],
+    [
+     2328334,
+     1900,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_22",
+     "1b884af1a925fb165c785b1cceb6e8bab0a6896c"
+    ],
+    [
+     2330234,
+     3044,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_23",
+     "2fa64f86b22195eb437323f5e0fc7e94cb6b62c3"
+    ],
+    [
+     2333278,
+     2480,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_24",
+     "ddfb9b8dcf5d43a4b38224b9c6890c12def5ef5b"
+    ],
+    [
+     2338207,
+     2340,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_26",
+     "cfaafb9c2ff181661769260a72b7a59026cc2d28"
+    ],
+    [
+     2340547,
+     7020,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_27",
+     "abbf3167c98d6ad1274eaa72145b8c870536ffd6"
+    ],
+    [
+     2347567,
+     12968,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_3",
+     "ab6050d27ab7010f2cf0185191e5246c1d440412"
+    ],
+    [
+     2360535,
+     5732,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_32",
+     "04305a5f6614e29931dd786244410da304d524f4"
+    ],
+    [
+     2366267,
+     1932,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_4",
+     "575194c5a64ee501dcfd9d55a2fca8fec6c0701c"
+    ],
+    [
+     2368199,
+     4824,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_5",
+     "bf7fe610aefee4cb7674cd63d6a50abfe5003d70"
+    ],
+    [
+     2373023,
+     5104,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_6",
+     "957d3475dd674b6eab325a030dd8b55849b2964e"
+    ],
+    [
+     2378127,
+     4964,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_7",
+     "145bc3e39cfa52208ce573f99139b90bcc982c3d"
+    ],
+    [
+     2387067,
+     2120,
+     "Anim_Co_1st_Person.1st_Person_Laser.AnimSequence_9",
+     "0fabf69a0d27a97dc8b63f59fdc9a81949dac81b"
+    ],
+    [
+     2389187,
+     2792,
+     "Anim_Co_1st_Person.1st_Person_Laser.Melee",
+     "a75a3f0d225a0f03efc61d840164cdecc668878e"
+    ],
+    [
+     2394363,
+     2384,
+     "Anim_Co_1st_Person.1st_Person_Laser.Offhand_Return",
+     "96cc8128deee139741595eec6ae85ddad7500c5d"
+    ],
+    [
+     2396747,
+     7568,
+     "Anim_Co_1st_Person.1st_Person_Laser.Reload_Dahl",
+     "c5078d0fa0a4ad17fa62be2a77eda0983d7bad4b"
+    ],
+    [
+     2404315,
+     3796,
+     "Anim_Co_1st_Person.1st_Person_Laser.Reload_Dahl_Fast",
+     "adc13453a2725f6970f4e82b4fd31defc0304f89"
+    ],
+    [
+     2408111,
+     9548,
+     "Anim_Co_1st_Person.1st_Person_Laser.Reload_DualWeild",
+     "df7cd807337a6964fe329f8c8f0735e4c360c277"
+    ],
+    [
+     2417659,
+     7896,
+     "Anim_Co_1st_Person.1st_Person_Laser.Reload_Hyperion_Fast",
+     "53e570f4b81b607cf87ade814e1d951abba02850"
+    ],
+    [
+     2425555,
+     7796,
+     "Anim_Co_1st_Person.1st_Person_Laser.Reload_Maliwan",
+     "2abbd169868792f311387204ad42046cc0017228"
+    ],
+    [
+     2433351,
+     7796,
+     "Anim_Co_1st_Person.1st_Person_Laser.Reload_Maliwan_Fast",
+     "6af59b3a650b75063caf3e8a0f6761ec579d27d4"
+    ],
+    [
+     2441147,
+     7680,
+     "Anim_Co_1st_Person.1st_Person_Laser.Reload_Tediore_Fast",
+     "15a236569ff92f76a1ccc09692064aa5c9262832"
+    ],
+    [
+     2448827,
+     2704,
+     "Anim_Co_1st_Person.1st_Person_Laser.Sprint_DualWield",
+     "feb921173a0255b9e45a0cc76afb038ac472b4f0"
+    ],
+    [
+     2451531,
+     3257,
+     "Anim_Co_1st_Person.1st_Person_Laser.Sprint_DualWield_LowGravity",
+     "284951a535bac6dbc58a6ae9036b3c538330f382"
+    ],
+    [
+     2454788,
+     4100,
+     "Anim_Co_1st_Person.1st_Person_Laser.Sprint_LowGravity",
+     "6ce18c65debfdb785c987cea72b93c524b128cc3"
+    ],
+    [
+     2458888,
+     2392,
+     "Anim_Co_1st_Person.1st_Person_Laser.Walk_F",
+     "f7174ea1e932761f2820ae7ab3ae9a667927141e"
+    ],
+    [
+     2461280,
+     964,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Aimoffset_Cc",
+     "22e592bd5ec56552e1198fbd870f87d7473c97d0"
+    ],
+    [
+     2462244,
+     968,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Aimoffset_Cd",
+     "2a372b13e93793c477bada1b4d70bc136d58a953"
+    ],
+    [
+     2463212,
+     968,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Aimoffset_Cu",
+     "6fb345b7401895d91df42c2271dd00423d759b4c"
+    ],
+    [
+     2464180,
+     964,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Aimoffset_Lc",
+     "f31522e46802eaae01b6b51535b70ba5bcf60aa7"
+    ],
+    [
+     2465144,
+     968,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Aimoffset_Ld",
+     "abc3c3318d43fe55612490c4f29970ec13569bf2"
+    ],
+    [
+     2466112,
+     964,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Aimoffset_Lu",
+     "4a17d3297b481ab4f81d65d4ff5d02548c257e44"
+    ],
+    [
+     2467076,
+     972,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Aimoffset_Rc",
+     "5e024627e241f0315eb017dc41030b139fbedcf8"
+    ],
+    [
+     2468048,
+     972,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Aimoffset_Rd",
+     "44594d8877c86ebd7803d3defdb7d4bbc034b55a"
+    ],
+    [
+     2469020,
+     972,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Aimoffset_Ru",
+     "6fc83f95142bfe08be068d99c7cf8d5abcadf8b9"
+    ],
+    [
+     2469992,
+     2200,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Bladed_Melee",
+     "3a1450ae8bdce5e4f21f27164193967e5a56e933"
+    ],
+    [
+     2472192,
+     2924,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Crouch_B",
+     "d3e088b9c8af5a7997bb445edb05c5ddf5b7dd9e"
+    ],
+    [
+     2475116,
+     3096,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Crouch_F",
+     "7fc86a8d68e8c6022a3f93c107b5d283c1b588dc"
+    ],
+    [
+     2478212,
+     4457,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Crouch_L",
+     "685dcfe42c65e84d5cb981a6ed27e535df81d73f"
+    ],
+    [
+     2482669,
+     4805,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.crouch_R",
+     "0d069ade52661f5ce79d42fb076a8ae8cf1aee8f"
+    ],
+    [
+     2487474,
+     2344,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Draw",
+     "27760652560c599c25b78361ccc6f02af726daf7"
+    ],
+    [
+     2489818,
+     2924,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.grenade_throw",
+     "8e5507cef63b480c613b20310fc8250aba2fd0d6"
+    ],
+    [
+     2492742,
+     1944,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Holster",
+     "0d62cc0f18939e958ecd17bdb41558e0757a7280"
+    ],
+    [
+     2494686,
+     3213,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Crouch",
+     "dba637dc0ba9dc730e7108db3bd795792636be7b"
+    ],
+    [
+     2497899,
+     3824,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Crouch_Turn_180_L",
+     "3aefd598a57b1aebdb2a703a0c2202fa7d270550"
+    ],
+    [
+     2501723,
+     2736,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Crouch_Turn_180_R",
+     "c26b4f0beaab1c564b6e32b8d5ca8c2b63e7b0a8"
+    ],
+    [
+     2504459,
+     2616,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Crouch_Turn_90_L",
+     "a9acae610f1816c9ab250b86e96e56292b483239"
+    ],
+    [
+     2507075,
+     2804,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Crouch_Turn_90_R",
+     "5dbd76fb595beb9c2f719768791e2e45d70e381b"
+    ],
+    [
+     2509879,
+     4721,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Incap",
+     "a2232ea873936dd1295903d51f0e058937b6eb46"
+    ],
+    [
+     2514600,
+     11300,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Inventory",
+     "a774a8d2d832a2c8e2f164e5d6289a187622c1e7"
+    ],
+    [
+     2525900,
+     12100,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Launcher_Fidget_var1",
+     "7c6bcd3c9936c6ca62439b89dc8009fbeb972274"
+    ],
+    [
+     2538000,
+     6340,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Launcher_var1",
+     "249aef8389532698f619ecb47ae72f33402b164f"
+    ],
+    [
+     2544340,
+     11300,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Menu",
+     "c124f9ed75181e873a7082632eeeec46d313ec21"
+    ],
+    [
+     2555640,
+     12008,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_NoWeapon_Fidget_var1",
+     "70e4e27b776a38f3b0db63c392accc6057c01432"
+    ],
+    [
+     2567648,
+     12092,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_NoWeapon_var1",
+     "cb4a5f02b247379e4f30f7114080765552584523"
+    ],
+    [
+     2579740,
+     5244,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_to_Incap",
+     "3ee3c87deed27a9300884b82c184106cb81db781"
+    ],
+    [
+     2584984,
+     2804,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Turn_180_L",
+     "d9ad3028e91a14bdd3725376ba7a2aaba3be0c9b"
+    ],
+    [
+     2587788,
+     2736,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Turn_180_R",
+     "c0533f3ccc4eca24cc81a1bd1814a986c15c3930"
+    ],
+    [
+     2590524,
+     2376,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Turn_90_L",
+     "4f25f835a8c4f56bf5cdc904f57f10db54ceb282"
+    ],
+    [
+     2592900,
+     2376,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Turn_90_R",
+     "770e23b0173f84dd64b16dfba5c143ef7e08e433"
+    ],
+    [
+     2595276,
+     4457,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_var1",
+     "1ef275460bf6a8843dd2ffad8b252cefc02ab7e8"
+    ],
+    [
+     2599733,
+     15592,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Weapon__Fidget_var1",
+     "cb94394a7dd834485b4636b9efd39c0330a8555c"
+    ],
+    [
+     2615325,
+     9164,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Idle_Weapon_var1",
+     "e0a74be6d3ae572ea1ab489091305cae8fed9a3a"
+    ],
+    [
+     2624489,
+     4664,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Incap_B",
+     "b26919a81b088c48a0b95cd06753bcb2d3718dc0"
+    ],
+    [
+     2629153,
+     4664,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Incap_F",
+     "ced6f6972ef9ac6e2dde1108b953ed8323ea773e"
+    ],
+    [
+     2633817,
+     4664,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Incap_L",
+     "33c405b9589adc65b40dc39041d2cb4d80c9e481"
+    ],
+    [
+     2638481,
+     4664,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Incap_R",
+     "0910c4e1802d309e5d8c8a01a11b75d2784d4039"
+    ],
+    [
+     2643145,
+     3388,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Incap_to_Death",
+     "a84fe298d583eeb71d710cc39935e9373d62bddb"
+    ],
+    [
+     2646533,
+     4084,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Incap_to_Idle",
+     "dc096c8ece0dc681c13e3a95aaeed15daa611f71"
+    ],
+    [
+     2650617,
+     3332,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Jump",
+     "7ed1484884ff8d4ba1fb4dac730a3459a81d568f"
+    ],
+    [
+     2653949,
+     1908,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Jump_Intro_LowGravity",
+     "3324b658cd4f9e33535db610a7bf82016dede279"
+    ],
+    [
+     2655857,
+     2960,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Jump_LowGravity",
+     "366166a32315538878fcabc5526eb60e3347093f"
+    ],
+    [
+     2658817,
+     2872,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Jump_LowGravity_ButtSlam",
+     "e56d023d4e927026dc97bae29782c2d53cd3777a"
+    ],
+    [
+     2661689,
+     2808,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Ladder_Up",
+     "b29dd51421ea1439ec6049804f4e984621160d68"
+    ],
+    [
+     2664497,
+     2344,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Melee",
+     "74911dd7283331e548658a7fe2b4cfbe0747d8c4"
+    ],
+    [
+     2666841,
+     6404,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Reload",
+     "2b04895b07793b7e87d545921cf410882eb4e9ea"
+    ],
+    [
+     2673245,
+     5244,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Reload_Pistol",
+     "53a1265fa9a7084dc8719187f2530674c54a79c1"
+    ],
+    [
+     2678489,
+     8144,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Reload_Rifle",
+     "4715d68769c6c22f73eb7b7f4f49bbcc56903912"
+    ],
+    [
+     2686633,
+     9536,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Reload_RocketLauncher",
+     "ede6aa844f4b8ca004024a28b74d6a9549835706"
+    ],
+    [
+     2696169,
+     6984,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Reload_Shotgun",
+     "97758d95357925d11455c842de1d147a3143d1c2"
+    ],
+    [
+     2703153,
+     3852,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Reload_Tediore",
+     "41e184845bb76c188533cee7f87c256092757007"
+    ],
+    [
+     2707005,
+     9524,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Respawn",
+     "4230d4bf5cef1a1163dd56a4c1411ea75877862b"
+    ],
+    [
+     2716529,
+     2253,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Run_B",
+     "f0e6e0eeeb0da13e06ebe93609a6806cda76095f"
+    ],
+    [
+     2718782,
+     2424,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Run_F",
+     "df40dea5656a992eca117dd34eeba461ab13068e"
+    ],
+    [
+     2721206,
+     2344,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Run_L",
+     "68329df06887aa0b3413589af4a46e737e71b2df"
+    ],
+    [
+     2723550,
+     2460,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Run_R",
+     "65d96a90ab5059098280b200d05a1e0fcea785c7"
+    ],
+    [
+     2726010,
+     2364,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.sprint_F",
+     "953a514738a41647f4a5a97a94d5bc003e5dba97"
+    ],
+    [
+     2728374,
+     4660,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Sprint_F_LowGravity",
+     "590a3e34a98395a2f137966a7ba2fd560a719fda"
+    ],
+    [
+     2733034,
+     3181,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Walk_B",
+     "9ef9729c985c725bcaecc9ad5fff54c186f559cd"
+    ],
+    [
+     2736215,
+     3181,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Walk_F",
+     "f68842ebb6213187b87f3da28b85597fdcca83b8"
+    ],
+    [
+     2739396,
+     3529,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Walk_L",
+     "951552011ac642b8ba356ff17a9f5ea3575c84b2"
+    ],
+    [
+     2742925,
+     3413,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base.Walk_R",
+     "6ee4ce98ef88b64291e6ac4250a82bfb62724cab"
+    ],
+    [
+     2746338,
+     4072,
+     "Anim_Co_Enforcer.Anim_Enforcer_Base_LowGrav.Sprint_F_LowGravity",
+     "77b07d1cea7e6f9fa0ead72c1dfa9a371e21f908"
+    ],
+    [
+     2750410,
+     825,
+     "Anim_Co_Enforcer.Anim_Enforcer_Laser.AnimSequence_1",
+     "4bf0cb814a327a7736c713154e6c9b051092c544"
+    ],
+    [
+     2751235,
+     761,
+     "Anim_Co_Enforcer.Anim_Enforcer_Laser.AnimSequence_2",
+     "408343c48e4f63c3e77e2c5fb5369ac580b1e8a3"
+    ],
+    [
+     2751996,
+     2284,
+     "Anim_Co_Enforcer.Anim_Enforcer_Laser.AnimSequence_3",
+     "7cf75b823f1ae8d7f175f7ba55afcb36517b81a1"
+    ],
+    [
+     2754280,
+     2228,
+     "Anim_Co_Enforcer.Anim_Enforcer_Laser.Bladed_Melee",
+     "ec32c435a181d6fe99697525c760f11005a3975e"
+    ],
+    [
+     2756508,
+     2344,
+     "Anim_Co_Enforcer.Anim_Enforcer_Laser.Draw",
+     "313ce8a60bb3202afb92bb7264a72b223777fe94"
+    ],
+    [
+     2758852,
+     1764,
+     "Anim_Co_Enforcer.Anim_Enforcer_Laser.Holster",
+     "ba5a9a6a6d4ae0d8d3645cf1e01933eacf199c71"
+    ],
+    [
+     2760616,
+     3765,
+     "Anim_Co_Enforcer.Anim_Enforcer_Laser.Idle_var1",
+     "2f09936aaf0aa996d670897dab50b4e1de324eb8"
+    ],
+    [
+     2764381,
+     8540,
+     "Anim_Co_Enforcer.Anim_Enforcer_Laser.Reload_Laser",
+     "2a8434b7bb22c7b6b9b3d726ff25607258c65422"
+    ],
+    [
+     2772921,
+     3852,
+     "Anim_Co_Enforcer.Anim_Enforcer_Laser.Reload_Tediore",
+     "0d32f202d73ab174d04e1f62d5d63c617b4725d3"
+    ],
+    [
+     2776773,
+     1353,
+     "Anim_Co_Enforcer.Anim_Enforcer_Pistol.AnimSequence_0",
+     "482b67ec11e163ba7199f63c4ac67ee29e86b8a3"
+    ],
+    [
+     2778126,
+     2471,
+     "Anim_Co_Enforcer.Anim_Enforcer_Pistol.AnimSequence_2",
+     "f1cb4f986b6b367109f11de75b588c8969af922f"
+    ],
+    [
+     2780597,
+     2312,
+     "Anim_Co_Enforcer.Anim_Enforcer_Pistol.AnimSequence_8",
+     "4858868d8f6e6f8877f285553a5efddb31337ce8"
+    ],
+    [
+     2782909,
+     2344,
+     "Anim_Co_Enforcer.Anim_Enforcer_Pistol.Draw",
+     "450cd0508f7ae6a1cf5bb3ac5b0ec1f7650fd4f7"
+    ],
+    [
+     2785253,
+     1764,
+     "Anim_Co_Enforcer.Anim_Enforcer_Pistol.Holster",
+     "03394d1cb0debe8d773f433d243609c3452f9b00"
+    ],
+    [
+     2787017,
+     2394,
+     "Anim_Co_Enforcer.Anim_Enforcer_Rifle.AnimSequence_0",
+     "ee0ed3bc10ada4402e807424f6a7ea3173fac13e"
+    ],
+    [
+     2789411,
+     1630,
+     "Anim_Co_Enforcer.Anim_Enforcer_RocketLauncher.AnimSequence_0",
+     "504648a20595561c06804d16427998219f458dba"
+    ],
+    [
+     2791041,
+     1702,
+     "Anim_Co_Enforcer.Anim_Enforcer_RocketLauncher.AnimSequence_1",
+     "d4675664d59c9a6696387f69c1104b4fb1b86c10"
+    ],
+    [
+     2792743,
+     1430,
+     "Anim_Co_Enforcer.Anim_Enforcer_RocketLauncher.AnimSequence_3",
+     "032df577d7d6bd778ba9ba96ea5bcd8e4950c75f"
+    ],
+    [
+     2794173,
+     1938,
+     "Anim_Co_Enforcer.Anim_Enforcer_RocketLauncher.AnimSequence_4",
+     "62019a06ce415493fd4e221ec879f2dc34309932"
+    ],
+    [
+     2796111,
+     1415,
+     "Anim_Co_Enforcer.Anim_Enforcer_RocketLauncher.AnimSequence_5",
+     "b962d121c81a2f62a00358b233a62bcd533371d0"
+    ],
+    [
+     2797526,
+     1993,
+     "Anim_Co_Enforcer.Anim_Enforcer_RocketLauncher.AnimSequence_6",
+     "0735222da5b1b7f38063fa10184327979e463a7d"
+    ],
+    [
+     2799519,
+     2344,
+     "Anim_Co_Enforcer.Anim_Enforcer_RocketLauncher.Draw",
+     "ae3ad9421054e225fd7b79e8829152d17cd70334"
+    ],
+    [
+     2801863,
+     1764,
+     "Anim_Co_Enforcer.Anim_Enforcer_RocketLauncher.Holster",
+     "112858e19d687bce14d72d7c698c3905ab1ac77d"
+    ],
+    [
+     2803627,
+     3472,
+     "Anim_Co_Enforcer.Anim_Enforcer_RocketLauncher.Jump",
+     "b6e37d4fa662757ed58c5316e894f3cb7bd2da9d"
+    ],
+    [
+     2807099,
+     4556,
+     "Anim_Co_Enforcer.Anim_Enforcer_Skills.PowerFist_Melee",
+     "8a6814ccbb83df50513eef536381f1302a9d01e6"
+    ],
+    [
+     2811655,
+     4112,
+     "Anim_Co_Enforcer.Anim_Enforcer_Skills.TermProto_Death",
+     "67d40467ac28c7401a18f781aa30d82b34bed083"
+    ],
+    [
+     2815767,
+     2753,
+     "Anim_Co_Enforcer.Anim_Enforcer_Skills.TermProto_Idle",
+     "76c41845d567d9886f148edd4aef8fc952f2a6ee"
+    ],
+    [
+     2818520,
+     5064,
+     "Anim_Co_Enforcer.Anim_Enforcer_Skills.TermProto_Start",
+     "cf9df805ae49f29247b5d9627d8cb0924ad97ae2"
+    ],
+    [
+     2823584,
+     3316,
+     "Anim_Co_Enforcer.Anim_Enforcer_Skills.TermProto_Walk_B",
+     "057fb923cad21b84e1717da1fa0df42c59d91926"
+    ],
+    [
+     2826900,
+     3376,
+     "Anim_Co_Enforcer.Anim_Enforcer_Skills.TermProto_Walk_F",
+     "74eb5fb34368e3647458e803fe65808ff761804f"
+    ],
+    [
+     2830276,
+     3392,
+     "Anim_Co_Enforcer.Anim_Enforcer_Skills.TermProto_Walk_L",
+     "cdd1f1354b7e105cb10d0712490b8f258faf4446"
+    ],
+    [
+     2833668,
+     3396,
+     "Anim_Co_Enforcer.Anim_Enforcer_Skills.TermProto_Walk_R",
+     "b0326f6ba2264e11e56b8f957051dd2a0f17752f"
+    ],
+    [
+     2837064,
+     2836,
+     "Anim_Co_Enforcer.Anim_Enforcer_Skills.Throw_Drones",
+     "397f4a28fe62d2f6e2f814207d290c1e9fa43498"
+    ],
+    [
+     2839900,
+     2796,
+     "Anim_Co_Enforcer.Anim_Enforcer_Unarmed.Crouch_F",
+     "903bdb27e32a0315f16f95fd2704c02e323a72f2"
+    ],
+    [
+     2842696,
+     4728,
+     "Anim_Co_Enforcer.Anim_Enforcer_Unarmed.Idle_Crouch",
+     "c3ff614abe0b2f57d2bddfd59c82d081d423ef36"
+    ],
+    [
+     2847424,
+     5008,
+     "Anim_Co_Enforcer.Anim_Enforcer_Unarmed.Idle_Incap",
+     "f3e789eaaea243bab9a38858bb70470b3c763e17"
+    ],
+    [
+     2852432,
+     3192,
+     "Anim_Co_Enforcer.Anim_Enforcer_Unarmed.Idle_var1",
+     "084bb87bbfee2f65147e8fb9fd1aef8ea30386cc"
+    ],
+    [
+     2855624,
+     2112,
+     "Anim_Co_Enforcer.Anim_Enforcer_Unarmed.Melee",
+     "57f455395a2942f0f61efaea3f639ea1156ef753"
+    ],
+    [
+     2857736,
+     2460,
+     "Anim_Co_Enforcer.Anim_Enforcer_Unarmed.Run_F",
+     "da62a2cf10b3b5703673e35eed958f1cbce48df0"
+    ],
+    [
+     2860196,
+     3144,
+     "Anim_Co_Enforcer.Anim_Enforcer_Unarmed.Walk_F",
+     "8e095a289c66919ebf23936505209d0ebbdbca8e"
+    ],
+    [
+     2863340,
+     2736,
+     "Anim_Co_VengeanceCannon.Anim_VengeanceCannon.VengeanceCannon_Equip",
+     "1b24cdf13b2900ff87bbfe9968b45f778e117adb"
+    ],
+    [
+     2866076,
+     928,
+     "Anim_Co_VengeanceCannon.Anim_VengeanceCannon.VengeanceCannon_Fire",
+     "f6332aee8551f742b9a6be62b8ef10865802fc97"
+    ],
+    [
+     2867004,
+     816,
+     "Anim_Co_VengeanceCannon.Anim_VengeanceCannon.VengeanceCannon_Idle",
+     "e9a5b34f2b52a7f302b6680895dcbd786ea8f3a5"
+    ],
+    [
+     2867820,
+     2736,
+     "Anim_Co_VengeanceCannon.Anim_VengeanceCannon.VengeanceCannon_UnEquip",
+     "24e4b9eceb79af289b77319fb490b7fc3a2b51e4"
+    ],
+    [
+     2870556,
+     3068,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.AnimSequence_0",
+     "f835d9d2c5ed90bdcac02bb4d3bc723e5e80c6a1"
+    ],
+    [
+     2876692,
+     3068,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Combat_L",
+     "ac0b3b1b9b87c9fd76dbb8ee1582cad178838ee3"
+    ],
+    [
+     2879760,
+     3068,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Combat_R",
+     "058b8234e62c0e20da8245aa33d5c11b252b09b4"
+    ],
+    [
+     2882828,
+     1296,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Death_Var1",
+     "bd7f6f0d844d3907ba32fed18a210a0c3de7de59"
+    ],
+    [
+     2884124,
+     3272,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Death_Var2",
+     "a62a821686a347f6b1f840332e1c9cbb0ca57865"
+    ],
+    [
+     2887396,
+     2512,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Death_Var3",
+     "6352b5832c5494184d3d742b5c1485931ecc9202"
+    ],
+    [
+     2889908,
+     3068,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.idle_combat",
+     "577bc6139129393a5e044488a2ba22c3dfbe0941"
+    ],
+    [
+     2892976,
+     2520,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Idle_Support",
+     "81253c5dbce26a36a2dacbb5294336b646dc5244"
+    ],
+    [
+     2895496,
+     2528,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Overcharge",
+     "15da222bc08470aff7c74de823f6aef0c118c4bb"
+    ],
+    [
+     2898024,
+     5380,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Spawn_Hover",
+     "9a009b979ad649aa6652a1abc4bdd4ccacd2e8b4"
+    ],
+    [
+     2903404,
+     2520,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Support_B",
+     "208586dd2b87c4d3d36679848528fc5e8389ccfe"
+    ],
+    [
+     2905924,
+     2520,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Support_F",
+     "e77d04ee5a9df37372df98782c91c829f1aec1a7"
+    ],
+    [
+     2908444,
+     2520,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Support_L",
+     "b00ef76800d8e867f9105289db7db3cb507977db"
+    ],
+    [
+     2910964,
+     2520,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.Support_R",
+     "4f126f14989ed9b33929ebc86f6806aa83b73d47"
+    ],
+    [
+     2913484,
+     1920,
+     "Anim_Co_WilhelmDrone.Anim_Wilhelm_Drone.ZeroHour",
+     "028c09c09a5b7bcb3958f2980d803d7b0e63e3de"
+    ],
+    [
+     2915404,
+     2960,
+     "Anim_Soldier.Soldier_1st.AnimSequence_2",
+     "30476bea2cb00811e4965b96548f85d92349bacb"
+    ],
+    [
+     2918364,
+     3392,
+     "Anim_Soldier.Soldier_1st.AnimSequence_3",
+     "2dbd5d08f969452505dd803f783765dd6dbd5c7b"
+    ],
+    [
+     2921756,
+     3428,
+     "Anim_Soldier.Soldier_1st.Melee_Var2",
+     "45ce20fd6109464c6fe227d3e23dd087d9c17481"
+    ],
+    [
+     2993431,
+     205,
+     "GD_Enforcer_Skills.Dreadnought.TerminationProtocols.AttributePresentationDefinition_1",
+     "7f478972ca251c4366258b3f248296208e948ee4"
+    ],
+    [
+     3161177,
+     11745,
+     "GD_Enforcer_Skills.CyberCommando.PowerFist.BehaviorProviderDefinition_12",
+     "a8ee4a0abfe33658d857744fa12c713d1ace4395"
+    ],
+    [
+     3179156,
+     14070,
+     "GD_Enforcer_Skills.CyberCommando.VengeanceCannon.BehaviorProviderDefinition_12",
+     "f7198873321b49c9932d6f8af07e93f6b74ecbfa"
+    ],
+    [
+     3267653,
+     12339,
+     "GD_Enforcer_Skills.Dreadnought.KineticArmor.BehaviorProviderDefinition_12",
+     "b29b656a7fba760c5479c8ed5b462f935707427c"
+    ],
+    [
+     3284499,
+     27718,
+     "GD_Enforcer_Skills.Dreadnought.TerminationProtocols.BehaviorProviderDefinition_0",
+     "1bf32dfb7bc0174073487e72fa5d7aea5f0b6d8f"
+    ],
+    [
+     3732446,
+     31718,
+     "GD_Cork_Dialog_Player.VOBD_Player_Enforcer.DialogGroup_PL_Enforcer",
+     "3f4da7ea00a9abfbddc16d47927e7a99c158262d"
+    ],
+    [
+     4300508,
+     605,
+     "FX_CO_Enforcer.Particles.PS_Overcharge_Nova.ParticleModuleColorOverLife_25",
+     "24578720eacc1874eb9fba315d7381ca2300cff9"
+    ],
+    [
+     4301915,
+     605,
+     "FX_CO_Enforcer.Particles.PS_Overcharge_Nova.ParticleModuleColorOverLife_4",
+     "0eca459c4cf0dfb490d303a82b09b986906326ee"
+    ],
+    [
+     4356916,
+     621,
+     "FX_CREA_EXPLoader.Particles.Part_Loader_Gib_Fire.ParticleModuleColorOverLife_1",
+     "bc9776b2163b2298e3804bf03a6cb0be1e591755"
+    ],
+    [
+     4412115,
+     605,
+     "FX_CREA_Drone.Particles.Part_Drone_Scanning_Beam.ParticleModuleColorScaleOverLife_1",
+     "fd757c3b6bdaa648375d2f0b91f7d1433b4c0b93"
+    ],
+    [
+     4420211,
+     681,
+     "FX_CREA_EXPLoader_px.Particles.Part_EXPLoader_Plasma_Blast_Charge_px.ParticleModuleColorScaleOverLife_3",
+     "a9e12a891b50ad22c34cd62d8e28b005c7dcb2e0"
+    ],
+    [
+     4429227,
+     697,
+     "FX_VEH_Shared.Particles.Transfer.Part_VehicleGibs.ParticleModuleColorScaleOverLife_16",
+     "4acc7313e0beda66b59a119220e3cd66ed67f2cb"
+    ],
+    [
+     4430934,
+     625,
+     "FX_VEH_Shared_Px.Vehicle.Particles.Part_VehicleGibs_px.ParticleModuleColorScaleOverLife_15",
+     "ce873fa308acf7f6f1db4b07f80293b808d7ce84"
+    ],
+    [
+     4435778,
+     608,
+     "GD_Enforcer_Skills.Particles.Part_ZeroHour_RegenRing.ParticleModuleColorScaleOverLife_0",
+     "7f321999a146fe8bcd8271aee1e7e9f8af67f612"
+    ],
+    [
+     4436386,
+     608,
+     "GD_Enforcer_Skills.Particles.Part_ZeroHour_RegenRing.ParticleModuleColorScaleOverLife_3",
+     "33ad8b239b6e0c834b64f5d8d5591947089dfb1e"
+    ],
+    [
+     5167208,
+     705,
+     "FX_CREA_EXPLoader.Particles.Part_XPLoaderInjuredState_SmokeEject.ParticleModuleSize_1",
+     "e79fece4fad3c554bcef03707d16711a6bd47463"
+    ],
+    [
+     5167913,
+     945,
+     "FX_CREA_EXPLoader_px.Particles.Part_EXPLoader_Plasma_Blast_Charge_px.ParticleModuleSize_0",
+     "db9619cf18425846be8aeaa48d3af2e9648d7710"
+    ],
+    [
+     5169759,
+     945,
+     "FX_CREA_EXPLoader_px.Particles.Part_EXPLoader_Plasma_Blast_Charge_px.ParticleModuleSize_4",
+     "210a0bd7cffc0c07451fbbb48d66b62cf3d77abc"
+    ],
+    [
+     5170704,
+     945,
+     "FX_CREA_EXPLoader_px.Particles.Part_EXPLoader_Plasma_Blast_Charge_px.ParticleModuleSize_5",
+     "eea4c00c86bc51e63747b1de3e2ab38d9fc34005"
+    ],
+    [
+     5211364,
+     465,
+     "FX_CHAR_Damage_Matrix_Px.Particles.Part_Character_DamageType_Matrix_Px.ParticleModuleSizeMultiplyLife_5",
+     "88dca8efba33962c140a53d858129c0c1996ab94"
+    ],
+    [
+     5222034,
+     465,
+     "FX_CO_Enforcer.Particles.PS_Overcharge_Nova.ParticleModuleSizeMultiplyLife_1",
+     "db5f8a365583ff1b7c2d8029276cba379374f6e1"
+    ],
+    [
+     5223210,
+     465,
+     "FX_CO_Enforcer.Particles.PS_Overcharge_Nova.ParticleModuleSizeMultiplyLife_36",
+     "064587dd924d2e4c5e19e4e314e59f5449dcd639"
+    ],
+    [
+     5223675,
+     465,
+     "FX_CO_Enforcer.Particles.PS_Overcharge_Nova.ParticleModuleSizeMultiplyLife_37",
+     "88b4d9b1a05455ce9ce23edb8e6b1ba5c0af2523"
+    ],
+    [
+     5224140,
+     465,
+     "FX_CO_Enforcer.Particles.PS_Overcharge_Nova.ParticleModuleSizeMultiplyLife_39",
+     "36c05b14037719ebe8021ee2fa3778ea1b13dc61"
+    ],
+    [
+     5266791,
+     465,
+     "FX_CREA_Constructor.Particles.Digistruct_Completed_Part.ParticleModuleSizeMultiplyLife_0",
+     "1c492122cf96945708033a63d0bf8e83359e0e63"
+    ],
+    [
+     5267958,
+     465,
+     "FX_CREA_Constructor.Particles.Digistruct_Completed_Part.ParticleModuleSizeMultiplyLife_11",
+     "504574989ffa91c437d77f218ec4b4e0c9049f92"
+    ],
+    [
+     5268897,
+     465,
+     "FX_CREA_Drone.Particles.Part_Drone_Contrail.ParticleModuleSizeMultiplyLife_0",
+     "d3711aa183d226edf71916fc341acfd2734bdb26"
+    ],
+    [
+     5269362,
+     465,
+     "FX_CREA_Drone.Particles.Part_Drone_Contrail.ParticleModuleSizeMultiplyLife_1",
+     "a935af649c08197fff874dc778160206ec2bd137"
+    ],
+    [
+     5270301,
+     405,
+     "FX_CREA_Drone.Particles.Part_Drone_Reflective_Shield_Small_On.ParticleModuleSizeMultiplyLife_0",
+     "345b62bff7027d4b040da4c609d61e1afcd3faf3"
+    ],
+    [
+     5276148,
+     465,
+     "FX_CREA_EXPLoader.Particles.Part_EXPLoader_Plasma_Impact.ParticleModuleSizeMultiplyLife_7",
+     "9306b6bb63a9a83374794b2d5e0b07b7768d91ce"
+    ],
+    [
+     5277078,
+     465,
+     "FX_CREA_EXPLoader.Particles.Part_Loader_Gib_Fire.ParticleModuleSizeMultiplyLife_4",
+     "d9f9c2fc4bd87f074ffe19b9a7bbf2970785d4e7"
+    ],
+    [
+     5278510,
+     465,
+     "FX_CREA_EXPLoader.Particles.Part_XPLoader_PowerCore_Glint.ParticleModuleSizeMultiplyLife_3",
+     "9d88fc296effc30b27ba89851ce0cab2d329dc9e"
+    ],
+    [
+     5278975,
+     465,
+     "FX_CREA_EXPLoader.Particles.Part_XPLoader_PowerCore_Glint.ParticleModuleSizeMultiplyLife_4",
+     "216c6b7acc12d3dbf29808c4f915dcffe9747a63"
+    ],
+    [
+     5280151,
+     465,
+     "FX_CREA_EXPLoader_px.Particles.Part_EXPLoader_Plasma_Blast_px.ParticleModuleSizeMultiplyLife_1",
+     "09b5b25ccd1e30a38ab58e4ca1bebea7860666cd"
+    ],
+    [
+     5281327,
+     465,
+     "FX_CREA_EXPLoader_px.Particles.Part_EXPLoader_Plasma_Impact_px.ParticleModuleSizeMultiplyLife_1",
+     "3a8e791dac17dd02a6e6dd64ac66be9539ac4a87"
+    ],
+    [
+     5292981,
+     465,
+     "FX_MysteryMeat.Particles.GameData.Part_Drone_ShieldBeam.ParticleModuleSizeMultiplyLife_12",
+     "d88948938a823506e824d6cca22ec13d429f117a"
+    ],
+    [
+     5296830,
+     465,
+     "FX_VEH_Shared_Px.Vehicle.Particles.Part_VehicleGibs_px.ParticleModuleSizeMultiplyLife_32",
+     "53467b3f048a80f7df2ac71dba140419901d1781"
+    ],
+    [
+     5297295,
+     465,
+     "FX_VEH_Shared_Px.Vehicle.Particles.Part_VehicleGibs_px.ParticleModuleSizeMultiplyLife_33",
+     "f7f8b99ed8106eeb019e3c3224374ee044437536"
+    ],
+    [
+     5297760,
+     465,
+     "FX_VEH_Shared_Px.Vehicle.Particles.Part_VehicleGibs_px.ParticleModuleSizeMultiplyLife_34",
+     "700562ab0be746b58a71b4b12a70748d1ab74015"
+    ],
+    [
+     5318097,
+     465,
+     "GD_Enforcer_Skills.Particles.Part_ZeroHour_RegenRing.ParticleModuleSizeScale_0",
+     "f63650916b84fe68f417e021e5de01ac4440e08f"
+    ],
+    [
+     5831134,
+     465,
+     "FX_CO_Enforcer_Px.Particles.PS_ZeroHour_Explosion.ParticleModuleVelocityOverLifetime_21",
+     "523bca592fe844b721071c4f7f63d9212aed3a2d"
+    ],
+    [
+     5836462,
+     465,
+     "FX_VEH_Shared.Particles.Transfer.Part_VehicleGibs.ParticleModuleVelocityOverLifetime_10",
+     "d55ba9a5ab20c6f3c42600bc60b0c0d56052d5d4"
+    ],
+    [
+     5838419,
+     493,
+     "FX_VEH_Shared_Px.Vehicle.Particles.Part_VehicleGibs_px.ParticleModuleVelocityOverLifetime_11",
+     "504c26bc4326ff68e22578b943b20e4a002f605a"
+    ],
+    [
+     5960132,
+     456,
+     "Char_Co_Enforcer.PhAT.Phat_Enforcer.PhysicsAssetInstance_0",
+     "d217790006e7b187540c0fc679bb48675a8721de"
+    ],
+    [
+     6035172,
+     1855118,
+     "SeekFreeShaderCache",
+     "ba3c9733164eb59eb5503325791ea92faae96a04"
+    ],
+    [
+     7905324,
+     283951,
+     "Char_Co_Enforcer.Mesh.Skel_Enforcer_Arms",
+     "d8bcd5f66aeb46f26611575b9a9d9b2d912d89c7"
+    ],
+    [
+     8189275,
+     217411,
+     "Char_Co_Enforcer.Mesh.Skel_Enforcer_Arms_PowerFist",
+     "f8d57b4e0545156be3f711aacb391798ce81d6bd"
+    ],
+    [
+     8406686,
+     38788,
+     "Char_Co_Enforcer.Mesh.Skel_EnforcerArm",
+     "394d3ae5d67a44a49dab86c1c5e925ee063e7846"
+    ],
+    [
+     8445474,
+     111029,
+     "Char_Co_Enforcer.Mesh.Skel_EnforcerBody",
+     "d95dc47257da25530f63e4d90b66c6cb9cd00577"
+    ],
+    [
+     8556503,
+     77439,
+     "Char_Co_Enforcer.Mesh.Skel_EnforcerLegs",
+     "639eeb62bb63827408a263c5f50b344528bc14a0"
+    ],
+    [
+     8633942,
+     75636,
+     "Char_Co_Enforcer.Mesh.Skel_EnforcerPowerFist",
+     "37d5047dd3a931117808c50b65a4efe3c689a545"
+    ],
+    [
+     8709578,
+     144064,
+     "Char_Co_Enforcer.Mesh.Skel_EnforcerPowerLegs",
+     "e60ead95f7a3ab664277d8738b47aecc2b9cc80c"
+    ],
+    [
+     8853642,
+     21167,
+     "Char_Co_Enforcer.Mesh.Skel_EnforcerShoulder",
+     "c642097bc2e74b120bc01c61091f6c7784ed51f3"
+    ],
+    [
+     8874809,
+     112829,
+     "Char_Co_Enforcer.Mesh.Skel_VengeanceCannon",
+     "5deb311221c2e5d98332286bd14ab77d33a20d49"
+    ],
+    [
+     8987638,
+     70833,
+     "Weap_Co_Vengeance.GestaltDef_VengeanceCannon_GestaltSkeletalMesh",
+     "e071b0b2e50f58f65d7f1b4578374a2839a33f5c"
+    ],
+    [
+     9058471,
+     152536,
+     "Weap_Co_WilhelmDrone.Mesh.Skel_Wilhelm_CombatDrone",
+     "634f74a40bd77ba5372d189dfba454e0106d3d83"
+    ],
+    [
+     9211007,
+     137321,
+     "Weap_Co_WilhelmDrone.Mesh.Skel_Wilhelm_SupportDrone",
+     "ae8de66e121a0eac01657ba8e57412c71a25f925"
+    ],
+    [
+     9358328,
+     5153,
+     "GD_Enforcer_Skills.ActionSkill.Skill_AirPower",
+     "90ed525ebb5c03d7a4b9d7817733ff1ad5e23c71"
+    ],
+    [
+     9366377,
+     5078,
+     "GD_Enforcer_Skills.CyberCommando.DivertPower",
+     "53d6bb5ba8ed568543878223ead7ef9fca59f0db"
+    ],
+    [
+     9377055,
+     3599,
+     "GD_Enforcer_Skills.CyberCommando.EmergencyResponse",
+     "4d1c6b5286d7f48bd39a72d30eaba281854959e1"
+    ],
+    [
+     9384936,
+     1856,
+     "GD_Enforcer_Skills.CyberCommando.FirsttoFight",
+     "974add0d7e973cf8afeb93cd08c92d86e27fae43"
+    ],
+    [
+     9388634,
+     4057,
+     "GD_Enforcer_Skills.CyberCommando.HyZ33TargetingScope",
+     "fe3537407a276b0bf923d0f9306de84ed0dc7ec0"
+    ],
+    [
+     9398427,
+     2528,
+     "GD_Enforcer_Skills.CyberCommando.PowerFist",
+     "df862e3cb7a2f82110d02d1f0d101909b788182b"
+    ],
+    [
+     9400955,
+     4104,
+     "GD_Enforcer_Skills.CyberCommando.ShockAbsorbers",
+     "258519a3accd7f01641164d5b3045035a33f3f4d"
+    ],
+    [
+     9405059,
+     2317,
+     "GD_Enforcer_Skills.CyberCommando.VengeanceCannon",
+     "b3afe2c9e43c31727a024351a510bc2c32c6fd30"
+    ],
+    [
+     9408219,
+     9036,
+     "GD_Enforcer_Skills.CyberCommando.WelcomeToTheGunShow",
+     "ae166a282ed67e371c93691d177f2e9c3c4b7f8a"
+    ],
+    [
+     9420283,
+     2790,
+     "GD_Enforcer_Skills.Dreadnought.Energize",
+     "c5738089f16fb92e72a4aed72385b6263cfdb774"
+    ],
+    [
+     9424361,
+     2564,
+     "GD_Enforcer_Skills.Dreadnought.Fortify",
+     "35e4a08344c105a8c331cc206c4dc7f99265319d"
+    ],
+    [
+     9428982,
+     2842,
+     "GD_Enforcer_Skills.Dreadnought.HardToKill",
+     "4f3f4aa02b8bc4e94ad47b3fe1e0d44745b6b963"
+    ],
+    [
+     9441858,
+     1529,
+     "GD_Enforcer_Skills.Dreadnought.HazmatContainmentSystems",
+     "c2a65fa30eaa7d6fd4d0815a4718e0369b06f0f3"
+    ],
+    [
+     9452392,
+     3425,
+     "GD_Enforcer_Skills.Dreadnought.Heatsinks",
+     "e301eb2a4ccebc1eab73f6d48657d3be69e389a1"
+    ],
+    [
+     9456272,
+     2322,
+     "GD_Enforcer_Skills.Dreadnought.KineticArmor",
+     "e66ca9c60f1acbacf887245996bf349fd4b1a56b"
+    ],
+    [
+     9458594,
+     4298,
+     "GD_Enforcer_Skills.Dreadnought.Overcharge",
+     "b9146f387167ebc6d3bcd122e86102c806964cb9"
+    ],
+    [
+     9467429,
+     3757,
+     "GD_Enforcer_Skills.Dreadnought.RapidReinforcement",
+     "3572ec400c1533df53a9485d9782b1bd33f47144"
+    ],
+    [
+     9471186,
+     1551,
+     "GD_Enforcer_Skills.Dreadnought.TerminationProtocols",
+     "5552b3b835bb05112c4aec979e204bf3fb50e22c"
+    ],
+    [
+     9472737,
+     2077,
+     "GD_Enforcer_Skills.Dreadnought.ZeroHour",
+     "0b37cdc6e8bb5f3d1305861de50b9b412ef13aad"
+    ],
+    [
+     9475730,
+     4035,
+     "GD_Enforcer_Skills.HunterKiller.Afterburner",
+     "864408a7dcf5c0c5822df2c35485e813f18bafab"
+    ],
+    [
+     9479765,
+     2110,
+     "GD_Enforcer_Skills.HunterKiller.ColdWar",
+     "709f44028fab3d0fc2f945d7dd1ebc4fae6fa7b1"
+    ],
+    [
+     9481875,
+     3217,
+     "GD_Enforcer_Skills.HunterKiller.Escalation",
+     "876432fa1e555cd82d9c7f1adb4f1e5cb7f78fdc"
+    ],
+    [
+     9485409,
+     2897,
+     "GD_Enforcer_Skills.HunterKiller.FireSupport",
+     "74602ab3db98d3dea9c8fd0e4ee7e70bf39d892c"
+    ],
+    [
+     9488306,
+     458,
+     "GD_Enforcer_Skills.HunterKiller.KillSwitch",
+     "4417476f4f39c0241a8d5f9d2c5dfc7518374913"
+    ],
+    [
+     9488764,
+     2324,
+     "GD_Enforcer_Skills.HunterKiller.LaserGuided",
+     "0bb5f0f45eb931f27d498a08742da3df6a548a0e"
+    ],
+    [
+     9492212,
+     847,
+     "GD_Enforcer_Skills.HunterKiller.OmegaStrike",
+     "a37e9e4ae11df2a552bf8ee17a76b4970d1271c4"
+    ],
+    [
+     9493059,
+     1852,
+     "GD_Enforcer_Skills.HunterKiller.RollingThunder",
+     "bd4e98ccc9ebabd0bba8ab6335bd7fd31a47ce24"
+    ],
+    [
+     9495641,
+     1546,
+     "GD_Enforcer_Skills.HunterKiller.Scramble",
+     "f42916a8c57a62ee961071df57fc1e7ed941b4f0"
+    ],
+    [
+     9497187,
+     2485,
+     "GD_Enforcer_Skills.HunterKiller.Suppression",
+     "47f7dff7f16939b69c76206e8e9668a5cf27cb2b"
+    ],
+    [
+     9499672,
+     3718,
+     "GD_Enforcer_Skills.HunterKiller.VenomBolts",
+     "8742a6c059fde880b2ccc2aa6d8cf07f8e1bafd4"
+    ],
+    [
+     9578767,
+     1534,
+     "FX_CO_Prototype.Mesh.SM_FX_ScreenMask",
+     "0578c886f3bdc38fbac0c08788b1b0c4a7162af4"
+    ],
+    [
+     9580301,
+     4036,
+     "FX_CREA_Drone.Mesh.Probe_Shield_Mesh_Plane",
+     "bcc562a7a9eee2d6482d5d784d84c3dd825fafba"
+    ],
+    [
+     9588844,
+     2439,
+     "FX_CREA_Stalker.Meshes.Smesh_StalkerShield",
+     "aa09f80f592cf3afd4b29cf5afc0ecb65e577343"
+    ],
+    [
+     9594528,
+     1284,
+     "FX_Shared_Mesh_px.Meshes.VehicleParticle_01",
+     "87032392dc3bdfad43f996922e302dfaa89c50f1"
+    ],
+    [
+     9595812,
+     1140,
+     "FX_Shared_Mesh_px.Meshes.VehicleParticle_03",
+     "b9755f21082905af8136ea209b0588e6345b4c56"
+    ],
+    [
+     9596952,
+     1076,
+     "FX_Shared_Mesh_px.Meshes.VehicleParticle_04",
+     "790e42250a8f34c5cda6ee4fedb08c17a322f8e2"
+    ],
+    [
+     9643040,
+     1017,
+     "SharedSkillIcons_Wilhelm.AAIcon-WilhelmAA",
+     "b66c54cb2268d8b3d333033267ef02ebf3419af4"
+    ],
+    [
+     9695605,
+     2090,
+     "FX_CO_Enforcer.Textures.T_FX_Overcharge02_E",
+     "e21120ca8b5f433b7151b182e1afce63cf1e0bb6"
+    ],
+    [
+     9697695,
+     3448,
+     "FX_CO_Enforcer.Textures.T_FX_Overcharge_E",
+     "9447d1a2f7dd0e89030cd25323002512fe8e6d99"
+    ],
+    [
+     9701143,
+     524845,
+     "FX_CO_Enforcer.Textures.WilhelmTermovision_Masks",
+     "d8b481965489deac2a4e0549119aa5e6bbed57a1"
+    ],
+    [
+     10233003,
+     33270,
+     "FX_CREA_Skag.Textures.Tex_Distortionrings",
+     "5e5381a4c8308b98ad1bb22b22e86d46c5850e78"
+    ],
+    [
+     10273341,
+     3405,
+     "FX_Shared_Energy.GreyPack.T_Earth_Dust_GP_02",
+     "ecd53b2977647b1df719a3c787312c6e77f296be"
+    ],
+    [
+     10278983,
+     3429,
+     "FX_Shared_Explosions.Textures.T_Pyro_Explosions_GP_02",
+     "6d339b21e875f106b6da60701b528e312f56a5dc"
+    ],
+    [
+     10282412,
+     1362,
+     "FX_Shared_Gradients.Textures.Grad_Y_Dif",
+     "4819969ab17a17cf69fd8b95fa3fbeefa33069fe"
+    ],
+    [
+     10283774,
+     3517,
+     "FX_Shared_Gradients.Textures.Jet_Cone_Tapered_256_GP",
+     "89199be40327f3d0c8a8a62b983d06c8f4598547"
+    ],
+    [
+     10287291,
+     3600,
+     "FX_Shared_Gradients.Textures.Round_Alienimpactdistortion_Dif",
+     "2e026c95d8c5e0882c6348914a4205e52357f49d"
+    ],
+    [
+     10290891,
+     3615,
+     "FX_Shared_Gradients.Textures.Round_TMask_Dif",
+     "bb48e558688697ec3521871976c256a01bc397fc"
+    ],
+    [
+     10297975,
+     3510,
+     "FX_Shared_Mesh_px.Textures.BanditTechnical_LowRes_Comp",
+     "885bb107908f5ccf0aad10f105c524350ddf5523"
+    ],
+    [
+     10301485,
+     3507,
+     "FX_Shared_Mesh_px.Textures.BanditTechnical_LowRes_D",
+     "b25263922e5bb0c6674b5d8b4f29392a514a36c4"
+    ],
+    [
+     10304992,
+     3676,
+     "FX_Shared_Mesh_px.Textures.BanditTechnical_N",
+     "09944f0975e063aae8bac3c95a21b7a3f6dc2e8c"
+    ],
+    [
+     10333028,
+     15817,
+     "SharedSkillIcons_Wilhelm.AAIcon-WilhelmAA_I1",
+     "1c7ff15f1678694792f39fc6a154cf0d04bb9371"
+    ],
+    [
+     10353496,
+     4646,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Afterburner",
+     "50ad5a52359ae1a6ee833f76274c27c137aced51"
+    ],
+    [
+     10358142,
+     4649,
+     "SharedSkillIcons_Wilhelm.SkillIcon-AuxiliaryTanks",
+     "43e6494ef71539510631f6709d70164094720e7d"
+    ],
+    [
+     10372097,
+     4642,
+     "SharedSkillIcons_Wilhelm.SkillIcon-ColdWar",
+     "cbd1c00bcf8811c522e6884a455f291ab6b4c726"
+    ],
+    [
+     10381385,
+     4649,
+     "SharedSkillIcons_Wilhelm.SkillIcon-DeathFromAbove",
+     "6bbcaba57b79325e7d8e01fd484da0725e2d8712"
+    ],
+    [
+     10386034,
+     4646,
+     "SharedSkillIcons_Wilhelm.SkillIcon-DivertPower",
+     "d9ad06a2af0cacfdddcfcef467ad2a84ee77c4da"
+    ],
+    [
+     10390680,
+     4652,
+     "SharedSkillIcons_Wilhelm.SkillIcon-EmergencyResponse",
+     "071e7a3bd9b73758a1c2dd5e1a9a05b5cfe169d2"
+    ],
+    [
+     10395332,
+     4643,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Energize",
+     "92d5e583e4868cdefcddc2d229b11a0a8f75b48b"
+    ],
+    [
+     10399975,
+     4645,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Escalation",
+     "ecb0b954c069b8874d2133b3d0f2fe55d287ebfb"
+    ],
+    [
+     10404620,
+     4647,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Fire_Support",
+     "aa4e92d990e02040d6a3d9de23007a400c0ec98b"
+    ],
+    [
+     10409267,
+     4647,
+     "SharedSkillIcons_Wilhelm.SkillIcon-FirsttoFight",
+     "817f533c9cf446efdd4f7c154e6690e1b3f129ce"
+    ],
+    [
+     10413914,
+     4642,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Fortify",
+     "cad3f280ec2557769a6b52655b563a1b25ae5e4c"
+    ],
+    [
+     10418556,
+     4648,
+     "SharedSkillIcons_Wilhelm.SkillIcon-FriendlySkies",
+     "3ef6b43ac6bbf785ffe59a7b908cf98e3551f18b"
+    ],
+    [
+     10427858,
+     4647,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Hard_To_Kill",
+     "bc755a54f1763428b2e889094494f124348ba5a1"
+    ],
+    [
+     10432505,
+     4653,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Hazmat_Containment",
+     "b62fe9bebffe7eaad6660b24dfd1bad8a4d0d26f"
+    ],
+    [
+     10441803,
+     4644,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Heatsinks",
+     "5ea87a6dba9ec47f67a3912d4fffdd7395b56ff8"
+    ],
+    [
+     10446447,
+     4654,
+     "SharedSkillIcons_Wilhelm.SkillIcon-HyZ33TargetingScope",
+     "6bc6f87af59543a41774be585cc6edbe7582ed3e"
+    ],
+    [
+     10451101,
+     4642,
+     "SharedSkillIcons_Wilhelm.SkillIcon-JetWash",
+     "308000f41c456d1b1acc28bb19045a689ef55ded"
+    ],
+    [
+     10460386,
+     4646,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Kill_Switch",
+     "87fd0d7fe08efb19ffb2433b28111a6b651ba381"
+    ],
+    [
+     10465032,
+     4648,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Kinetic_Armor",
+     "28523ac3d06f47b040da028d2852ec5a79c2cb95"
+    ],
+    [
+     10469680,
+     4647,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Laser-Guided",
+     "93933b6d0f3d74fcb0fd43259416a5cf612c21ca"
+    ],
+    [
+     10474327,
+     4647,
+     "SharedSkillIcons_Wilhelm.SkillIcon-LezerFighter",
+     "d1a00fea7a9346a9feaab33d6dd727de2f492800"
+    ],
+    [
+     10478974,
+     4648,
+     "SharedSkillIcons_Wilhelm.SkillIcon-ManandMachine",
+     "adf28d62eb56feaa6d64ba393e26ccd5de2f4f50"
+    ],
+    [
+     10483622,
+     4647,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Omega_Strike",
+     "8aad8dac66298c5146d7c8484a8057c44b0717fd"
+    ],
+    [
+     10492917,
+     4645,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Overcharge",
+     "bc5639d40d40b814650904756fbedb0acb2cfdd9"
+    ],
+    [
+     10502209,
+     4644,
+     "SharedSkillIcons_Wilhelm.SkillIcon-PowerFist",
+     "7fd045a8b3f5ccd63a69b2e822caf34a0e0bbe85"
+    ],
+    [
+     10511507,
+     4654,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Rapid_Reinforcement",
+     "7ca68d762fd19fc6544417579d71c0cf11a60240"
+    ],
+    [
+     10520811,
+     4649,
+     "SharedSkillIcons_Wilhelm.SkillIcon-RollingThunder",
+     "56c49b8edee1d3a264b7b892f25825e1b0e96381"
+    ],
+    [
+     10525460,
+     4643,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Scramble",
+     "decb6ca98e0d1614749bb92505089ff0ba4cf73e"
+    ],
+    [
+     10530103,
+     4649,
+     "SharedSkillIcons_Wilhelm.SkillIcon-ShockAbsorbers",
+     "f114c3fddc64c0d6cbeea1f78791f838a2dd643f"
+    ],
+    [
+     10544043,
+     4645,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Supression",
+     "0ae058616be18218b2dadc90a994459426d3111d"
+    ],
+    [
+     10557978,
+     4655,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Termination_Protocol",
+     "b7e6b9959d611b17861fae015e8bf6567a19cd97"
+    ],
+    [
+     10567277,
+     4650,
+     "SharedSkillIcons_Wilhelm.SkillIcon-VengeanceCannon",
+     "33adc0883f50f1c9f6fa4acb98f3ed0b1c1449ab"
+    ],
+    [
+     10571927,
+     4646,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Venom_Bolts",
+     "ae51ca5906ce9496f2be0c8e431431419ca9addc"
+    ],
+    [
+     10576573,
+     4654,
+     "SharedSkillIcons_Wilhelm.SkillIcon-WelcometotheGunShow",
+     "4888073ebaca5b3b95fb28c3bacf0fc1845436a8"
+    ],
+    [
+     10581227,
+     4644,
+     "SharedSkillIcons_Wilhelm.SkillIcon-Zero_Hour",
+     "79d30abe21f1acbfb1f9cf2e98ebc2188c25aa6f"
+    ],
+    [
+     10585871,
+     3539,
+     "Weap_Co_WilhelmDrone.Textures.WilhDrone_Comp",
+     "50491b1297e93f6d3e46cbf2388b2d48ec2b5460"
+    ],
+    [
+     10589410,
+     3536,
+     "Weap_Co_WilhelmDrone.Textures.WilhDrone_D",
+     "79b3aaa812217d761195b9f54fa660ac7077d18b"
+    ],
+    [
+     10592946,
+     3733,
+     "Weap_Co_WilhelmDrone.Textures.WilhDrone_N",
+     "4ef6691e93f832007e1eabadac3661fd0504c419"
+    ],
+    [
+     10596679,
+     3547,
+     "Weap_Co_WilhelmDrone.Textures.WilhDrone_Support_Comp",
+     "b4c8b4e39b8fc242cad21fd9c47bdba927fb310a"
+    ],
+    [
+     10600226,
+     3544,
+     "Weap_Co_WilhelmDrone.Textures.WilhDrone_Support_D",
+     "72ef60dafa0490e03e6d1ce3baeb7d69ef9e070d"
+    ],
+    [
+     10603770,
+     3733,
+     "Weap_Co_WilhelmDrone.Textures.WilhDrone_Support_N",
+     "f6e0b7c6b0da1aa99fbd6c5d17bb91522286bc9f"
+    ],
+    [
+     10640343,
+     21475,
+     "GD_Enforcer_Streaming.Character.AnimTree_Enforcer.WillowAnimNodeAimOffset_1",
+     "6889d445e6d111e402660720a95afec938b5d32f"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/Startup.upk": {
    "store": "tps",
@@ -882,7 +2852,325 @@
     "name_offset": 5633,
     "guid": "208bd453b946ab478c8b41657d0659dc"
    },
-   "name_offset": 5633
+   "name_offset": 5633,
+   "objects": [
+    [
+     5135992,
+     1464,
+     "Anim_Co_1st_Person.Laser.Reload_Tediore",
+     "19c5d131174031409157fa91d85ce5b761cfd0dd"
+    ],
+    [
+     6087031,
+     203,
+     "GD_Cork_ClassMods_SMJ.A_Item_Enforcer.ClassMod_Enforcer_Z_CelestialEnforcer.AttributePresentationDefinition_0",
+     "604657b5c40976368d0949b73c3ee20661056e17"
+    ],
+    [
+     18734430,
+     646,
+     "FX_CREA_Hyperion.Materials.Mat_Footstep_Loader",
+     "79bb74c57e96c93ac5c96d6e0da8776b8fcc323f",
+     [
+      [
+       434,
+       454
+      ],
+      [
+       550,
+       566
+      ],
+      [
+       574,
+       646
+      ]
+     ]
+    ],
+    [
+     18819523,
+     625,
+     "FX_WEP_Grenades.Materials.Mat_LongbowWarblySphere",
+     "188873593a9ceb9fa1f19a73a67de1161808778d",
+     [
+      [
+       437,
+       489
+      ],
+      [
+       521,
+       537
+      ],
+      [
+       545,
+       625
+      ]
+     ]
+    ],
+    [
+     26415244,
+     465,
+     "FX_CO_Damage_Ice_Px.Particles.Part_Frozen_Shatter.ParticleModuleSizeMultiplyLife_52",
+     "f6027fc4c4df4f642fefc48b797b2b1a06d86fe3"
+    ],
+    [
+     26491292,
+     345,
+     "FX_CO_Wep_Laser.Particles.Muzzle.Part_Laser_Muzzle_Incendiary.ParticleModuleSizeMultiplyLife_21",
+     "51a5ff663cf32f25605ee70e7403d2b76dd5e47e"
+    ],
+    [
+     26494106,
+     465,
+     "FX_CO_Wep_Laser.Particles.Rail.Part_Laser_Rail_Ice.ParticleModuleSizeMultiplyLife_7",
+     "25f6089c14912487c04c7b62193fa353755e622a"
+    ],
+    [
+     26730204,
+     443,
+     "FX_WEP_Explosions_Px.Particles.Incendiary.Part_Incendiary_Medium_Burst_px.ParticleModuleSizeScale_3",
+     "3284b20b1fbce35ae3437b33045bade2266a9175"
+    ],
+    [
+     26730647,
+     443,
+     "FX_WEP_Explosions_Px.Particles.Incendiary.Part_Incendiary_Medium_Burst_px.ParticleModuleSizeScale_4",
+     "355383f58d98e76e1efc02355f9ce5decc4ecec4"
+    ],
+    [
+     28197737,
+     417,
+     "FX_CO_Wep_Laser.Particles.Muzzle.Part_Laser_Muzzle_Incendiary.ParticleModuleVelocityOverLifetime_0",
+     "eba784acba27544496cb5c45793317ed4215a4b5"
+    ],
+    [
+     29159587,
+     12070920,
+     "SeekFreeShaderCache",
+     "390dda799dd52ba0a5473f6176914db8818d6a7c"
+    ],
+    [
+     41813036,
+     16673,
+     "Item_Co_ClassMods.Mesh.Skel_Wilhelm_Powercore",
+     "395100fde0cfeabf0e8945773ace8b9711222b79"
+    ],
+    [
+     53522631,
+     1021,
+     "UI_HUD_AAIcons.AA-Wilhelm",
+     "120f48100f6f94699e68a0bf89aacdd96f9df319"
+    ],
+    [
+     54098841,
+     3404,
+     "CentralMissingArtRedirects.Texture.MissingTexture",
+     "151c382c9ad8d7de5daf55d520d553103b08b6eb"
+    ],
+    [
+     54170403,
+     2551,
+     "Common_GunMaterials.Env.GlossyA",
+     "ab401d308bb0d530a0dbb0b2a1b7781163ee0a9d"
+    ],
+    [
+     54184866,
+     6236,
+     "Common_GunMaterials.Logos.BanditEpicDecal",
+     "da60231d1cd927b4a197e20159e8745e2e13a8b2"
+    ],
+    [
+     54324460,
+     33432,
+     "Common_GunMaterials.Logos.Logo_JakobsBanditNone_Comp",
+     "ef1e6f8b152be3a7167596470fa87f7517e6fd7c"
+    ],
+    [
+     54627451,
+     16944,
+     "Common_GunMaterials.Patterns.Pattern_HyperionStripeCommon",
+     "6559ed3a4fae5690487205d022098e983ee19eee"
+    ],
+    [
+     55284411,
+     3531,
+     "FX_CHAR_Shared_Shield_Px.Textures.Tex_Lighting_Beam",
+     "d6f37c83ce8b3f1e63fd44d813849b9629176b7f"
+    ],
+    [
+     55447703,
+     3635,
+     "FX_CO_Env_InnerCore.Textures.SmoothNoise",
+     "6645d732b467db0caffcc803c80f5c068f9ff8cc"
+    ],
+    [
+     55817703,
+     524884,
+     "FX_CO_Wep_Laser_Px.Textures.Laser_Default_Muzzle_Comp",
+     "e8d7f8f5544ea36c6e4aec441ade430e6a0defe7"
+    ],
+    [
+     57979291,
+     44431,
+     "FX_Shared_CubeMaps.CubeMaps.GenericSpots_Cube.CubemapFace2",
+     "84cf33c8dca68ef9cfdf58b5b014ba18be731755"
+    ],
+    [
+     58493729,
+     44464,
+     "FX_Shared_CubeMaps.CubeMaps.TightSpots_Cube.CubemapFace0",
+     "09f6ab83b9b3148ecfadfe6250bddec9120cddf2"
+    ],
+    [
+     58538193,
+     44464,
+     "FX_Shared_CubeMaps.CubeMaps.TightSpots_Cube.CubemapFace1",
+     "f23f1ebd9be358c5f19e2689baaf88735b6217b4"
+    ],
+    [
+     58582657,
+     44464,
+     "FX_Shared_CubeMaps.CubeMaps.TightSpots_Cube.CubemapFace2",
+     "a6efa388bce76cd8c73cb5cc594c0bbff7e092ee"
+    ],
+    [
+     58627121,
+     44464,
+     "FX_Shared_CubeMaps.CubeMaps.TightSpots_Cube.CubemapFace3",
+     "ce50e901fd7853c6ff7ac767082f79ddc44f3a19"
+    ],
+    [
+     58785302,
+     3538,
+     "FX_Shared_Dirt.Textures.Rocks_RakkHive_Diff",
+     "f49ca04c293b5915935e9f7238661458157e4566"
+    ],
+    [
+     58846156,
+     131681,
+     "FX_Shared_Energy.GreyPack.T_World_MuzzleFlashSubUV_GP_01",
+     "d7c3acbb156ebb12521605f334777e3841e8e191"
+    ],
+    [
+     59061897,
+     3539,
+     "FX_Shared_Explosions.Textures.Tex_Barrel_Explosion_Shock",
+     "fb6f9d4118bd9fd2c64a36b8e50c00ab22bf95c0"
+    ],
+    [
+     59085457,
+     3489,
+     "FX_Shared_Fire.Textures.Firey_Heat_Dif",
+     "bf7de1f71bda736907c7441b504f86e4d06e9436"
+    ],
+    [
+     59113615,
+     1055,
+     "FX_Shared_Gradients.Textures.Gradient_TopBottom_Dif",
+     "3a36eac0c42cf30eb59de0e11a3e1b5fc64682a4"
+    ],
+    [
+     59187041,
+     16963,
+     "fx_shared_items.Textures.CommDeck_Dif",
+     "ec20d2592ae0caa943979bf247d6ae8bca4fa050"
+    ],
+    [
+     59958756,
+     3543,
+     "Item_Co_ClassMods.Texture.Wilhelm_Powercore_Dif",
+     "380b04bb4b770475442f02383eaccf08712ecbed"
+    ],
+    [
+     59962299,
+     3544,
+     "Item_Co_ClassMods.Texture.Wilhelm_Powercore_Mask",
+     "f5d572353f606cbdcdace079588b0ed3798a5e01"
+    ],
+    [
+     59965843,
+     3732,
+     "Item_Co_ClassMods.Texture.Wilhelm_Powercore_Nrm",
+     "3608a107a8b1d2640af7e7b64d0a4fbf81fe1d7a"
+    ],
+    [
+     60579367,
+     3762,
+     "Prop_Co_ShiftItems.Textures.Co_HolidayShiftItems_Nrm",
+     "9d540c8d0e526689e2ef179ff34365b64ff2f92d"
+    ],
+    [
+     61225717,
+     4649,
+     "SharedSkillIcons_Fragtrap.SkillIcon-Pain_Simulator",
+     "b57551148d4035ab314e6e9b09c24829766e70ee"
+    ],
+    [
+     63023341,
+     524839,
+     "SharedWillowMission.SharedWillowMission_I1",
+     "e47ad9d54438799fcd055193052daf4517f4bd3d"
+    ],
+    [
+     63579028,
+     8740,
+     "UI_CharacterIcons.WilhelmIcon_I1",
+     "0bb96d21c3d00dd39e5a6f1bcae80e2f97b3cafa"
+    ],
+    [
+     63601668,
+     4635,
+     "UI_CharacterPortraits.Wilhelm_I1",
+     "9f04510c1e40bb0ed3afca7307ccfa937e8f59ad"
+    ],
+    [
+     65352199,
+     131608,
+     "UI_HUD.HUD_I29",
+     "1fc3025626319ac9bb1a1b27f7826285d2a76766"
+    ],
+    [
+     66634164,
+     4633,
+     "UI_HUD.HUD_I345",
+     "42c38bf7b97364ef3f22eb2a0763fa5b5293e317"
+    ],
+    [
+     66643430,
+     4633,
+     "UI_HUD.HUD_I3F8",
+     "6e85bdf9f9b9d490dc45babfec27dce5afcd05b3"
+    ],
+    [
+     66683516,
+     16921,
+     "UI_HUD.HUD_I49F",
+     "28341438ac7932fcd211d9070d4b9b798af27b34"
+    ],
+    [
+     66700437,
+     33305,
+     "UI_HUD.HUD_I4A3",
+     "e493034e167e7bfdd8fe12b9e9bd3394a8c9200b"
+    ],
+    [
+     67034273,
+     1049125,
+     "UI_HUD.texture1",
+     "5ce70041c9281a8727b21f0612a0e65db6541424"
+    ],
+    [
+     68097315,
+     4638,
+     "UI_HUD_AAIcons.AA-Wilhelm_I1",
+     "87d4828f98d1efbe5e4e7f0e3d21e85567d14f24"
+    ],
+    [
+     68116660,
+     4903,
+     "UI_HUD_CharacterIcons.Coop-wilhelm-icon#1",
+     "c344cf356d84ff16a445c5fb052c0d9d7d47466a"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Default_SF.upk": {
    "store": "tps",
@@ -916,7 +3204,21 @@
     "name_offset": 185,
     "guid": "6f169794d787814488c406b9af912124"
    },
-   "name_offset": 185
+   "name_offset": 185,
+   "objects": [
+    [
+     142454,
+     78937,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf000",
+     "213c671637edfb28158f4b5ffe8258105c82fc26"
+    ],
+    [
+     225037,
+     3767,
+     "Char_Co_Enforcer.Textures.WilhelmHead_NORM",
+     "ef8d228557895a16a4b4f92122c528cde2868ce3"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf001_SF.upk": {
    "store": "tps",
@@ -950,7 +3252,33 @@
     "name_offset": 189,
     "guid": "6ec84c3b5c0ca84d9c7007e21038ed20"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     143428,
+     81146,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf001",
+     "2cb9b7c4231e1417a547726beace72f8345cd3df"
+    ],
+    [
+     224574,
+     3664,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer001_DIFF",
+     "f9b18582d1ba8874efaf43b686a978b1cd2c5637"
+    ],
+    [
+     228238,
+     3754,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer001_MASK",
+     "b3d70f93a5b7a1c503949ddd89c13df5968cef2b"
+    ],
+    [
+     231992,
+     3785,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer001_NORM",
+     "e015a5bd4bd2442c5b011412a2f59f3278c77a75"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf002_SF.upk": {
    "store": "tps",
@@ -984,7 +3312,39 @@
     "name_offset": 189,
     "guid": "26ab07ddf7e4544ab455c8322fa6d060"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     31527,
+     112283,
+     "SeekFreeShaderCache",
+     "6540226545c32a89714086f9bd934fe08ee74847"
+    ],
+    [
+     143810,
+     134922,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf002",
+     "13265935b58560adcc07f07dda7d03544a1dcc0d"
+    ],
+    [
+     278732,
+     3664,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer002_DIFF",
+     "98de31e9af46d937010ddb184f0e241358dde056"
+    ],
+    [
+     282396,
+     3754,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer002_MASK",
+     "003b076c0ae7f8363fc2ab171bc57d71d7e8bd38"
+    ],
+    [
+     286150,
+     3785,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer002_NORM",
+     "33eda56139e5cd06109c6b317a1540a15669e0c3"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf003_SF.upk": {
    "store": "tps",
@@ -1018,7 +3378,33 @@
     "name_offset": 189,
     "guid": "25fd77254c5d5a489be2b0425fbcbf8d"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     143402,
+     155456,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf003",
+     "84027e43150420415dd36b2528fbb34aac55c5f3"
+    ],
+    [
+     298858,
+     3664,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer003_DIFF",
+     "5d0ca53c07ff066b03f35dd81142766f6b2dab60"
+    ],
+    [
+     302522,
+     3754,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer003_MASK",
+     "41fe3b2ab11d2ae5bc8d82dbb1d5d79f3311bdda"
+    ],
+    [
+     306276,
+     3785,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer003_NORM",
+     "d752abf68263acefcfb9fbfd02c303a0171c462d"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf004_SF.upk": {
    "store": "tps",
@@ -1052,7 +3438,39 @@
     "name_offset": 189,
     "guid": "1f6f2f8a7f274448bce1a112652be33d"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     30711,
+     112283,
+     "SeekFreeShaderCache",
+     "b8b40cd2c51da0407227e443328ad1495ae143f9"
+    ],
+    [
+     142994,
+     67744,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf004",
+     "cb9bb567dbf17292b9b5ae63cce5575f96002914"
+    ],
+    [
+     210738,
+     3664,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer004_DIFF",
+     "461d35ec780d17ba1fc2428734d70f7d0a83df89"
+    ],
+    [
+     214402,
+     3754,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer004_MASK",
+     "7a3b5a581acbbbe855474595ac2d1f266a71a914"
+    ],
+    [
+     218156,
+     3785,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer004_NORM",
+     "26e07ab2da44e4b16c054739ad7a341b82a962aa"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf005_SF.upk": {
    "store": "tps",
@@ -1086,7 +3504,33 @@
     "name_offset": 189,
     "guid": "3670d9d71be69a4c9f2be81e5decf4f0"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     142994,
+     63680,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf005",
+     "dac61ebfa28221f6fb8dbac351149f9478fcb98e"
+    ],
+    [
+     206674,
+     3664,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer005_DIFF",
+     "b4c6e633eb8441bf3faa04902e7a22ef3a2a4315"
+    ],
+    [
+     210338,
+     3754,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer005_MASK",
+     "5089553cf15c6f6a3145b0fe474f70055d015380"
+    ],
+    [
+     214092,
+     3785,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer005_NORM",
+     "a0f42017e05c2e84f9ea0c97bd98eab80199161c"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf006_SF.upk": {
    "store": "tps",
@@ -1120,7 +3564,33 @@
     "name_offset": 189,
     "guid": "55e6016389b2f545993e844eff6108c0"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     143402,
+     94998,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf006",
+     "91b0cab20936ac585f25b7e6025cd846cbad5773"
+    ],
+    [
+     238400,
+     3664,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer006_DIFF",
+     "2599df519d13b96e1a18d11c72e2fda5772fb6ea"
+    ],
+    [
+     242064,
+     3754,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer006_MASK",
+     "25d7d68568326114a1c4e2b683fbf6cd3324b47a"
+    ],
+    [
+     245818,
+     3785,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer006_NORM",
+     "2b0a3eabe03db7e89f93a2b5d226c682049bf953"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf007_SF.upk": {
    "store": "tps",
@@ -1154,7 +3624,33 @@
     "name_offset": 189,
     "guid": "1cb45ddbbd90ce4898c535fe3ee49e06"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     143402,
+     98924,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf007",
+     "dd224a9eb40727583f2416717f26edafbe9dfc93"
+    ],
+    [
+     242326,
+     3664,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer007_DIFF",
+     "ef3524ddf45d6c58eae157cb6b1347b8683eac6a"
+    ],
+    [
+     245990,
+     3754,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer007_MASK",
+     "e144d079478794709d029a0452383351d72a0d7f"
+    ],
+    [
+     249744,
+     3785,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer007_NORM",
+     "ce4fcaaa6fd7337f0bb336eee0911050c6673c1a"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf008_SF.upk": {
    "store": "tps",
@@ -1188,7 +3684,33 @@
     "name_offset": 189,
     "guid": "c724b0744cadde4da7251275eee4dadd"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     143402,
+     120344,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf008",
+     "280c21cf29b31f9d419e07e58418fb4bcdbd5895"
+    ],
+    [
+     263746,
+     3664,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer008_DIFF",
+     "2720ae5cfa14a7c3e25d295f4d47767dbc6f3591"
+    ],
+    [
+     267410,
+     3754,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer008_MASK",
+     "ba3cc567e135bb0ba2663b30978e324b69516bd6"
+    ],
+    [
+     271164,
+     3785,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer008_NORM",
+     "ae6ba48e859558f43020e10291bc9f2c0cde1039"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf009_SF.upk": {
    "store": "tps",
@@ -1222,7 +3744,33 @@
     "name_offset": 189,
     "guid": "77aac28b89d8a04cb8e185311e80534e"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     142994,
+     80562,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf009",
+     "2dc00d48bc248205345718a6db356fb3f21769ec"
+    ],
+    [
+     223556,
+     3664,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer009_DIFF",
+     "f7ea49be8130b04f42f3a48d97649663aeba27b2"
+    ],
+    [
+     227220,
+     3754,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer009_MASK",
+     "91c3c90b776012cd22d1a6bc3a003add443ad170"
+    ],
+    [
+     230974,
+     3785,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer009_NORM",
+     "d2420084358a2ac0fe8a66d4cbc8ca154178c0da"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf011_SF.upk": {
    "store": "tps",
@@ -1256,7 +3804,39 @@
     "name_offset": 189,
     "guid": "082e0294fb86004c853f5e272d124d41"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     30603,
+     112283,
+     "SeekFreeShaderCache",
+     "6f4e99c5f8fe5ff09857567bf06a85a4f6f4e2a4"
+    ],
+    [
+     142886,
+     115198,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf011",
+     "2511aae4accc1fc1547e660014a5ad9cf03d29d6"
+    ],
+    [
+     258084,
+     3644,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer011_DIFF",
+     "54c1f1bf89204437aa68b4fdeb3f540e1f789fba"
+    ],
+    [
+     261728,
+     3734,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer011_MASK",
+     "f4b423d447d0f610967a5ccfd16ba0e803f1659a"
+    ],
+    [
+     265462,
+     3765,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer011_NORM",
+     "6588ab83fc89cb2363903b6ea97d90ec130be37b"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf012_SF.upk": {
    "store": "tps",
@@ -1290,7 +3870,27 @@
     "name_offset": 189,
     "guid": "9dbb88a6a5bc0746bd3321fc14034fce"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     142886,
+     77617,
+     "CD_Heads_Enforcer_MainGame.Skel_Enf012",
+     "06870861da0e84f3e86db3c278c53ef9c29c7355"
+    ],
+    [
+     220503,
+     3644,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer011_DIFF",
+     "8474b4fa1b58c25ffd8da96d1f71cf64d5ae081e"
+    ],
+    [
+     224147,
+     3734,
+     "CD_Heads_Enforcer_MainGame.Textures.Enforcer011_MASK",
+     "b9df0cd8f380919616cdf8984ef7bea9fb3e4077"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BL1_SF.upk": {
    "store": "tps",
@@ -1324,7 +3924,21 @@
     "name_offset": 305,
     "guid": "bda2272fa21f9c4c9ef8d2749277f197"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     441615,
+     6307,
+     "Char_Co_SharedDecals.Logo_SirenBLText",
+     "92ac235ae5791b35dee2c4f8b9a7683170bc2897"
+    ],
+    [
+     447922,
+     976,
+     "Char_Co_SharedDecals.Pattern_BL1Stripe",
+     "b9002eaef0ab498b0c76b0e24e766fe458794d04"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditA_SF.upk": {
    "store": "tps",
@@ -1358,7 +3972,27 @@
     "name_offset": 281,
     "guid": "d950b6824da0864d9c920fd3cfa656eb"
    },
-   "name_offset": 281
+   "name_offset": 281,
+   "objects": [
+    [
+     165055,
+     258357,
+     "SeekFreeShaderCache",
+     "ee88385d123ec63ea59f44dab3f6b550569f80ad"
+    ],
+    [
+     427179,
+     2273,
+     "Char_Co_Enforcer.Textures.WilhelmBody_MASK",
+     "16d362ce69be5153243baf7e80ca5931bcbc3a9e"
+    ],
+    [
+     449087,
+     6286,
+     "Common_GunMaterials.Logos.FacePaint_SirenBanditEpic",
+     "f832935e2ba08372118b1c2e9048e975665a65aa"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk": {
    "store": "tps",
@@ -1392,7 +4026,21 @@
     "name_offset": 305,
     "guid": "a6aa538939c77940a2f58bb9e2dbd083"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     164805,
+     258357,
+     "SeekFreeShaderCache",
+     "22cb1cbd516b7cecff187ac9a7edd25b985e12f2"
+    ],
+    [
+     448839,
+     66122,
+     "Char_Co_SharedDecals.Logo_SirenBanditSkull",
+     "fe38ffd100ff495aeaf8e100e9cabde876002549"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditC_SF.upk": {
    "store": "tps",
@@ -1426,7 +4074,21 @@
     "name_offset": 305,
     "guid": "54d892d3d19deb4a90565b9890547679"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     164808,
+     258357,
+     "SeekFreeShaderCache",
+     "4cd033c061803ed98f99a5669a1163ce02aecda8"
+    ],
+    [
+     442633,
+     6208,
+     "Char_Co_SharedDecals.FacePaint_SirenBanditCommon",
+     "6e461caf3985587cd9a7c601cb8a008e964816df"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlackA_SF.upk": {
    "store": "tps",
@@ -1460,7 +4122,21 @@
     "name_offset": 305,
     "guid": "8b015ff59f556b47b2f7ba079b2d4901"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     163370,
+     258357,
+     "SeekFreeShaderCache",
+     "82c17d2ef9530a912c8b3026678f2a2a4bf57eca"
+    ],
+    [
+     433810,
+     3618,
+     "Char_Co_Enforcer.Textures.WilhelmHead_MASK",
+     "e40b2801d8a8a9be808e80db1ba129bb860784ed"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk": {
    "store": "tps",
@@ -1494,7 +4170,15 @@
     "name_offset": 277,
     "guid": "1814cc6fdcced94db12310fb1a8ea31f"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     162953,
+     258357,
+     "SeekFreeShaderCache",
+     "4b54d47160ce3a42602b50cc2a1c30b3d9e5fd21"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk": {
    "store": "tps",
@@ -1541,7 +4225,15 @@
     "name_offset": 249,
     "guid": "478254b024637747a2fb77d4801d1951"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": [
+    [
+     422020,
+     2248,
+     "Char_Co_Enforcer.Textures.WilhelmBody_DIFF",
+     "29505e87ba5a994958bf82012fb97ea5a8950d03"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueC_SF.upk": {
    "store": "tps",
@@ -1575,7 +4267,35 @@
     "name_offset": 277,
     "guid": "49cc94ff837ca84a9bbff0d79e726c87"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     49157,
+     843,
+     "FX_GOR_Materials.Materials.Mat_6X3_Blood_Trans_03",
+     "1d0187133939d03a8fe2e81892b0a3cdfcdb19e1",
+     [
+      [
+       583,
+       667
+      ],
+      [
+       699,
+       715
+      ],
+      [
+       723,
+       843
+      ]
+     ]
+    ],
+    [
+     163184,
+     258357,
+     "SeekFreeShaderCache",
+     "ac391404d98e13db46a98b184952c1f65978fa14"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueD_SF.upk": {
    "store": "tps",
@@ -1609,7 +4329,8 @@
     "name_offset": 249,
     "guid": "dbd28d4c33784748b8f8d7559188c47b"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": []
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueE_SF.upk": {
    "store": "tps",
@@ -1643,7 +4364,15 @@
     "name_offset": 249,
     "guid": "3faef3415f630b4ebfde70533641f582"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": [
+    [
+     162008,
+     258357,
+     "SeekFreeShaderCache",
+     "42ce4c66a8767a653910f421e060d7f79b5686f3"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueF_SF.upk": {
    "store": "tps",
@@ -1677,7 +4406,8 @@
     "name_offset": 249,
     "guid": "6abd448ffb028046975a2d1603eb18d0"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": []
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueG_SF.upk": {
    "store": "tps",
@@ -1711,7 +4441,8 @@
     "name_offset": 249,
     "guid": "a38cf7b5d4ea584f876b3a7ec715d274"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": []
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueH_SF.upk": {
    "store": "tps",
@@ -1745,7 +4476,8 @@
     "name_offset": 249,
     "guid": "91099a722a30cf42850ffb5cfd323c58"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": []
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_Cricket_SF.upk": {
    "store": "tps",
@@ -1779,7 +4511,15 @@
     "name_offset": 277,
     "guid": "ffcc23de76b91340aab81eb0b3e30be2"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     440747,
+     6325,
+     "Char_Co_SharedDecals.Stripe_Cricket",
+     "d8cbc9f5a4757642326debd5a17650cd967ea009"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_CyanA_SF.upk": {
    "store": "tps",
@@ -1813,7 +4553,15 @@
     "name_offset": 277,
     "guid": "10089fc5bf43e74bb318f7d70c537194"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     162951,
+     258357,
+     "SeekFreeShaderCache",
+     "6df977747959517dae68b299ab7d2866233fe8f5"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_CyanB_SF.upk": {
    "store": "tps",
@@ -1847,7 +4595,8 @@
     "name_offset": 249,
     "guid": "10d869387d799a49a19deeed4a500ad2"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": []
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_CyanC_SF.upk": {
    "store": "tps",
@@ -1881,7 +4630,15 @@
     "name_offset": 305,
     "guid": "486baef8d2a79a408fc08a8726afd5e5"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     441296,
+     66111,
+     "Char_Co_SharedDecals.Logo_Sword",
+     "bf52d8f006702cacab06534ac81bddd79a74bc88"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DahlA_SF.upk": {
    "store": "tps",
@@ -1915,7 +4672,21 @@
     "name_offset": 305,
     "guid": "53efa4b5506a4245be13f72b5ca57012"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     164777,
+     258357,
+     "SeekFreeShaderCache",
+     "7d5c29f9326778f9dcfc74cb34a08c3220ecd335"
+    ],
+    [
+     442602,
+     6200,
+     "Char_Co_SharedDecals.FacePaint_SirenDahl",
+     "f6e6d536156fd3a7b01876ff856eaf3846a458c6"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DahlB_SF.upk": {
    "store": "tps",
@@ -1949,7 +4720,21 @@
     "name_offset": 305,
     "guid": "902f396497e3be4a82ca7abf700dd297"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     164779,
+     258357,
+     "SeekFreeShaderCache",
+     "77b03f66bf317a30b2b37a82faa3ace093c50936"
+    ],
+    [
+     442604,
+     6204,
+     "Char_Co_SharedDecals.FacePaint_SirenDahlRare",
+     "1de1f99860ef0bbe27f12f7e8ee4879c01bc7e45"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DahlC_SF.upk": {
    "store": "tps",
@@ -1983,7 +4768,15 @@
     "name_offset": 305,
     "guid": "bdfd31696a341a44a9867ec2fbe80492"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     442472,
+     6204,
+     "Char_Co_SharedDecals.FacePaint_SirenDahlEpic",
+     "0479c2c59cd2fe9e87dee74a3673187fce58b4cc"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_Default_SF.upk": {
    "store": "tps",
@@ -2017,7 +4810,15 @@
     "name_offset": 245,
     "guid": "d4943fd15efad347a8f47bd0feccafbb"
    },
-   "name_offset": 245
+   "name_offset": 245,
+   "objects": [
+    [
+     32481,
+     112283,
+     "SeekFreeShaderCache",
+     "e18940e7142bf77103163efea46b2064a45fac15"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DigitalEd_SF.upk": {
    "store": "tps",
@@ -2051,7 +4852,15 @@
     "name_offset": 277,
     "guid": "c97d27562b62b941bc65b8324ea81cca"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     440550,
+     66102,
+     "Char_Co_SharedDecals.Vault_Logo",
+     "ccfcd2f51794205f01d78a7bd316b86ceb1a3370"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_Gearbox_SF.upk": {
    "store": "tps",
@@ -2085,7 +4894,15 @@
     "name_offset": 277,
     "guid": "97845e8e5e271a44ab703fc92a573919"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     440772,
+     66113,
+     "Char_Co_SharedDecals.Logo_Gearbox",
+     "d8528c84902a10679a51659db6c8c829b8a56f10"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GrayA_SF.upk": {
    "store": "tps",
@@ -2119,7 +4936,15 @@
     "name_offset": 277,
     "guid": "e85b146910183d4ab2cac845671b5ef2"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     440259,
+     66116,
+     "Char_Co_SharedDecals.Logo_GraySymbol",
+     "1d91357b98186e907e44069869033dd77efbc49b"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk": {
    "store": "tps",
@@ -2153,41 +4978,27 @@
     "name_offset": 277,
     "guid": "85d81a3dc2587942850928ee141d369f"
    },
-   "name_offset": 277
-  },
-  "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk": {
-   "store": "tps",
-   "paths": [
-    "WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk"
-   ],
-   "kind": "package",
-   "size": 121295,
-   "virtual": 443387,
-   "segments": [
+   "name_offset": 277,
+   "objects": [
     [
-     249,
-     443138,
-     265,
-     121030,
-     "3e7bb8ba1b9a0a8b7c8d3a352765e41c17b5d89c",
-     "chunk",
-     null
+     162972,
+     258357,
+     "SeekFreeShaderCache",
+     "e650132ccb9baad3293191363b6c200f22d3ef34"
+    ],
+    [
+     429766,
+     3646,
+     "Char_Co_Enforcer.Textures.WilhelmHead_DIFF",
+     "a237f91d980e1747e553d749e8b4007c1edcf24f"
+    ],
+    [
+     440797,
+     6240,
+     "Char_Co_SharedDecals.BodySolidCirclesHalftone",
+     "85de714d09b64e7b1922e3977351f438090fb122"
     ]
-   ],
-   "vsha1": [
-    "f550c9fd9ed89fef5b568c21b52822ca5ad6c1a7"
-   ],
-   "header": {
-    "version": "832/46",
-    "engine": 2630071,
-    "cooker": 524422,
-    "compression": 2,
-    "flags": "0x82880009",
-    "names": 555,
-    "name_offset": 249,
-    "guid": "75cc11192a7639439670f34b6ca506a8"
-   },
-   "name_offset": 249
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenE_SF.upk": {
    "store": "tps",
@@ -2221,7 +5032,15 @@
     "name_offset": 249,
     "guid": "d94c24e66765ac4bb8e5fc7c24e52f0c"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": [
+    [
+     162014,
+     258357,
+     "SeekFreeShaderCache",
+     "3b4308fcdf843ce46c2969eb23b854f6fd6afb94"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenF_SF.upk": {
    "store": "tps",
@@ -2255,7 +5074,15 @@
     "name_offset": 249,
     "guid": "91c10d0ebb28a746bbab9755c9dd1e44"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": [
+    [
+     435684,
+     3767,
+     "Char_Co_Enforcer.Textures.WilhelmHead_NORM",
+     "559751c52085f81849b6397f0efa5556aee713a4"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenH_SF.upk": {
    "store": "tps",
@@ -2289,7 +5116,21 @@
     "name_offset": 249,
     "guid": "e27ecaea64850c4c86741f459e071b14"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": [
+    [
+     161490,
+     258357,
+     "SeekFreeShaderCache",
+     "b4be5db8fbb6baeb6b5b42c46d00d883a7551ea8"
+    ],
+    [
+     431930,
+     3618,
+     "Char_Co_Enforcer.Textures.WilhelmHead_MASK",
+     "939ff22289dabbf697e57d111e6c6dc2e7f2fa75"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionA_SF.upk": {
    "store": "tps",
@@ -2323,7 +5164,15 @@
     "name_offset": 277,
     "guid": "54f11ef69391e04590eda0e89991d06e"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     442011,
+     16942,
+     "Char_Co_SharedDecals.Pattern_SirenHyperionStripeCommon",
+     "1e5b0a67396364613f3dc2f472d09e16bf22f368"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk": {
    "store": "tps",
@@ -2370,7 +5219,27 @@
     "name_offset": 309,
     "guid": "e08f4845ae009b498626f37a739df9f8"
    },
-   "name_offset": 309
+   "name_offset": 309,
+   "objects": [
+    [
+     429166,
+     2397,
+     "Char_Co_Enforcer.Textures.WilhelmBody_NORM",
+     "7c197e157ea5af2c9308324e5f72d35ba8a8dcd3"
+    ],
+    [
+     442594,
+     66219,
+     "Char_Co_SharedDecals.Logo_SirenHyperion",
+     "54cfb4114b47e991f0d678832adf3826b3f9303a"
+    ],
+    [
+     508813,
+     3448,
+     "Char_Co_SharedDecals.Pattern_Hex",
+     "a0f0bcd39705e0d967b611735b3cd0bd7afdfde1"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionC_SF.upk": {
    "store": "tps",
@@ -2417,7 +5286,21 @@
     "name_offset": 281,
     "guid": "8b1e416ade2c54418926270e1b48a84a"
    },
-   "name_offset": 281
+   "name_offset": 281,
+   "objects": [
+    [
+     164501,
+     258357,
+     "SeekFreeShaderCache",
+     "25b807777226336c8b87d8eab986f50b29f397f0"
+    ],
+    [
+     442326,
+     3448,
+     "Char_Co_SharedDecals.Pattern_Hex",
+     "0cb89c5bd961a47d02a7950dba8c858ab3b1d715"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_JakobsA_SF.upk": {
    "store": "tps",
@@ -2451,7 +5334,21 @@
     "name_offset": 305,
     "guid": "ca52af0d0285bd468d4043faafee6855"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     426755,
+     2273,
+     "Char_Co_Enforcer.Textures.WilhelmBody_MASK",
+     "4770740de98c645dce91f8963b4e954fcd04a825"
+    ],
+    [
+     442456,
+     6200,
+     "Char_Co_SharedDecals.FacePaint_SirenDahl",
+     "756333f4eee4e463c3129dde39fbf2955234a570"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_JakobsB_SF.upk": {
    "store": "tps",
@@ -2485,7 +5382,8 @@
     "name_offset": 309,
     "guid": "3ec3a62b7411f74cbc560c49e9cf7edc"
    },
-   "name_offset": 309
+   "name_offset": 309,
+   "objects": []
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_JakobsC_SF.upk": {
    "store": "tps",
@@ -2519,7 +5417,21 @@
     "name_offset": 309,
     "guid": "fbfa590953f6da4794042c6a4adc3a6c"
    },
-   "name_offset": 309
+   "name_offset": 309,
+   "objects": [
+    [
+     442093,
+     6204,
+     "Char_Co_SharedDecals.FacePaint_SirenDahlEpic",
+     "cf9a375fd5ed605f08006ee45e4f0687fa802f25"
+    ],
+    [
+     514418,
+     3483,
+     "Char_Co_SharedDecals.Pattern_ScrollWorkGold",
+     "68a4bfcfcab8e4c87c95cd5f9a8df0aa17f7aab2"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk": {
    "store": "tps",
@@ -2553,7 +5465,15 @@
     "name_offset": 277,
     "guid": "68e2c21da6a03845b4ba81bf705dad15"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     442128,
+     33356,
+     "Char_Co_SharedDecals.Logo_SirenMaliwanCommon",
+     "a22574d4e5d7df63507e13056315f51bdba46aff"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanB_SF.upk": {
    "store": "tps",
@@ -2587,7 +5507,8 @@
     "name_offset": 277,
     "guid": "a1b48706532d244282ee81794168682a"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": []
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanC_SF.upk": {
    "store": "tps",
@@ -2621,7 +5542,27 @@
     "name_offset": 277,
     "guid": "9c24f4ff7e7fa948bfbfceb669dff12a"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     164299,
+     258357,
+     "SeekFreeShaderCache",
+     "d31e74b73abe21cc6aa5aac533657de5d4f9b2cf"
+    ],
+    [
+     431093,
+     3646,
+     "Char_Co_Enforcer.Textures.WilhelmHead_DIFF",
+     "04cfef14a1d4e9eee5bb6ad79a1f5c0bee1fc5b0"
+    ],
+    [
+     442124,
+     16970,
+     "Char_Co_SharedDecals.Logo_SirenMaliwanEpic",
+     "a08078a363edc2cab69aa230ab392dcd2ba18499"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_OrangeA_SF.upk": {
    "store": "tps",
@@ -2655,7 +5596,15 @@
     "name_offset": 277,
     "guid": "ce56bbbababdbe41815fab2bfa34d78e"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     440772,
+     66148,
+     "Char_Co_SharedDecals.BodyVaultSun",
+     "1ef0dda8918901a229219fbf24a9c7692b290ad1"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_OrangeC_SF.upk": {
    "store": "tps",
@@ -2689,7 +5638,15 @@
     "name_offset": 305,
     "guid": "468a02ec29e8d149a14aee41cb57659f"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     441349,
+     6272,
+     "Char_Co_SharedDecals.Logo_Orange",
+     "d98c244d763afd5050e5e46790459d0be21b8436"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_PinkA_SF.upk": {
    "store": "tps",
@@ -2723,7 +5680,27 @@
     "name_offset": 277,
     "guid": "8c031265bf2593439f6d40c4ca0d1b0e"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     162803,
+     258357,
+     "SeekFreeShaderCache",
+     "671ab222dc0391f759a4b702a51b874c871fd0d7"
+    ],
+    [
+     436861,
+     3767,
+     "Char_Co_Enforcer.Textures.WilhelmHead_NORM",
+     "1d2403126ef6cafeaf0631044f229e09a3d1f9ce"
+    ],
+    [
+     440628,
+     66117,
+     "Char_Co_SharedDecals.Logo_Pandoracorn",
+     "42bc7e8e0526f47589113c01e0c62d512e145d00"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_PurpleA_SF.upk": {
    "store": "tps",
@@ -2757,7 +5734,21 @@
     "name_offset": 277,
     "guid": "4216e48e79d9b1489374440e620f8929"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     163060,
+     258357,
+     "SeekFreeShaderCache",
+     "9c06dd7b8e59103894082625e267f0389b90224c"
+    ],
+    [
+     429854,
+     3646,
+     "Char_Co_Enforcer.Textures.WilhelmHead_DIFF",
+     "47d9622d62ccc973bcd54cb49383157d127d33dc"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_PurpleC_SF.upk": {
    "store": "tps",
@@ -2791,7 +5782,15 @@
     "name_offset": 305,
     "guid": "8decb991556cd34d97829259b028f83e"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     441080,
+     6275,
+     "Char_Co_SharedDecals.Logo_NinjaStar",
+     "e19b2408ef6165adf1f59b55470e18366c49576f"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_RedA_SF.upk": {
    "store": "tps",
@@ -2825,7 +5824,15 @@
     "name_offset": 277,
     "guid": "37273ab7f72f3b45b6c5856758012ed7"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     440617,
+     66147,
+     "Char_Co_SharedDecals.BodyPheonix",
+     "0ba47d73453b845600ae876fa1e12061bd789750"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_RedC_SF.upk": {
    "store": "tps",
@@ -2859,7 +5866,15 @@
     "name_offset": 305,
     "guid": "545b125a306af14fa56a9f1a4311e628"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     441194,
+     66111,
+     "Char_Co_SharedDecals.BlackWidow",
+     "b9cd9303d7e583a3d62da28275b7731821d6c1e1"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_RedF_SF.upk": {
    "store": "tps",
@@ -2893,7 +5908,15 @@
     "name_offset": 249,
     "guid": "bd6246cb087f574684f1a159ece7c3fb"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": [
+    [
+     161478,
+     258357,
+     "SeekFreeShaderCache",
+     "ba534e4441c1a8219f4ec0f2c9e39027802b652a"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk": {
    "store": "tps",
@@ -2927,7 +5950,15 @@
     "name_offset": 281,
     "guid": "c0400dd036684c4da3bfd317c54d752b"
    },
-   "name_offset": 281
+   "name_offset": 281,
+   "objects": [
+    [
+     508209,
+     66110,
+     "Char_Co_SharedDecals.Logo_Wave",
+     "696a466b3d11b255a953f1b8bc60be515b2fc554"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreB_SF.upk": {
    "store": "tps",
@@ -2961,7 +5992,27 @@
     "name_offset": 285,
     "guid": "0bde37dee6589b45b00b8e1820969afc"
    },
-   "name_offset": 285
+   "name_offset": 285,
+   "objects": [
+    [
+     164219,
+     258357,
+     "SeekFreeShaderCache",
+     "d2195cd6161a3a22ae15c4306433e99f4c8afa59"
+    ],
+    [
+     442044,
+     66121,
+     "Char_Co_SharedDecals.Logo_TedioreVertical",
+     "729957d72949514019f6b08129f9808d835ef2db"
+    ],
+    [
+     574275,
+     3432,
+     "Char_Co_SharedDecals.Pattern_CarbonFibre",
+     "b3324f4bb6c59f551558413c333af51661c90ccf"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreC_SF.upk": {
    "store": "tps",
@@ -2995,7 +6046,15 @@
     "name_offset": 285,
     "guid": "009bbc73ce5f6148b09e4b9efddeaabc"
    },
-   "name_offset": 285
+   "name_offset": 285,
+   "objects": [
+    [
+     574259,
+     3432,
+     "Char_Co_SharedDecals.Pattern_CarbonFibre",
+     "543fb17b22ee462bb3997363440fa78feb463acc"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TorgueA_SF.upk": {
    "store": "tps",
@@ -3029,7 +6088,15 @@
     "name_offset": 305,
     "guid": "0347a699bb1f2d42a2aff427a1f16ca3"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     164255,
+     258357,
+     "SeekFreeShaderCache",
+     "524b4c854f8824d0b1bc9fe042e3e28e0154d46f"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TorgueB_SF.upk": {
    "store": "tps",
@@ -3063,7 +6130,15 @@
     "name_offset": 277,
     "guid": "135d55c4d485ed46a4b5e3a3ad95de06"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     442008,
+     66125,
+     "Char_Co_SharedDecals.Logo_SirenTorgueUncommon",
+     "f1f224674a52c7fc46a5cc1fa47bcc72f71251d3"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TorgueC_SF.upk": {
    "store": "tps",
@@ -3097,7 +6172,21 @@
     "name_offset": 277,
     "guid": "7bc450d56f716440a1c3ff5ac017d5bd"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     424348,
+     2248,
+     "Char_Co_Enforcer.Textures.WilhelmBody_DIFF",
+     "ad6dab0dbe172142cc044ca75a5f63b77d0dee7e"
+    ],
+    [
+     442297,
+     16932,
+     "Char_Co_SharedDecals.Pattern_SirenTorgueRare",
+     "52e2be8e61b648a08113b7d1a76722fd006a54d4"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_VladofA_SF.upk": {
    "store": "tps",
@@ -3131,7 +6220,15 @@
     "name_offset": 305,
     "guid": "c2f8636e5a2e2f4abbd1b4e762f9abae"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     442755,
+     1608,
+     "Char_Co_SharedDecals.FacePaint_SirenMole",
+     "794f254f10af39eda0f21a07adfa980395fc0d3a"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_VladofB_SF.upk": {
    "store": "tps",
@@ -3165,7 +6262,39 @@
     "name_offset": 305,
     "guid": "d804a7261bb39c49b569197174bc0b2d"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     164409,
+     258357,
+     "SeekFreeShaderCache",
+     "8ec082f6000526010ae1ece43e30ad43f1563d46"
+    ],
+    [
+     424285,
+     2248,
+     "Char_Co_Enforcer.Textures.WilhelmBody_DIFF",
+     "31fec72482e80c8552789caf10a874c4e886e65f"
+    ],
+    [
+     428806,
+     2397,
+     "Char_Co_Enforcer.Textures.WilhelmBody_NORM",
+     "1e3e73b4fab36fc104ff010be69c52377cbe1dc4"
+    ],
+    [
+     434849,
+     3618,
+     "Char_Co_Enforcer.Textures.WilhelmHead_MASK",
+     "63eb1664e4b00d9edbf92fe642d222feb27565ce"
+    ],
+    [
+     443842,
+     66123,
+     "Char_Co_SharedDecals.Logo_SirenVladofHammer",
+     "798f6d2484bf14df415fb7aa558873fc7bf29c3a"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_VladofC_SF.upk": {
    "store": "tps",
@@ -3199,7 +6328,15 @@
     "name_offset": 277,
     "guid": "d575d38ba4815f438a09989490caedb1"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     164298,
+     258357,
+     "SeekFreeShaderCache",
+     "26a951b2867ce17907b5b8542017ddc2f8e04b4c"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_WhiteA_SF.upk": {
    "store": "tps",
@@ -3233,7 +6370,15 @@
     "name_offset": 305,
     "guid": "3b551bd2638924489fce9091e2a7192c"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     441196,
+     16970,
+     "Char_Co_SharedDecals.FacePaint_WhiteSymbol",
+     "9b5360dea372add081613b9885b83be0088d35e6"
+    ]
+   ]
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk": {
    "store": "tps",
@@ -3267,7 +6412,8 @@
     "name_offset": 277,
     "guid": "d9a8a40d73b2ca4e92e2e98c421a66fe"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": []
   },
   "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowC_SF.upk": {
    "store": "tps",
@@ -3301,7 +6447,21 @@
     "name_offset": 305,
     "guid": "c8b775bf5681bd429585c5ba23e6dc38"
    },
-   "name_offset": 305
+   "name_offset": 305,
+   "objects": [
+    [
+     163638,
+     258357,
+     "SeekFreeShaderCache",
+     "7e7f02f86a458718c8550fd4c7f4ef0ce7d0bf74"
+    ],
+    [
+     441463,
+     66030,
+     "Char_Co_SharedDecals.Logo_Wasp",
+     "a88e13cb7d7f7c71c6941967a4619d909129c3f5"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf01_SF.upk": {
    "store": "tps",
@@ -3335,7 +6495,33 @@
     "name_offset": 189,
     "guid": "d6d951ee5e6bf74dae6a7ef2673a3553"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     145574,
+     163976,
+     "CD_Heads_Enforcer_Marigold.Skel_Ma_Enf01",
+     "ecdaa6911d8da51eceb064fef00818212de6efaa"
+    ],
+    [
+     309550,
+     3608,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer01_Dif",
+     "584c73bd9dbd20b7baa763fcee5dee1c7b0a7aac"
+    ],
+    [
+     313158,
+     3541,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer01_MASK",
+     "ef69d8c5ba0baaf1e761891e119d2d322fc7f85b"
+    ],
+    [
+     316699,
+     3725,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer01_NORM",
+     "264eb2e1037483fa8590051ed0f50cfabfecfd97"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf02_SF.upk": {
    "store": "tps",
@@ -3369,7 +6555,33 @@
     "name_offset": 189,
     "guid": "614a0084e0fa1d408130a0edd8f64ac7"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     145580,
+     90926,
+     "CD_Heads_Enforcer_Marigold.Skel_Ma_Enf02",
+     "c4846a620a5648ebb18e47fe3f7ebb1afd70c6c8"
+    ],
+    [
+     236506,
+     3551,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer02_Dif",
+     "77b5de12790bf9177c9b10ecda2dac9e446f2660"
+    ],
+    [
+     240057,
+     3552,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer02_MASK",
+     "ceb3d33e7ca60b610ef0cdf9542df08d8382491b"
+    ],
+    [
+     243609,
+     3741,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer02_NORM",
+     "7aea7725a699a9de6f91a7681dc10f8aa8c63de5"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf03_SF.upk": {
    "store": "tps",
@@ -3403,7 +6615,33 @@
     "name_offset": 189,
     "guid": "6f48a9b6a6b1bd48a16929c730abaf4a"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     145974,
+     192397,
+     "CD_Heads_Enforcer_Marigold.Skel_Ma_Enf03",
+     "3ff07328259461585fd7c0d54d83d4bb7654e37c"
+    ],
+    [
+     338371,
+     3599,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer03_DIFF",
+     "b82bba952fcb48507b26aa735eea8b839b76045d"
+    ],
+    [
+     341970,
+     3627,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer03_MASK",
+     "175a57e39928aa6c01239edd2d1851e349833f6c"
+    ],
+    [
+     345597,
+     3748,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer03_NORM",
+     "1af68e07489f99e3c6f6f7fc7938948f3b3e5aa0"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf04_SF.upk": {
    "store": "tps",
@@ -3437,7 +6675,33 @@
     "name_offset": 189,
     "guid": "8938b1dcf8552d4d9887fd17c451925c"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     145330,
+     47746,
+     "CD_Heads_Enforcer_Marigold.Skel_Ma_Enf04",
+     "9495ca8b2ec4a569244a5129e9bf0127dcac3210"
+    ],
+    [
+     193076,
+     3550,
+     "CD_Heads_Enforcer_Marigold.Textures.Enforcer004_Comp",
+     "405dee0bcc26a97c1118395a171c71b5ba12fb47"
+    ],
+    [
+     196626,
+     3507,
+     "CD_Heads_Enforcer_Marigold.Textures.Enforcer004_D",
+     "010b1c7de2d5cef2ae76eaeb17794a841cd10c66"
+    ],
+    [
+     200133,
+     3741,
+     "CD_Heads_Enforcer_Marigold.Textures.Enforcer004_N",
+     "5018ed76ff2b9132e78a21f122fd7aa80512901a"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf07_SF.upk": {
    "store": "tps",
@@ -3471,7 +6735,27 @@
     "name_offset": 185,
     "guid": "93ae3d8cf3c01745ba253ab77ac21c62"
    },
-   "name_offset": 185
+   "name_offset": 185,
+   "objects": [
+    [
+     145332,
+     21080,
+     "CD_Heads_Enforcer_Marigold.Skel_Ma_Enf07",
+     "1e58d44c385789f69b8cec81ce1dd31b35dc0508"
+    ],
+    [
+     166412,
+     3602,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer07_Dif",
+     "f4c50dcfbee7a78656bbe094cb3e75ea3ce718f8"
+    ],
+    [
+     170014,
+     3751,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer07_Nor",
+     "5dd74280d814d90147a5d144f5397783e7d9e078"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf08_SF.upk": {
    "store": "tps",
@@ -3505,7 +6789,27 @@
     "name_offset": 161,
     "guid": "c81915d12ca09d4fbfb5923153a8d913"
    },
-   "name_offset": 161
+   "name_offset": 161,
+   "objects": [
+    [
+     145166,
+     97948,
+     "CD_Heads_Enforcer_Marigold.Skel_Ma_Enf08",
+     "d7d1542b4058e4cb9b16efccc34dc8eaf4df55ba"
+    ],
+    [
+     243114,
+     3602,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer08_Dif",
+     "bab52b777c9c6f56390895df0e47e94aa79c7748"
+    ],
+    [
+     246716,
+     3602,
+     "CD_Heads_Enforcer_Marigold.Textures.Ma_Enforcer08_Msk",
+     "8d1144ad7f0295428e91f16d1c4f77380e3db3d2"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf04_SF.upk": {
    "store": "tps",
@@ -3539,7 +6843,15 @@
     "name_offset": 277,
     "guid": "584b3103d4077242916f4cc27d595a85"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     425291,
+     6326,
+     "CD_Skins_Enforcer_Marigold.Textures.Bossanova_Decal",
+     "afdf03c5f703c66f72bdfac983d2bdea5d426fd1"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf05_SF.upk": {
    "store": "tps",
@@ -3573,7 +6885,15 @@
     "name_offset": 249,
     "guid": "e4ef9bc1b3d1f84f90010571fa5a6509"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": [
+    [
+     432058,
+     3578,
+     "CD_Skins_Enforcer_Marigold.Textures.Ma_EnfHead_DIFF",
+     "a5c381015e48acc17c44e0e131f213bb3b53dd27"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf09_SF.upk": {
    "store": "tps",
@@ -3620,7 +6940,21 @@
     "name_offset": 253,
     "guid": "167887896938954ebc2c36ffa23072cb"
    },
-   "name_offset": 253
+   "name_offset": 253,
+   "objects": [
+    [
+     425714,
+     3469,
+     "CD_Skins_Baroness_Marigold.Textures.GlitchPattern",
+     "e34b0c83c013a63835c216510a6c33b070d4b912"
+    ],
+    [
+     436101,
+     3578,
+     "CD_Skins_Enforcer_Marigold.Textures.Ma_EnfHead_DIFF",
+     "6c24a536d168bb9249187a0219a4dff95cd9cf52"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf10_SF.upk": {
    "store": "tps",
@@ -3654,7 +6988,21 @@
     "name_offset": 277,
     "guid": "99f65aec81cace45b1f340dc89bf286b"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     426259,
+     6212,
+     "CD_Skins_Baroness_Marigold.Textures.PlaidPattern",
+     "e5c086ea53239258ecadede4ce1e42d1fb93fc1d"
+    ],
+    [
+     439389,
+     3578,
+     "CD_Skins_Enforcer_Marigold.Textures.Ma_EnfHead_DIFF",
+     "8270287360a9a39875d2a2f2650b058d7c4cf95b"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf11_SF.upk": {
    "store": "tps",
@@ -3688,7 +7036,15 @@
     "name_offset": 253,
     "guid": "94bc33369efe4f4096091e41b6b7bf7f"
    },
-   "name_offset": 253
+   "name_offset": 253,
+   "objects": [
+    [
+     426219,
+     3469,
+     "CD_Skins_Baroness_Marigold.Textures.FlowerPattern",
+     "d0d7280b6154b49350271cef58da1297cf741ea6"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf12_SF.upk": {
    "store": "tps",
@@ -3722,7 +7078,21 @@
     "name_offset": 281,
     "guid": "221b82b017022c438643fb894e191617"
    },
-   "name_offset": 281
+   "name_offset": 281,
+   "objects": [
+    [
+     426363,
+     6212,
+     "CD_Skins_Baroness_Marigold.Textures.PlaidPattern",
+     "3d452b24d30515fe571598a4c20d123cd8b4caf9"
+    ],
+    [
+     432575,
+     3472,
+     "CD_Skins_Baroness_Marigold.Textures.PlaidPattern_Red",
+     "9636493b0d5db23c5dae39f97ade67b0921814e3"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf13_SF.upk": {
    "store": "tps",
@@ -3756,7 +7126,15 @@
     "name_offset": 253,
     "guid": "fc3d4c67663fd542b8d992309f816658"
    },
-   "name_offset": 253
+   "name_offset": 253,
+   "objects": [
+    [
+     426333,
+     3467,
+     "CD_Skins_Baroness_Marigold.Textures.TronPattern",
+     "46ecd1ad924aef681d97784ed101d29280825a0f"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf15_SF.upk": {
    "store": "tps",
@@ -3790,7 +7168,15 @@
     "name_offset": 277,
     "guid": "0dc8723cbc882f4e9834c3d6bcc9e9ce"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     425599,
+     6291,
+     "CD_Skins_Enforcer_Marigold.Textures.Logo_Hearts",
+     "a4f9f0801a9ffa60b2663b73f29bb95223e7b433"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf16_SF.upk": {
    "store": "tps",
@@ -3824,7 +7210,15 @@
     "name_offset": 277,
     "guid": "b7a64bc72cfbc44d825173f9f606a3b2"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     425808,
+     6290,
+     "CD_Skins_Baroness_Marigold.Textures.Logo_Sword",
+     "0e1b6e60317696219b9657b6f410f4e2f9e14fd8"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf17_SF.upk": {
    "store": "tps",
@@ -3858,7 +7252,21 @@
     "name_offset": 253,
     "guid": "f2f0e5dc172a694eb0da104aff4a9cf9"
    },
-   "name_offset": 253
+   "name_offset": 253,
+   "objects": [
+    [
+     433671,
+     3536,
+     "CD_Skins_Enforcer_Marigold.Textures.ShirtPatterns_02",
+     "f54744c6c9a99181f970e76be3348c65907608aa"
+    ],
+    [
+     437207,
+     2254,
+     "CD_Skins_Enforcer_Marigold.Textures.WilhelmBody17_MASK_LARGE",
+     "81e37ea06bd9b6f5f32e7be6b6414965d5485364"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf18_SF.upk": {
    "store": "tps",
@@ -3892,7 +7300,15 @@
     "name_offset": 277,
     "guid": "07edffc041ef6c4c895df103fe496ff4"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     425607,
+     6239,
+     "CD_Skins_Baroness_Marigold.Textures.NativeA_Pattern",
+     "48a03beb1112bb6207de1117429e6a434f8d5c72"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf19_SF.upk": {
    "store": "tps",
@@ -3926,7 +7342,21 @@
     "name_offset": 249,
     "guid": "22c6ae2e9c05d343a7e01cd589438ca2"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": [
+    [
+     430946,
+     2254,
+     "CD_Skins_Enforcer_Marigold.Textures.WilhelmBody18_MASK_LARGE",
+     "8bfdd2be08bc6c1b011f8263ab6814bfb032e11a"
+    ],
+    [
+     433200,
+     2260,
+     "CD_Skins_Enforcer_Marigold.Textures.WilhelmChristmasBody_DIFF",
+     "4db202a675765ecf891d458783ec8fe3df95515e"
+    ]
+   ]
   },
   "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf20_SF.upk": {
    "store": "tps",
@@ -3960,7 +7390,27 @@
     "name_offset": 253,
     "guid": "755f9ecb98a4b242aebeff1423f56d06"
    },
-   "name_offset": 253
+   "name_offset": 253,
+   "objects": [
+    [
+     425448,
+     3509,
+     "CD_Skins_Enforcer_Marigold.Textures.DoD_Pattern02",
+     "48b9d6ad26e3243f4685dde342dbd29ffddad24b"
+    ],
+    [
+     428957,
+     3591,
+     "CD_Skins_Enforcer_Marigold.Textures.Enforcer09_DIFF",
+     "aa263cc2153f50ace7ac0f616bd9c5e3cbe6c830"
+    ],
+    [
+     437193,
+     2254,
+     "CD_Skins_Enforcer_Marigold.Textures.WilhelmBody20_MASK_LARGE",
+     "65c37d39fb175c945fc51b5ad9de2fc0d796bd61"
+    ]
+   ]
   },
   "tps:DLC/Petunia/Compat/Content/CD_Enforcer_Head_EnfPet_SF.upk": {
    "store": "tps",
@@ -3994,7 +7444,33 @@
     "name_offset": 189,
     "guid": "379b16cafc6667499be7354c41493b39"
    },
-   "name_offset": 189
+   "name_offset": 189,
+   "objects": [
+    [
+     145345,
+     99629,
+     "CD_Heads_Enforcer_petunia.Skel_EnfPet",
+     "b5c6ac32b57889dad77e7e14d99b838ac23e80e1"
+    ],
+    [
+     244974,
+     3643,
+     "CD_Heads_Enforcer_petunia.Textures.EnforcerPetunia_Dif",
+     "466fbca7161c661b20ed4d9ff1216762109e4cf9"
+    ],
+    [
+     248617,
+     3749,
+     "CD_Heads_Enforcer_petunia.Textures.EnforcerPetunia_MASK",
+     "c1319b0fdb8155fe2825bb0115feba57a38e56f9"
+    ],
+    [
+     252366,
+     3765,
+     "CD_Heads_Enforcer_petunia.Textures.EnforcerPetunia_NORM",
+     "5654ab9242d9cb7dcd733f1926f40e3b9d06624d"
+    ]
+   ]
   },
   "tps:DLC/Petunia/Compat/Content/CD_Enforcer_Skin_EnfPet_SF.upk": {
    "store": "tps",
@@ -4028,7 +7504,27 @@
     "name_offset": 249,
     "guid": "bed07f45051ad147b547b6631df9d7d4"
    },
-   "name_offset": 249
+   "name_offset": 249,
+   "objects": [
+    [
+     435457,
+     2254,
+     "CD_Skins_Enforcer_petunia.EnforcerBody_DIFF",
+     "7088ec33ab0eebbb5c05e0159730c280c6495141"
+    ],
+    [
+     437711,
+     2279,
+     "CD_Skins_Enforcer_petunia.EnforcerBody_MASK",
+     "bcdf65721fbd372366ec83dd002fa248204dc280"
+    ],
+    [
+     439990,
+     2403,
+     "CD_Skins_Enforcer_petunia.EnfPetunia_NORM",
+     "1f1e013aa75275432712685d210fc3df99400f49"
+    ]
+   ]
   },
   "tps:DLC/Crocus/Compat/Content/CD_Enforcer_Skin_MercDay_SF.upk": {
    "store": "tps",
@@ -4062,7 +7558,15 @@
     "name_offset": 277,
     "guid": "0f5c7eb41335fd438976204c1bdbb67b"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     442028,
+     3539,
+     "Char_Co_SharedDecals.MercenaryDayWrapping",
+     "5ab41bba0e4a617522c18b699581499d9eb60411"
+    ]
+   ]
   },
   "tps:DLC/Crocus/Compat/Content/CD_Enforcer_Skin_MfrUnity_SF.upk": {
    "store": "tps",
@@ -4096,7 +7600,15 @@
     "name_offset": 277,
     "guid": "c39621fc0117cf42b6b3c72dcc2fa48a"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     442904,
+     6292,
+     "Char_Co_SharedDecals.ManufactureUnity_Logo",
+     "75c8a6259912e322dd14a6a48e626f428476c6eb"
+    ]
+   ]
   },
   "tps:DLC/Crocus/Compat/Content/CD_Enforcer_Skin_Pcorn_SF.upk": {
    "store": "tps",
@@ -4130,7 +7642,15 @@
     "name_offset": 277,
     "guid": "0fc4c642ab75024e9edc2cb288bb264b"
    },
-   "name_offset": 277
+   "name_offset": 277,
+   "objects": [
+    [
+     442594,
+     6268,
+     "Char_Co_SharedDecals.Logo_Pandoracorn02",
+     "728f89c2596d8ba698c38945ab759ea6452f9055"
+    ]
+   ]
   },
   "bl2:DLC/Tulip/Compat/Content/GD_Tulip_Mechro_Streaming_SF.upk": {
    "store": "bl2",
@@ -19846,8 +23366,8 @@
   },
   {
    "path": "DLC/Wilhelm/Compat/Content/GD_Wilhelm_SF.upk",
-   "size": 60344876,
-   "sha1": "7c88d3344ebab2ecacaf4010099df3e67e494de0",
+   "size": 60345000,
+   "sha1": "022378b480c05b5bd1cd85d23a82c4f6d94647d0",
    "delta": "DLC__Wilhelm__Compat__Content__GD_Wilhelm_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/GD_Enforcer_Streaming_SF.upk",
@@ -19909,7 +23429,7 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_VladofC_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowC_SF.upk"
    ],
-   "literal": 3629581,
+   "literal": 3630360,
    "needed": true
   },
   {
@@ -19946,7 +23466,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf001_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -19965,6 +23484,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
    "literal": 49060,
@@ -19978,7 +23498,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf002_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -19997,6 +23516,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
    "literal": 49467,
@@ -20010,7 +23530,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf003_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -20029,6 +23548,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
    "literal": 49031,
@@ -20042,7 +23562,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf004_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -20061,6 +23580,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
    "literal": 48630,
@@ -20074,7 +23594,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf005_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -20093,6 +23612,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
    "literal": 48636,
@@ -20106,7 +23626,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf006_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -20124,6 +23643,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
    "literal": 49047,
@@ -20137,7 +23657,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf007_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -20156,6 +23675,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
    "literal": 49046,
@@ -20169,7 +23689,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf008_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -20188,6 +23707,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
    "literal": 49042,
@@ -20201,7 +23721,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf009_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -20220,6 +23739,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
    "literal": 48634,
@@ -20234,7 +23754,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf011_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf012_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -20252,6 +23771,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/Startup.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
@@ -20267,7 +23787,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf011_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Head_Enf012_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
@@ -20285,6 +23804,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/Startup.upk",
     "tps:WillowGame/CookedPCConsole/CharTextures.tfc"
    ],
@@ -20297,7 +23817,6 @@
    "sha1": "ae801e30ddfce57cf3ab17418aad0b3c6af5eef5",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Head_EnfPet_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro008_SF.upk",
@@ -20315,6 +23834,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf09_SF.upk",
     "tps:DLC/Petunia/Compat/Content/CD_Enforcer_Head_EnfPet_SF.upk",
     "tps:DLC/Petunia/Compat/Textures/CharTextures_petunia.tfc"
@@ -20328,7 +23848,6 @@
    "sha1": "7b82c7170dda97f07944605d0ccf3b0c328cd343",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Head_Ma_Enf01_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro008_SF.upk",
@@ -20346,6 +23865,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf01_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf09_SF.upk",
     "tps:DLC/Marigold/Compat/Textures/CharTextures_marigold.tfc",
@@ -20360,7 +23880,6 @@
    "sha1": "8ea91568efdd2b1182921cbd4c2a55859e58e0b6",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Head_Ma_Enf02_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro008_SF.upk",
@@ -20377,6 +23896,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf02_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf09_SF.upk",
     "tps:DLC/Marigold/Compat/Textures/CharTextures_marigold.tfc",
@@ -20391,7 +23911,6 @@
    "sha1": "7f7c5390af88a18a71a4342a14594c4608a5a75a",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Head_Ma_Enf03_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro008_SF.upk",
@@ -20408,6 +23927,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/Startup.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf03_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf09_SF.upk",
@@ -20423,7 +23943,6 @@
    "sha1": "64675ea511bb25c88f02c2d374c03b4d5aa9a93a",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Head_Ma_Enf04_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro008_SF.upk",
@@ -20440,6 +23959,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf04_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf09_SF.upk",
     "tps:DLC/Marigold/Compat/Textures/CharTextures_marigold.tfc",
@@ -20455,7 +23975,6 @@
    "sha1": "72a5bca1b1d0ff79b828a62cb052c2e38d16e843",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Head_Ma_Enf07_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro008_SF.upk",
@@ -20472,6 +23991,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf07_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf09_SF.upk",
     "tps:DLC/Marigold/Compat/Textures/CharTextures_marigold.tfc"
@@ -20485,7 +24005,6 @@
    "sha1": "98b838e67ab28b363d0d873f373114ed708e1901",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Head_Ma_Enf08_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro001_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro005_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro008_SF.upk",
@@ -20503,6 +24022,7 @@
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TedioreC_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_TorgueB_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_VladofA_SF.upk",
+    "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_YellowH_SF.upk",
     "tps:WillowGame/CookedPCConsole/Startup.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Head_Ma_Enf08_SF.upk",
     "tps:DLC/Marigold/Compat/Content/CD_Enforcer_Skin_Ma_Enf09_SF.upk",
@@ -20623,7 +24143,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DigitalEd_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_WhiteA_SF.upk",
@@ -20665,7 +24184,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DigitalEd_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -20752,7 +24270,6 @@
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_BlackA_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_JakobsB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
@@ -20880,7 +24397,6 @@
    "sha1": "3be8f4876b9a455adf223e5e5d60b110437ec676",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_BlueC_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BlueC_SF.upk",
@@ -21233,7 +24749,6 @@
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_CyanC_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_CyanC_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Default_SF.upk",
@@ -21474,7 +24989,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_CyanB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DahlA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_JakobsA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -21519,7 +25033,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_CyanB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DahlB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -21566,7 +25079,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DahlC_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_JakobsC_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -21640,7 +25152,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -21855,7 +25366,6 @@
    "sha1": "b8e1208fefe73880161f8abf682eb1f5402939a0",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_GreenC_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
@@ -22242,7 +25752,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_CyanC_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DahlA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_JakobsA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -22284,7 +25793,6 @@
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_JakobsB_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DahlB_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -22327,7 +25835,6 @@
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_JakobsC_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DahlC_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_JakobsC_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -22350,7 +25857,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
@@ -22393,7 +25899,7 @@
     "tps:DLC/Marigold/Compat/Textures/CharTextures_marigold.tfc",
     "tps:DLC/Marigold/Compat/Textures/Textures_marigold.tfc"
    ],
-   "literal": 52777,
+   "literal": 52908,
    "needed": false
   },
   {
@@ -22405,7 +25911,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -22456,7 +25961,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -22507,7 +26011,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -22558,7 +26061,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -22609,7 +26111,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -22661,7 +26162,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -22714,7 +26214,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -22767,7 +26266,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -22820,7 +26318,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -22873,7 +26370,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_VladofB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
@@ -22926,7 +26422,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -22983,7 +26478,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -23038,7 +26532,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -23091,7 +26584,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_VladofB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
@@ -23146,7 +26638,6 @@
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BanditB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_BlueA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Mechro018_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Skin_BanditA_SF.upk",
@@ -23503,7 +26994,6 @@
    "sha1": "65f887dae9cc58d753d6ace833dc70a2bf48aab5",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_OrangeC_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_OrangeC_SF.upk",
@@ -23883,7 +27373,6 @@
    "sha1": "8798bd489386cc03123fc3a025686b0dfe8ecb51",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_PinkC_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "bl2:DLC/Tulip/Compat/Content/CD_Mechro_Head_Default_SF.upk",
@@ -24027,7 +27516,6 @@
    "sha1": "14c628ad3a2f22332784370bd41852c5aa7b56a0",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_PurpleC_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_PurpleC_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -24161,7 +27649,6 @@
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DigitalEd_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenA_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_JakobsB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
@@ -24449,7 +27936,6 @@
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_TedioreB_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DigitalEd_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreB_SF.upk",
@@ -24496,7 +27982,6 @@
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_TedioreC_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DigitalEd_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_MaliwanA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TedioreB_SF.upk",
@@ -24622,7 +28107,6 @@
    "sha1": "a09fbf94f8c97f476bdca9cc4cf8791fcfee4066",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_TorgueC_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionC_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_TorgueC_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -24658,7 +28142,6 @@
    "sha1": "8a9a330562edefdc7cd67c2354ae6dcb45a9dbb9",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_VladofA_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_VladofA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -24699,7 +28182,6 @@
    "sha1": "092e62f86bb9608745d57ebd328167477bd3ea27",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_VladofB_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_VladofA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -24740,7 +28222,6 @@
    "sha1": "aff1969f6e6f043091168ec19a7fe2955143a308",
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_VladofC_SF.upk.delta",
    "sources": [
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_VladofC_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -24782,7 +28263,6 @@
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_WhiteA_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DigitalEd_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_WhiteA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
@@ -24914,7 +28394,6 @@
    "delta": "DLC__Wilhelm__Compat__Content__CD_Wilhelm_Skin_YellowC_SF.upk.delta",
    "sources": [
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_DigitalEd_SF.upk",
-    "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_GreenB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_HyperionB_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowA_SF.upk",
     "tps:WillowGame/CookedPCConsole/CD_Enforcer_Skin_YellowC_SF.upk",

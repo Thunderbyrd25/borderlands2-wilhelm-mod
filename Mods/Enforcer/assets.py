@@ -61,6 +61,8 @@ OUT_ROOT = GAME_ROOT                                  # where built files go (co
 DLC_REL = "DLC/Wilhelm"                               # everything we build is below this folder
 MANIFEST = os.path.join(ASSETS_DIR, "assets_manifest.json")
 TPS_PATH_FILE = os.path.join(ASSETS_DIR, "tps_path.txt")
+FINGERPRINT_NAME = "enforcer_fingerprint.txt.gz"   # in sdk_mods, beside the diag log the player sends
+LINUX_ENGINE = 2630063                                # the native Linux port's engine build (a Steam Deck log, 2026-10-14)
 REMOVED_MARKER = os.path.join(ASSETS_DIR, "removed.txt")
 STATE_NAME = "enforcer_build.json"                    # in DLC/Wilhelm: {path: [size, mtime_ns, sha1]} of what we wrote
 TPS_MARKER = os.path.join("WillowGame", "CookedPCConsole", "GD_Enforcer_Streaming_SF.upk")
@@ -375,7 +377,13 @@ def find_tps() -> str | None:
         pace.checkpoint()
         found = _tps_under(c)
         if found:
-            return os.path.normpath(found)
+            found = os.path.normpath(found)
+            # the native Linux files in steamassets, with the Windows ones (Proton forced) in the folder above: the
+            # Windows ones, which the release is made from (a saved steamassets path would otherwise keep the old ones)
+            parent = os.path.dirname(found)
+            if os.path.basename(found).lower() == "steamassets" and _is_tps(parent):
+                return parent
+            return found
     return None
 
 
@@ -409,6 +417,8 @@ class Sources:
         self.notes = {}          # sid -> set of what the fallback did ("same contents, compressed differently", ...)
         self.mismatched = {}     # sid -> why: a file whose content is not the release's
         self.bad = set()         # (sid, segment index) the fallback could not find
+        self.objmaps = {}        # sid -> {object key: (virtual offset, size)} in the player's file (fingerprint.object_list)
+        self.verified = set()    # (sid, key) whose bytes in the player's file matched the manifest's sha1
 
     def close(self) -> None:
         for fh in self.handles.values():
@@ -555,17 +565,101 @@ class Sources:
             raise SourceMismatch(sid, f"bytes at {foff} are not the expected data")
         ours = src.get("name_offset")
         shift = (view.name_offset - ours) if ours is not None and view.name_offset is not None else 0
+        base, err = None, None
         for at in [voff] + ([voff + shift] if shift and voff >= ours else []):
             try:
                 data = view.read(at, vlen, self.view_cache)
-            except (OSError, ValueError, struct.error, IndexError, zlib.error) as ex:
-                raise SourceMismatch(sid, f"cannot be read at {at} ({ex})")
-            while len(self.view_cache) > 8:                  # the player's own chunks: a few at a time
-                self.view_cache.pop(next(iter(self.view_cache)))
+            except pace.Stopped:
+                raise
+            except Exception as ex:  # noqa: BLE001  lzo.error included: a damaged file, or one of another version
+                err = f"cannot be read at {at} ({type(ex).__name__}: {ex})"
+                continue
+            self._trim_view_cache()
+            if at == voff:
+                base = data
             if hashlib.sha1(data).hexdigest() == vsha:
                 self._note(sid, "same contents, compressed differently" + (f", {shift:+d} bytes along" if at != voff else ""))
                 return data
-        raise self._differs(sid, f"at {voff}")
+        return self._by_objects(sid, k, base, err)
+
+    def _trim_view_cache(self) -> None:
+        while len(self.view_cache) > 8:                      # the player's own chunks: a few at a time
+            self.view_cache.pop(next(iter(self.view_cache)))
+
+    def _objmap(self, sid: str) -> dict:
+        m = self.objmaps.get(sid)
+        if m is None:
+            try:
+                from . import fingerprint
+            except ImportError:
+                import fingerprint
+            m = {key: (off, size) for off, size, key, _cls in fingerprint.object_list(self._view(sid))}
+            self.objmaps[sid] = m
+        return m
+
+    def _by_objects(self, sid: str, k: int, base, err) -> bytes:
+        """Another cook of the same data (2026-11-01, the Epic Handsome Collection: same objects, other block layout,
+        regenerated material IDs): the segment's bytes rebuilt from the objects the targets copy (manifest "objects",
+        delta_make.py), each found by its path in the player's file and checked whole against the release's sha1. The
+        bytes no copy reads stay the player's own (or zeros); the built file's sha1 decides as always."""
+        src = manifest()["sources"][sid]
+        voff, vlen = src["segments"][k][0], src["segments"][k][1]
+        objs = src.get("objects") or []
+        if base is None and (err or not objs):
+            self.mismatched[sid] = err or f"its bytes at {voff} cannot be read"
+            raise SourceMismatch(sid, self.mismatched[sid], plain=True)
+        try:
+            mine = self._objmap(sid)
+        except SourceMismatch:
+            raise
+        except Exception as ex:  # noqa: BLE001  its tables cannot be read: not the same package
+            raise self._differs(sid, f"(its object tables cannot be read: {type(ex).__name__})")
+        out = bytearray(base) if base is not None and len(base) == vlen else bytearray(vlen)
+        view = self._view(sid)
+        lo, hi = 0, len(objs)
+        while lo < hi:                                       # the first object ending past voff
+            mid = (lo + hi) // 2
+            if objs[mid][0] + objs[mid][1] <= voff:
+                lo = mid + 1
+            else:
+                hi = mid
+        j = lo
+        while j < len(objs) and objs[j][0] < voff + vlen:
+            o_off, size, key, sha = objs[j][:4]
+            blank = objs[j][4] if len(objs[j]) > 4 else ()
+            j += 1
+            here = mine.get(key)
+            if here is None or here[1] != size:
+                raise self._differs(sid, f"(its object {key} is " + ("missing)" if here is None else
+                                                                     f"{here[1]} B, the release's {size} B)"))
+            self._check_object(sid, key, here, sha, blank)
+            a, b = max(voff, o_off), min(voff + vlen, o_off + size)
+            out[a - voff:b - voff] = view.read(here[0] + (a - o_off), b - a, self.view_cache)
+            self._trim_view_cache()
+        self._note(sid, "another cook of the same objects (read by path)")
+        return bytes(out)
+
+    def _check_object(self, sid: str, key: str, here: tuple, sha: str, blank=()) -> None:
+        """The player's object against the release's sha1; `blank`: [start, end) within it that another cook
+        regenerates (a material's IDs and compiled tail, tools/volatile.py), zeros on both sides."""
+        if (sid, key) in self.verified:
+            return
+        view, h = self._view(sid), hashlib.sha1()
+        off, size = here
+        for p in range(0, size, 1 << 20):
+            pace.checkpoint()
+            piece = view.read(off + p, min(1 << 20, size - p), self.view_cache)
+            self._trim_view_cache()
+            if blank:
+                piece = bytearray(piece)
+                for x, y in blank:
+                    x, y = max(x - p, 0), min(y - p, len(piece))
+                    if x < y:
+                        piece[x:y] = bytes(y - x)
+            h.update(piece)
+        if h.hexdigest() != sha:
+            raise self._differs(sid, f"(its object {key} has other data)")
+        self.verified.add((sid, key))
 
     def read(self, sid: str, off: int, length: int) -> bytes:
         segs = manifest()["sources"][sid]["segments"]
@@ -898,10 +992,11 @@ def check_sources(status=None, deep: int = 3) -> list:
         say("no assets manifest (a development install)")
         return lines
     tps = find_tps()
-    say(f"Pre-Sequel: {tps or 'not found'}" + (" (the native Linux version)" if linux_tps(tps) else "")
+    say(f"Pre-Sequel: {tps or 'not found'}" + (f" ({tps_store(tps) or 'store not known'})" if tps else "")
         + f"; the release was made from build {(manifest().get('tps_build') or {}).get('steam', '?')} (Windows, Steam)")
     sources = Sources(tps)
     counts = {"ok": 0, "missing": 0, "other": 0, "differs": 0}
+    engines = set()                                   # the engine builds of the files that differ (the Linux port's)
     try:
         for sid, src in sorted(manifest()["sources"].items()):
             pace.checkpoint()
@@ -926,6 +1021,7 @@ def check_sources(status=None, deep: int = 3) -> list:
             if src.get("kind", "").startswith("package"):
                 try:
                     head = "; " + sourceview.describe(sources._view(sid).fields, src.get("header"))
+                    engines.add((sources._view(sid).fields or {}).get("engine"))
                 except SourceMismatch as ex:
                     head = f"; {ex}"
             verdict = f"{len(bad)} of {len(src['segments'])} segments not as on the developer's disk"
@@ -948,7 +1044,7 @@ def check_sources(status=None, deep: int = 3) -> list:
         sources.close()
     say(f"{counts['ok']} source files as the release expects, {counts['other']} stored another way, "
         f"{counts['differs']} not (or not checked deeply), {counts['missing']} missing"
-        + (f". {version_hint(tps)}" if counts["differs"] else ""))
+        + (f". {version_hint(tps, tps_store(tps, engines))}" if counts["differs"] else ""))
     return lines
 
 
@@ -1018,10 +1114,27 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None, 
         _pending.clear()
         _pending.update(os.path.normcase(os.path.abspath(target_path(e))) for e in todo)
 
+    def name_version() -> None:
+        # another version of the Pre-Sequel: named, and (unless the native Linux one, whose fix is known) its
+        # fingerprint written for the player to send, so nobody has to ask for logs or commands. Once a build: the
+        # fingerprint covers every source file, whichever turned out to differ
+        if sources.mismatched and "hint" not in result:
+            bl2 = sorted(sid.rsplit("/", 1)[-1] for sid in sources.mismatched if sid.startswith("bl2:"))
+            if bl2 and len(bl2) == len(sources.mismatched):
+                # Borderlands 2's own file (Gaige's Mechromancer pack; 2026-11-02 report: GD_Tulip_Mechro_Streaming_SF
+                # read as "another cook" yet the built file missed its hash): the Pre-Sequel is not the cause, and no
+                # fingerprint of it would show anything
+                result.update(store="bl2", hint=bl2_hint(bl2), fingerprint=None)
+                return
+            store = tps_store(tps, _mismatch_engines(sources))
+            fp = write_fingerprint(tps) if store != "linux" else None
+            result.update(store=store, hint=version_hint(tps, store, fp), fingerprint=fp)
+
     def needed_step(path: str) -> None:
         if path in needed_left:
             needed_left.discard(path)
             if not needed_left and on_needed is not None:
+                name_version()                   # before the roster's result goes out: its failure dialog says it
                 try:
                     on_needed({k: (list(v) if isinstance(v, list) else v) for k, v in result.items()})
                 except Exception:  # noqa: BLE001  a caller's callback must not stop a build
@@ -1069,6 +1182,9 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None, 
                     if len(data) != e["size"] or sha1_bytes(data) != e["sha1"]:
                         read = [f"{sid.rsplit('/', 1)[-1]}: {'; '.join(sorted(sources.notes[sid]))}"
                                 for sid in entry_sources(e) if sid in sources.notes]
+                        for sid in entry_sources(e):
+                            if any("another cook" in n for n in sources.notes.get(sid, ())):
+                                sources.mismatched.setdefault(sid, "read by object, but the built file differs")
                         raise ValueError(f"built {len(data)} B, hash mismatch (a source file differs from the one the "
                                          f"release was made with" + (f"; read another way: {', '.join(read[:3])}" if read
                                                                      else "") + ")")
@@ -1102,7 +1218,8 @@ def build_steps(status=None, paths=None, tps_root=None, stop=None, result=None, 
             needed_step(e["path"])
             yield result
     finally:
-        for line in source_report(sources, tps):
+        name_version()
+        for line in source_report(sources, tps, result.get("hint")):
             _say(status, line)
         sources.close()
         with _lock:
@@ -1120,20 +1237,85 @@ def linux_tps(tps: str | None) -> bool:
     return bool(tps) and "steamassets" in tps.replace("\\", "/").lower().split("/")
 
 
-def version_hint(tps: str | None) -> str:
-    """What to do about Pre-Sequel files of another version."""
+def tps_store(tps: str | None, engines=()) -> str:
+    """Which version of the Pre-Sequel `tps` is: "linux" (the native port: its folder, or the engine build of a file
+    that differs), "epic", "gog", "steam" or "" (not known)."""
+    if not tps:
+        return ""
+    if linux_tps(tps) or LINUX_ENGINE in engines:
+        return "linux"
+    here = os.path.normcase(os.path.normpath(tps))
+    for up in (tps, os.path.dirname(tps)):             # the Handsome Collection holds the game in a subfolder
+        if os.path.isdir(os.path.join(up, ".egstore")):
+            return "epic"
+    try:
+        epic = [os.path.normcase(os.path.normpath(loc)) for loc in _epic_installs()]
+        if any(here == loc or here.startswith(loc + os.sep) for loc in epic) or                 "epic games" in here.replace("\\", "/").split("/"):
+            return "epic"
+        if any(f.lower().startswith("goggame-") for f in os.listdir(tps)):
+            return "gog"
+    except OSError:
+        pass
+    return "steam" if "steamapps" in here.replace("\\", "/").split("/") else ""
+
+
+STORE_NAMES = {"epic": "Your Pre-Sequel is the Epic Games version: its files",
+               "gog": "Your Pre-Sequel is the GOG version: its files", "": "Your Pre-Sequel's files"}
+
+
+def version_hint(tps: str | None, store: str | None = None, fingerprint: str | None = None) -> str:
+    """What to do about Pre-Sequel files of another version: the player's version named, with the one step that
+    helps (Proton for the native Linux port; otherwise the fingerprint to send, once one was written)."""
     build = (manifest().get("tps_build") or {}).get("steam") if has_manifest() else None
     made = f"the Windows Steam version of the Pre-Sequel{f' (build {build})' if build else ''}"
-    if linux_tps(tps):
-        return (f"this is the native Linux version of the Pre-Sequel, whose files are not those of {made}, which the "
+    store = tps_store(tps) if store is None else store
+    send = (f" A description of your files (names and sizes only, no game content) was saved in Borderlands 2's "
+            f"sdk_mods folder as {os.path.basename(fingerprint)}: please send it to the mod's author, it tells what the mod "
+            f"needs to support your version." if fingerprint else
+            " Console: enforcer setup fingerprint, then send the file it writes to the mod's author.")
+    if store == "linux":
+        return (f"This is the native Linux version of the Pre-Sequel, whose files are not those of {made}, which the "
                 f"release was made from. In Steam: the Pre-Sequel > Properties > Compatibility > 'Force the use of a "
                 f"specific Steam Play compatibility tool' (any Proton): Steam then installs the Windows version in the "
                 f"same folder (no need to play it). Then start Borderlands 2 again, or type enforcer setup build")
-    return (f"the release was made from {made}; verify the Pre-Sequel's files in Steam (Properties > Installed Files "
-            f"> Verify integrity), then enforcer setup build")
+    if store == "steam":
+        return (f"The release was made from {made}; verify the Pre-Sequel's files in Steam (Properties > Installed "
+                f"Files > Verify integrity), then start Borderlands 2 again. If that does not help:" + send)
+    return (f"{STORE_NAMES.get(store, STORE_NAMES[''])} were cooked differently from "
+            f"{made}, which the release was made from, so Wilhelm cannot be built from them yet." + send)
 
 
-def source_report(sources: Sources, tps: str | None) -> list:
+def _mismatch_engines(sources: "Sources") -> set:
+    out = set()
+    for sid in sources.mismatched:
+        try:
+            out.add((sources._view(sid).fields or {}).get("engine"))
+        except Exception:  # noqa: BLE001
+            continue
+    return out
+
+
+def write_fingerprint(tps: str) -> str | None:
+    """The fingerprint of the player's Pre-Sequel files (fingerprint.py) in sdk_mods; its path, or None."""
+    try:
+        from . import fingerprint
+        out = os.path.join(OUT_ROOT, "sdk_mods", FINGERPRINT_NAME)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        _say(None, fingerprint.run(tps, out, manifest(), languages.ci_path))
+        return out
+    except Exception:  # noqa: BLE001  pace.Stopped included: the hint then says how to write one
+        _say(None, "fingerprint failed: " + traceback.format_exc().splitlines()[-1])
+        return None
+
+
+def bl2_hint(names: list) -> str:
+    return (f"Borderlands 2's own file {', '.join(names[:3])} (from Gaige's Mechromancer pack) is not the standard one, "
+            f"so Wilhelm, who is partly built from it, cannot be. In Steam: Borderlands 2 > Properties > Installed Files "
+            f"> Verify integrity, then start Borderlands 2 again. If another mod changes that file on purpose, it cannot "
+            f"be used together with Wilhelm.")
+
+
+def source_report(sources: Sources, tps: str | None, hint: str | None = None) -> list:
     """The build's lines on sources read another way, or of another version (one line per file, then the hint)."""
     out = []
     for sid, notes in sorted(sources.notes.items()):
@@ -1141,8 +1323,9 @@ def source_report(sources: Sources, tps: str | None) -> list:
             out.append(f"read another way: {sid.split(':', 1)[1]}: {'; '.join(sorted(notes))}")
     if sources.mismatched:
         names = sorted(sid.rsplit("/", 1)[-1] for sid in sources.mismatched)
-        out.append(f"{len(names)} Pre-Sequel file(s) on this PC are another version than the release's "
-                   f"({', '.join(names[:4])}{' ...' if len(names) > 4 else ''}): {version_hint(tps)}")
+        game = "Borderlands 2" if all(sid.startswith("bl2:") for sid in sources.mismatched) else "Pre-Sequel"
+        out.append(f"{len(names)} {game} file(s) on this PC are another version than the release's "
+                   f"({', '.join(names[:4])}{' ...' if len(names) > 4 else ''}). {hint or version_hint(tps)}")
     return out
 
 
@@ -1259,6 +1442,8 @@ def status_text() -> str:
         out += f"; failed: {[p for p, _ in _last['failed']][:4]}"
     if _last.get("skipped"):
         out += f"; skipped: {[p for p, _ in _last['skipped']][:4]}"
+    if _last.get("hint"):
+        out += f". {_last['hint']}"
     return out
 
 

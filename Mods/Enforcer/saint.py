@@ -1344,6 +1344,11 @@ def on_burst(obj) -> None:
 @hook("Engine.GameInfo:PreCommitMapChange", Type.PRE)
 def _before_map_change(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     _state["skill_on"] = False
+    try:
+        from . import menudrones
+        menudrones.clear("map change")
+    except Exception:  # noqa: BLE001
+        pass
     _destroy("map change")
     from . import recall
     recall.reset()

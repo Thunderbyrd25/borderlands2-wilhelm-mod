@@ -123,14 +123,17 @@ def data_rel(pkg: str) -> str:
     return f"DLC/Wilhelm/Compat/Content/{pkg}_SF.upk"
 
 
-def ensure_data(d) -> bool:
+def ensure_data(d, requester: str = "") -> bool:
     """The data of one of his customizations resident before the engine looks for it: the engine loads a
-    customization's package BY NAME when its data is not in memory, and his load only by path
+    customization's package BY NAME when its data is not in memory, and his load by path
     (DLC/Wilhelm/Compat/Content/<PackageName>_SF.upk). The defaults' data lives in GD_Wilhelm_SF. False when it could
-    not be made resident: the engine's by-name load of it then crashes the game (2026-10-12, previewing a head still
-    being built), so the caller must not let the request through. The file is loaded only when it is the manifest's
-    file (size and sha1): a present but partial or damaged package is a fatal "I/O failure operating on
-    'CD_Wilhelm_..._SF'" inside load_package (0.9.1, a player's Head_Ma_Enf04), so it is never opened, and is rebuilt."""
+    not be made resident, so the caller must not let the request through. The file is loaded only when it is the
+    manifest's file (size and sha1): a partial or damaged one is never opened, and is rebuilt.
+
+    0.9.2.1: every head and skin file of his is also findable by name (register_by_name), so a by-name load the engine
+    starts on its own resolves. Before, such a load stayed queued and the next load_package of ours (which first runs
+    every queued load, exe 0x4cd1f2) died on it: "I/O failure operating on 'CD_Wilhelm_..._SF'" (0.9.1 Head_Ma_Enf04,
+    0.9.2 Head_Enf002). Each load here is written to the diag file, flushed, before the call."""
     if not is_ours(d):
         return True
     try:
@@ -145,12 +148,17 @@ def ensure_data(d) -> bool:
         _unavailable_now(d, pkg, status, why)
         return False
     path = os.path.join(package.CONTENT, pkg + "_SF.upk")
+    register_by_name(f"before loading {pkg}", quiet=True)     # a queued by-name load of any of his files resolves too
+    pending = _find("Package", pkg + "_SF") is not None       # the file's package without its data: the engine is on it
+    _flushed_log(f"customs: loading {pkg} by path for {requester or 'an unnamed caller'}"
+                 + (" (its package object already exists: an engine load of it is under way)" if pending else ""))
     t0 = time.perf_counter()
     try:
         unrealsdk.load_package(path)
     except Exception as e:  # noqa: BLE001
         _log(f"loading {pkg} failed: {e}")
         return False
+    _byname.setdefault("ours", set()).add(pkg + "_SF")
     obj = _find(cls, f"{pkg}.{data}")
     if obj is not None:
         try:
@@ -160,6 +168,107 @@ def ensure_data(d) -> bool:
     _log(f"{d.CustomizationName}: {pkg} loaded in {1000 * (time.perf_counter() - t0):.0f} ms"
          + ("" if obj is not None else f", but {pkg}.{data} is not in it"))
     return obj is not None
+
+
+def _flushed_log(msg: str) -> None:
+    """SDK log, and the diag file whatever the setting, flushed to disk before the next line of code runs: a crash in
+    the call that follows must not take this line with it (the SDK log loses its tail on a fatal error)."""
+    _log(msg[len("customs: "):] if msg.startswith("customs: ") else msg)
+    try:
+        from . import diag
+        diag.flushed(msg)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+# --- his head / skin files findable BY NAME ----------------------------------------------------------------------------
+# The engine's package file cache knows CookedPCConsole and the DLC folders installed at startup with their packages;
+# our bundle lists none (it is installed late, and listing resident packages relinks them), so nothing in
+# DLC/Wilhelm/Compat/Content can be loaded by name. When the engine itself starts a load of one of his CD packages (an
+# async load by name: FAsyncPackage::CreateLinker, exe 0x430800, which raises "I/O failure operating on '<name>'" when
+# FindPackageFile fails), that load is fatal; and as UObject::LoadPackage first runs every queued async load
+# (BeginLoad -> FlushAsyncLoading, exe 0x4cd1f2), it went off inside whichever load_package of ours came next.
+# DownloadableContentManager.InstallPackages(bundle) does only this per ContentPackages entry (exe 0x559bb0):
+# GPackageFileCache->CacheDownloadedPackage(path, 0), a name -> path entry FindPackageFile reads (exe 0x41d052). Nothing
+# is loaded or linked, so it is safe at any time after startup, and repeating it is harmless. His available files that
+# are not resident are listed (a by-path load caches its own path already: exe 0x41cc6d).
+_byname = {"logged": None, "failed": None}
+
+
+def watch_engine_loads() -> None:
+    """From unlocks_tick: a registered head / skin package that became resident without a load of ours was loaded by
+    the engine, by name; logged (which, and when) so a log shows what asks for them."""
+    listed = _byname.get("listed")
+    if not listed:
+        return
+    ours = _byname.setdefault("ours", set())
+    seen = _byname.setdefault("seen", set())
+    new = [n for n in listed if n not in seen and n not in ours and _find("Package", n) is not None]
+    if new:
+        seen.update(new)
+        _flushed_log(f"customs: the engine loaded {len(new)} of his head / skin packages by name: "
+                     + ", ".join(n[len("CD_Wilhelm_"):-3] for n in new[:8]) + (" ..." if len(new) > 8 else ""))
+
+
+def _dlc_manager():
+    for cls in ("WillowDownloadableContentManager", "DownloadableContentManager"):
+        for o in unrealsdk.find_all(cls):
+            try:
+                if not o.Name.startswith("Default__"):
+                    return o
+            except Exception:  # noqa: BLE001
+                continue
+    return None
+
+
+def _packages_bundle(paths: list):
+    fn = unrealsdk.find_object("Function", "Engine.DownloadableContentManager:InstallPackages")
+    st = None
+    for prop in fn._properties():
+        if str(prop.Name) == "DLCBundle":
+            st = prop.Struct
+    if st is None:
+        raise RuntimeError("InstallPackages has no DLCBundle parameter")
+    try:
+        bundle = unrealsdk.make_struct(st._path_name(), True)
+    except Exception:  # noqa: BLE001
+        bundle = unrealsdk.make_struct(str(st.Name))
+    bundle.ContentPath = os.path.dirname(package.CONTENT)
+    bundle.ContentPackages = paths
+    return bundle
+
+
+def register_by_name(why: str, quiet: bool = False) -> str:
+    """His available head / skin files put in the engine's package file cache by name (see above). Called at every
+    registration, after every DLC pass and before every load of ours."""
+    if why == "import":
+        return "not at import"            # the engine is still linking its startup packages: nothing of ours then
+    names = []
+    for leaf, (status, _w) in availability().items():
+        if status == "ok":
+            name = f"CD_Wilhelm_{leaf}_SF"
+            if _find("Package", name) is None:
+                names.append(name)
+    if not names:
+        return "nothing to register"
+    mgr = _dlc_manager()
+    if mgr is None:
+        return "no DLC manager yet"
+    try:
+        mgr.InstallPackages(DLCBundle=_packages_bundle([os.path.join(package.CONTENT, n + ".upk") for n in names]))
+    except Exception:  # noqa: BLE001
+        err = traceback.format_exc().splitlines()[-1]
+        if _byname["failed"] != err:
+            _byname["failed"] = err
+            _flushed_log(f"customs: registering his head / skin files by name failed ({why}): {err}")
+        return "failed"
+    _byname["failed"] = None
+    _byname["listed"] = names
+    note = f"{len(names)} head / skin files findable by name"
+    if not quiet and _byname["logged"] != len(names):
+        _byname["logged"] = len(names)
+        character.diag(f"customs: {note} ({why}) registered")
+    return note
 
 
 # --- which of his heads and skins can be shown: their package built and verified ---------------------------------------
@@ -266,7 +375,12 @@ def _before_request(obj: UObject, args: WrappedStruct, ret, func: BoundFunction)
     """Every request goes through here: the Quick Change station (through the PRI), the class select's previews
     (directly), the engine's own."""
     try:
-        if not ensure_data(args.NewCustomization):
+        try:
+            target = args.Target
+            who = f"a customization request ({target.Name if target is not None else 'no target'})"
+        except Exception:  # noqa: BLE001
+            who = "a customization request"
+        if not ensure_data(args.NewCustomization, who):
             return Block                     # its data cannot be loaded (not built yet): the request is dropped
     except Exception:  # noqa: BLE001
         _log("request: " + traceback.format_exc().splitlines()[-1])
@@ -277,6 +391,7 @@ def register(why: str = "") -> str:
     """Idempotent; needs GD_Wilhelm_SF resident."""
     if not package.ensure_loaded(why or "customs", may_load=False):
         return "package not resident"
+    register_by_name(why or "customs")
     head, skin = defaults()
     if head is None or skin is None:
         return "definitions not resident"
@@ -346,7 +461,7 @@ def on_save_load(save) -> None:
     slots = list(save.AppliedCustomizations)
     swapped = []
     for i, d in enumerate(slots):
-        if d is not None and not ensure_data(d):
+        if d is not None and not ensure_data(d, f"the save being loaded (slot {i})"):
             fallback = skin if "Skin" in d.Name else head
             if fallback is not None:
                 swapped.append(f"{d.Name} -> {fallback.Name}")
@@ -863,6 +978,7 @@ def unlocks_tick(pc) -> None:
         notes.append(timed("join", join_item_libraries))
     if character.is_wilhelm(pc) and not timed("slots", slot_machine_patched):
         notes.append(timed("patch", patch_slot_machine))
+    timed("byname", watch_engine_loads)
     timed("defaults", lambda: ensure_defaults_unlocked(pc))
     timed("unlockall", lambda: ensure_unlock_all(pc))
     if notes:

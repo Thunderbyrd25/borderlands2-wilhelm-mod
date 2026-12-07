@@ -644,3 +644,16 @@ The Jack mod's class-mod system (`Mods/Doppelganger/classmods.py`), adapted in `
 - The TPS-system skills: substituted or retargeted in the skills pass (b056a0f and before).
 - His audio banks: TPS's GD_Enforcer_Streaming_SF_SFX / _Voice, renamed to GD_Wilhelm_SF_SFX / _Voice
   (`tools/wilhelm_audio.py`; "TPS parity: his sound" above).
+
+
+## 2026-11-21: the first-person laser AnimSet moved to a name of his own
+
+The lasers mod owns `Anim_Co_1st_Person.1st_Person_Laser` (user, 2026-11-17: the lasers mod owns all laser content;
+all our mods load together and two packages exporting one path replace each other's objects). TPS cooked that set into
+his streaming package, so the gate's `Anim_Co_1st_Person` copy carried it (69 exports). Nothing of his references it
+(`upk_find_refs`: his first-person hands use `1st_Person_Enforcer_Skills` and `1st_Person_Enforcer_VengeanceCannon`).
+`tools/wilhelm_package.py` step 3 renames it to `Anim_Co_1st_Person.1st_Person_Laser_Wilhelm` (SHARED_RENAMES;
+children follow, references are by index) and `check()` fails if any `anim_co_1st_person.1st_person_laser` /
+`anim_co_1st_person.laser` path is exported. Rebuilt from the existing gate (work/gate, 2026-10-14): same 11,104
+exports and 1,283 imports as the installed package, only those 69 paths differ; against the lasers package only the
+standard `SeekFreeShaderCache` is shared. The release deltas (Mods/Enforcer/assets) are not rebuilt yet.

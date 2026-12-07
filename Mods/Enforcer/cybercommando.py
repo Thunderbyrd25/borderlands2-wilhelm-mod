@@ -110,7 +110,7 @@ INJURED_OVERRIDE = ("InjuredDefinition", "GD_Enforcer_Streaming.Character.Enforc
 def keep_injured_override(cd) -> None:
     over = _find(*INJURED_OVERRIDE)
     if cd is None or over is None:
-        _log_once("tp-missing", f"{INJURED_OVERRIDE[1]} not resident: Termination Protocols stays plain FFYL")
+        _log_once("tp-missing", f"{INJURED_OVERRIDE[1]} not resident yet: set once his package is loaded")
         return
     changed = []
     try:
@@ -127,6 +127,39 @@ def keep_injured_override(cd) -> None:
         pass
     if changed:
         _log_once("tp-set", f"Termination Protocols: his class's injured override set ({', '.join(changed)})")
+
+
+# Its sparks: the graph spawns PS_TerminationProtocol_Sparks on his 'SnapZoom' socket as FFYL starts (saved as
+# ElecStorm) and Behavior_Destroy_11 removes it 1 s after OnDownStateEnd; players saw it stay on screen, flickering,
+# until a save-quit (2026-11-01: an epilepsy risk). A net: 2 s out of FFYL, any of these sparks still on his mesh go.
+TP_SPARKS = "PS_TerminationProtocol_Sparks"
+TP_SPARKS_GRACE = 2.0
+_tp = {"injured_at": 0.0}
+
+
+def clear_tp_sparks(pawn) -> None:
+    """From the 1 s tick."""
+    if pawn is None:
+        return
+    now = time.monotonic()
+    if bool(pawn.bIsInjured):
+        _tp["injured_at"] = now
+        return
+    if now - _tp["injured_at"] < TP_SPARKS_GRACE:
+        return
+    mesh = pawn.Mesh
+    if mesh is None:
+        return
+    for a in list(mesh.Attachments):
+        c = a.Component
+        try:
+            t = c.Template if c is not None else None
+        except Exception:  # noqa: BLE001  not a particle component
+            continue
+        if t is None or t.Name != TP_SPARKS or not c.bIsActive:
+            continue
+        c.DeactivateSystem()
+        _log_once("tp-sparks", "Termination Protocols: its sparks were still on him after FFYL: switched off")
 
 
 def keep_cooldown(cd) -> None:
@@ -275,11 +308,15 @@ def augment_level(pc) -> int:
 
 
 VOICE_REPOST_S = 3.0             # posted again this long after the first post on a pawn (its voice bank may load late)
+# ...and then every this long while he is out: after a fast travel both early posts could land while the level was still
+# loading, and his lines (challenge lines too) came out without the filter for the rest of the map (0.9.2 report,
+# 2026-10-14). A post only sets the filter's RTPC on his pawn (no sound), so repeating it is free.
+VOICE_KEEP_S = 5.0
 
 
 def keep_voice(pc, why: str) -> None:
-    """His voice filter for his augment count, posted when his pawn, the count or the map changes, and once more a
-    few seconds after the first post. Recorded as done only once posted with his voice bank in place: a session that
+    """His voice filter for his augment count, posted when his pawn, the count or the map changes, again a few
+    seconds after that, then every VOICE_KEEP_S and before each line of his (why "line"). Recorded as done only once posted with his voice bank in place: a session that
     installed him without a restart had it "done" before anything could play it (2026-10-12: a fully augmented save
     loaded without the cyborg voice; pawn names repeat across sessions, so it was never posted again)."""
     pawn = pc.Pawn
@@ -291,11 +328,11 @@ def keep_voice(pc, why: str) -> None:
     epoch = character.map_epoch()
     now = time.monotonic()
     key = (path, epoch)
-    if _voice["pawn"] == key and _voice["level"] == level:
-        if _voice.get("repost_at") is None or now < _voice["repost_at"]:
+    if _voice["pawn"] == key and _voice["level"] == level and why != "line":
+        if now < (_voice.get("repost_at") or 0.0):
             return
-        _voice["repost_at"] = None            # the one repost: the bank had seconds to load since the first post
-    else:
+        _voice["repost_at"] = now + VOICE_KEEP_S
+    elif _voice["pawn"] != key or _voice["level"] != level:
         _voice["repost_at"] = now + VOICE_REPOST_S
     went_up = _voice["pawn"] == key and _voice["level"] is not None and level > _voice["level"]
     ev = _find("AkEvent", VOICE + VOICE_BY_LEVEL[min(level, 3)])
@@ -311,6 +348,16 @@ def keep_voice(pc, why: str) -> None:
     _log_once(f"voice:{level}:{epoch}", f"voice upgrade level {level} ({why})")
     if went_up:
         _voice["upgrade_due"] = True
+
+
+def voice_line_started(talker) -> None:
+    """voice.py: a line of his starts on his pawn: the filter is posted again first (cheap; see VOICE_KEEP_S)."""
+    try:
+        pc = talker.Controller if talker is not None else None
+        if pc is not None and pc.Pawn == talker and character.is_wilhelm(pc):
+            keep_voice(pc, "line")
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _say_upgrade(pc) -> None:
@@ -359,8 +406,9 @@ LASER_TEXT = {
     "all": ("Increases [skill]Gun Damage[-skill] and [skill]Magazine Size[-skill] with all weapons.",
             ("Gun Damage: $NUMBER$", "Magazine Size: $NUMBER$")),
 }
-DFA_TEXT = ("Your [skill]melee attacks[-skill] release an [skill]explosive nova[-skill] around you.",
-            "Nova Radius: Rank $NUMBER$")
+DFA_TEXT = ("Your [skill]melee attacks[-skill] release an [skill]explosive nova[-skill] around you. Each rank "
+            "increases its [skill]radius[-skill] and [skill]damage[-skill].",
+            "Nova Radius and Damage: Rank $NUMBER$")
 
 
 def _set_text(d, description: str, lines) -> None:
@@ -371,7 +419,7 @@ def _set_text(d, description: str, lines) -> None:
             pres.Description = text
 
 
-def keep_texts() -> None:
+def keep_texts(pc=None) -> None:
     d = _find("SkillDefinition", DEATH_FROM_ABOVE)
     if d is not None:
         _set_text(d, DFA_TEXT[0], (DFA_TEXT[1],))
@@ -379,7 +427,8 @@ def keep_texts() -> None:
     if d is not None:
         mode = "lasers" if _find(*LASER_WT) is not None else "all"
         _set_text(d, *LASER_TEXT[mode])
-        _laser_magazine(d, mode)
+        if _laser_magazine(d, mode) and pc is not None:
+            _restart_tree_skill(pc, d)
 
 
 # Laser Focus' magazine line (effect 2, card line 2). TPS: +2 rounds a rank, sized for laser magazines. Without the
@@ -388,15 +437,18 @@ def keep_texts() -> None:
 LASER_MAG = {"lasers": ("MT_PostAdd", 2.0, 2.0, False), "all": ("MT_Scale", 0.0, 0.04, True)}
 
 
-def _laser_magazine(d, mode: str) -> None:
+def _laser_magazine(d, mode: str) -> bool:
+    """True when the effect was changed: a skill already running keeps the values it was activated with (0.9.2: the
+    card said +20 % while the running skill still gave TPS's +2 rounds a rank, a 3-round gun at 15 with a +15 % class
+    mod, 2026-10-14), so the caller restarts it."""
     kind, base, per, percent = LASER_MAG[mode]
     effects = list(d.SkillEffectDefinitions)
     if len(effects) < 3:
-        return
+        return False
     e = effects[2]
     want = getattr(unrealsdk.find_enum("EModifierType"), kind)
     if e.ModifierType == want and abs(float(e.PerGradeUpgrade.BaseValueConstant) - per) < 1e-6:
-        return
+        return False
     e.ModifierType = want
     b, p = e.BaseModifierValue, e.PerGradeUpgrade
     b.BaseValueConstant, b.BaseValueScaleConstant = base, 1.0
@@ -408,6 +460,21 @@ def _laser_magazine(d, mode: str) -> None:
     if len(pres) > 1 and pres[1] is not None:
         pres[1].bDisplayAsPercentage = percent
     _log_once("lasermag-" + mode, f"Laser Focus magazine: {'+4 % a rank' if percent else '+2 a rank'} ({mode})")
+    return True
+
+
+def _restart_tree_skill(pc, d) -> None:
+    """Deactivate and re-activate a learned tree skill at its grade, so it runs with its definition's current values."""
+    grade = int(pc.GetSkillGradeByDef(d))
+    if grade <= 0:
+        return
+    manager = pc.GetSkillManager()
+    try:
+        manager.DeactivateSkill(SkillInstigator=pc, Definition=d)
+    except Exception:  # noqa: BLE001
+        pass
+    manager.ActivateSkill(Definition=d, SkillInstigator=pc, SkillGrade=grade)
+    _log_change("restart", f"{d.Name} restarted at grade {grade} with its new values")
 
 
 def keep_laser_sight() -> None:
@@ -447,6 +514,16 @@ def keep_laser_sight() -> None:
 def tick(pc) -> None:
     """From body's 1 s tick (Wilhelm only)."""
     try:
+        # Termination Protocols' FFYL: set at registration only, before his package is loaded at every launch in the
+        # players' logs ("not resident: stays plain FFYL", 2026-10-16/17): no aura, no nuke, and its screen effect
+        # never cleared. Kept here until it is set (two field reads a second once it is)
+        keep_injured_override(character.class_def())
+        clear_tp_sparks(pc.Pawn)
+        from . import voice
+        voice.keep_suffocation_lines()
+    except Exception:  # noqa: BLE001
+        _log_once("tp-tick-fail", "Termination Protocols override failed: " + traceback.format_exc().splitlines()[-1])
+    try:
         from . import dreadnought
         dreadnought.hard_to_kill_tick(pc)
         dreadnought.keep_kill_icons()
@@ -454,7 +531,7 @@ def tick(pc) -> None:
         _log_once("htk-fail", "Hard to Kill gate failed: " + traceback.format_exc().splitlines()[-1])
     try:
         keep_laser_sight()
-        keep_texts()
+        keep_texts(pc)
     except Exception:  # noqa: BLE001
         _log_once("lasersight-fail", "Laser Sight setup failed: " + traceback.format_exc().splitlines()[-1])
     try:
@@ -580,8 +657,21 @@ def _standin_parts(standin) -> list:
     return out
 
 
+MAIN_MENU_SWITCH = "IsInMainMenu"
+
+
+def _at_main_menu(actor) -> bool:
+    try:
+        return str(actor.WorldInfo.GetMapName()).lower() == "menumap"
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def dress_standin(standin, why: str) -> None:
-    if standin.PlayerMeshComp is None or not _standin_is_wilhelm(standin):
+    from . import menudrones
+    is_him = standin.PlayerMeshComp is not None and _standin_is_wilhelm(standin)
+    menudrones.sync(standin, is_him and _at_main_menu(standin))
+    if not is_him:
         return
     grades = _standin_grades(standin)
     done = []
@@ -592,6 +682,15 @@ def dress_standin(standin, why: str) -> None:
         except TypeError:
             standin.ChangeInstanceDataSwitch(Switch=switch, NewValue=value)
         done.append(f"{switch}={value}")
+    # TPS's character select: his body class's 'IsInMainMenu' switch (1 shows the menu Wolf, SkeletalMeshComponent_173
+    # at half scale beside him, and its four particle components; 0, the status / inventory screens, Saint's copy _174).
+    # TPS's front end set it; BL2's never does (user 2026-11-01: "lets get wolf and saint at the main menu")
+    menu = 1 if _at_main_menu(standin) else 0
+    try:
+        standin.ChangeInstanceDataSwitch(SwitchName=MAIN_MENU_SWITCH, NewValue=menu)
+    except TypeError:
+        standin.ChangeInstanceDataSwitch(Switch=MAIN_MENU_SWITCH, NewValue=menu)
+    done.append(f"{MAIN_MENU_SWITCH}={menu}")
     # and the parts' meshes, as on the pawn's menu copy (if the switch does not re-attach them)
     done += dress_body_copies(standin, grades.get("PowerFist", 0) > 0, grades.get("ShockAbsorbers", 0) > 0)
     body = standin.PlayerMeshComp
@@ -887,17 +986,48 @@ def _keep_sprint(obj: UObject, args: WrappedStruct, ret, func: BoundFunction):
             or _zoomed(obj.Weapon) or pc.bPerformingSharedWeaponAction:
         return None
     try:                                        # held fire into a sprint: the hands follow the weapon, not the button
-        firing = bool(obj.Weapon is not None and obj.Weapon.IsFiring())
-        if firing != _shock.get("firing"):
-            _shock["firing"] = firing
-            _fire_sprint(pc, firing)
+        _sprint_fire_update(pc, obj)
     except Exception:  # noqa: BLE001
         pass
     return Block, True
 
 
 FIRE_SPRINT_NODE = "FireWhileSprintingSwitch"
-FIRE_SPRINT_BLEND = 0.15
+# TPS's rule (its OzWillowAnimNode_OptimizeCondition, ANOCT_IsFiringMainWeaponAndSprinting, read from its exe
+# 2026-10-14): while he sprints, the gun is up when the weapon is in its firing state (bIsFiringWeapon), the trigger is
+# held (TPS-only bWantsToFire: our StartFire / StopFire hooks), the controller's bFireDelay is set or the pawn's
+# FlashCount is above 0; up at once (BlendTime 0), down over the node's BlendOutTime, 1.5 s. 0.9.2.1 held it 0.6 s
+# after the last IsFiring() and lowered it in 0.15 s: the gun dropped back to the sprint pose after a shot (report
+# 2026-10-14).
+FIRE_SPRINT_UP, FIRE_SPRINT_DOWN = 0.0, 1.5
+
+
+def _firing_now(pc, pawn) -> bool:
+    if _shock.get("trigger"):
+        return True
+    w = pawn.Weapon
+    try:
+        if w is not None and w.bIsFiringWeapon:
+            return True
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        if pc.bFireDelay:
+            return True
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        return int(pawn.FlashCount) > 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _sprint_fire_update(pc, pawn) -> None:
+    """Every sprint frame: TPS's condition, the hands raised or lowered when it changes."""
+    want = _firing_now(pc, pawn)
+    if want != _shock.get("raised"):
+        _shock["raised"] = want
+        _fire_sprint(pc, want)
 
 
 def _fire_sprint_nodes(pawn) -> list:
@@ -938,8 +1068,105 @@ def _fire_sprint(pc, on: bool) -> int:
         return 0
     nodes = _fire_sprint_nodes(pawn)
     for n in nodes:
-        n.SetBlendTarget(1.0 if on else 0.0, FIRE_SPRINT_BLEND)
+        n.SetBlendTarget(1.0 if on else 0.0, FIRE_SPRINT_UP if on else FIRE_SPRINT_DOWN)
     return len(nodes)
+
+
+# ---------------------------------------------------------------- his posture and the sprint crosshair
+# BL2's WillowWeapon::IsCrosshairEnabled (exe 0x11d5bd0) hides the crosshair while Pawn.bIsSprinting, called from C++
+# (no hook sees it); its only script-side override, ActionSkill.OverrideCrosshairVisibility, is asked only while an
+# action skill runs (WillowPawn.EnableActionSkill / ActionSkill.TearOff). TPS shows his crosshair for the whole sprint
+# with Shock Absorbers (its IsCrosshairEnabled asks CanFireWhileSprintingSkill). So with the skill his bIsSprinting is
+# held at 0 while he sprints. That value also picks BL2's AnimNodeBlendByPosture child (exe 0x701bb0), so the gate
+# retypes his three posture nodes (hands x2, body) to plain AnimNodeBlendList and their child is picked here from the
+# controller's bInSprintState: crouched 1, sprinting 2, else 0, as BL2's native does. Sprint speed is not
+# bIsSprinting (SprintDefinition's FootSpeed x1.35); on a gamepad Pawn::MaxSpeedModifier scales a non-sprinting pawn by
+# WalkingPct + (1 - WalkingPct) x stick, so WalkingPct is 1 while it is held at 0 (research report, 2026-10-14).
+POSTURE_NAME = "Posture"
+POSTURE_BLEND = 0.1                 # BL2's AnimNodeBlendByPosture switch time
+POSTURE_RECHECK = 0.5               # the child is set again this often (a rebuilt tree starts on its saved child)
+_posture = {"key": None, "nodes": [], "want": None, "at": 0.0, "zeroed": False, "walking_pct": None}
+
+
+def _walk_tree(node, out: list, seen: set) -> None:
+    """Every node under `node`, through each blend node's Children[].Anim (AnimTree.GetNodes gives Python nothing
+    usable: the posture lookup found 0 nodes and he stayed on the saved Sprinting child, 2026-10-14)."""
+    stack = [node]
+    while stack:
+        n = stack.pop()
+        if n is None:
+            continue
+        try:
+            path = n._path_name()
+        except Exception:  # noqa: BLE001
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        try:
+            if str(n.NodeName) == POSTURE_NAME and n.Class.Name == "AnimNodeBlendList":
+                out.append(path)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            children = n.Children
+        except Exception:  # noqa: BLE001
+            continue
+        for c in children:
+            try:
+                stack.append(c.Anim)
+            except Exception:  # noqa: BLE001
+                continue
+
+
+def _posture_nodes(pawn) -> list:
+    """Paths of his retyped posture nodes (AnimNodeBlendList named Posture) on his first-person arms and his body;
+    none before the gate's retype (BL2's own posture native still runs them, and nothing here touches bIsSprinting)."""
+    out, seen = [], set()
+    for comp in (getattr(pawn, "Arms", None), pawn.Mesh):
+        tree = comp.Animations if comp is not None else None
+        if tree is not None:
+            _walk_tree(tree, out, seen)
+    return out
+
+
+def keep_posture(pc) -> None:
+    """Every frame (Wilhelm): his posture child, and with Shock Absorbers bIsSprinting held at 0 while he sprints."""
+    pawn = pc.Pawn
+    if pawn is None:
+        return
+    arms = getattr(pawn, "Arms", None)
+    key = (pawn.Name, character.map_epoch(),
+           arms.SkeletalMesh.Name if arms is not None and arms.SkeletalMesh is not None else None,
+           pawn.Mesh.SkeletalMesh.Name if pawn.Mesh is not None and pawn.Mesh.SkeletalMesh is not None else None)
+    now = time.monotonic()
+    if key != _posture["key"]:
+        _posture.update(key=key, nodes=_posture_nodes(pawn), want=None)
+        _log_change("posture", f"posture: {len(_posture['nodes'])} retyped posture node(s) driven from the sprint state")
+    if not _posture["nodes"]:
+        return
+    sprint = bool(pc.bInSprintState)
+    want = 1 if pawn.bIsCrouched else 2 if sprint else 0
+    if want != _posture["want"] or now >= _posture["at"]:
+        _posture["at"] = now + POSTURE_RECHECK
+        first = want != _posture["want"]
+        _posture["want"] = want
+        for path in _posture["nodes"]:
+            node = _find("AnimNodeBlendList", path)
+            if node is not None and (first or int(node.ActiveChildIndex) != want):
+                node.SetActiveChild(want, POSTURE_BLEND)
+    if sprint and _shock_on(pc):
+        if int(pawn.bIsSprinting) != 0:
+            pawn.bIsSprinting = 0
+        if not _posture["zeroed"]:
+            _posture["zeroed"] = True
+            _posture["walking_pct"] = float(pawn.WalkingPct)
+            pawn.WalkingPct = 1.0
+            _log_once("shock-crosshair", "Shock Absorbers: crosshair shown while sprinting (bIsSprinting held at 0)")
+    elif _posture["zeroed"]:
+        _posture["zeroed"] = False
+        if _posture["walking_pct"] is not None:
+            pawn.WalkingPct = _posture["walking_pct"]
 
 
 @hook("WillowGame.WillowPlayerController:StartFire", Type.POST, hook_identifier="wilhelm_shock_raise")
@@ -947,9 +1174,12 @@ def _fire_started(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -
     if int(args.FireModeNum) == 0:
         _vc["held"] = True
     try:
-        if obj.bInSprintState and _shock_on(obj):
-            n = _fire_sprint(obj, True)
-            _log_once(f"shock-raise{n}", f"Shock Absorbers: firing on the run, {n} FireWhileSprintingSwitch node(s) -> TRUE")
+        if int(args.FireModeNum) == 0 and _shock_on(obj):
+            _shock["trigger"] = True                    # TPS's bWantsToFire: held, between semi-auto shots too
+            if obj.bInSprintState and not _shock.get("raised"):
+                _shock["raised"] = True
+                n = _fire_sprint(obj, True)
+                _log_once(f"shock-raise{n}", f"Shock Absorbers: firing on the run, {n} FireWhileSprintingSwitch node(s) -> TRUE")
     except Exception:  # noqa: BLE001
         _log_once("shock-raise-fail", "gun raise failed: " + traceback.format_exc().splitlines()[-1])
 
@@ -958,11 +1188,7 @@ def _fire_started(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -
 def _fire_stopped(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     if int(args.FireModeNum) == 0:
         _vc["held"] = False
-    try:
-        if _shock_on(obj):
-            _fire_sprint(obj, False)
-    except Exception:  # noqa: BLE001
-        pass
+        _shock["trigger"] = False                       # lowered by the sprint frames once nothing else fires
 
 
 # ---------------------------------------------------------------- Vengeance Cannon
@@ -1482,10 +1708,63 @@ def _vc_flash_cleanup(now: float) -> None:
         del _vc["fx1p"][path]
 
 
+# The first break after a load (2026-11-01 report: "your first shield break after save/quit doesn't trigger Vengeance
+# Cannon, only the 2nd and beyond"). Its trigger is BL2's native SkillDefinition.OnShieldDepletedAfterBeingFull, whose
+# "was full" state is set when the shield FILLS; a pawn spawns with a full shield without filling, so its first break
+# raised only the plain OnShieldDepleted. A pawn's first break that the native left alone raises the skill's event
+# here (FireCustomEvent: the graph's own event, its own nodes); the native's flag is set from then on.
+VC_SKILL = SKILLS + "VengeanceCannon"
+VC_EVENT = "OnShieldDepletedAfterBeingFull"
+VC_FIRST_WAIT = 0.15                    # s for the native event to come after the plain one
+_vc_first = {"pawn": None, "done": False, "broke_at": 0.0, "native_at": 0.0}
+
+
+@hook("WillowGame.WillowPawn:OnShieldDepleted", Type.POST, hook_identifier="wilhelm_vc_first_break")
+def _shield_broke(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    try:
+        pc = get_pc()
+        if pc is None or obj != pc.Pawn:
+            return
+        from .dreadnought import pawn_key
+        key = pawn_key(obj)
+        if _vc_first["pawn"] != key:
+            _vc_first.update(pawn=key, done=False)
+        if not _vc_first["done"]:
+            _vc_first["broke_at"] = time.monotonic()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+@hook("WillowGame.SkillDefinition:OnShieldDepletedAfterBeingFull", Type.PRE, hook_identifier="wilhelm_vc_native_break")
+def _native_break(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
+    if obj.Name == "VengeanceCannon":
+        _vc_first["native_at"] = time.monotonic()
+        _vc_first["done"] = True        # the native counts this pawn's breaks itself now
+
+
+def _vc_first_break(pc, now: float) -> None:
+    broke = _vc_first["broke_at"]
+    if not broke or now - broke < VC_FIRST_WAIT:
+        return
+    _vc_first["broke_at"] = 0.0
+    if _vc_first["done"]:
+        return
+    _vc_first["done"] = True
+    if _vc_first["native_at"] >= broke:
+        return
+    d = _find("SkillDefinition", VC_SKILL)
+    if d is None or _grade(pc, VC_SKILL) <= 0:
+        return
+    d.FireCustomEvent(VC_EVENT, pc, None)
+    _log_once("vc-first", "Vengeance Cannon: first shield break since he spawned raised its event (the native skips it)")
+
+
 def vc_frame(pc) -> None:
     """From body's PlayerTick (Wilhelm only)."""
     try:
         now = time.monotonic()
+        if _vc_first["broke_at"]:
+            _vc_first_break(pc, now)
         if _vc["fx1p"]:
             _vc_flash_cleanup(now)
         if _vc.get("light_at"):                 # its own first test, before a pawn read every frame (2026-10-11 perf)
@@ -1607,8 +1886,8 @@ def _keep_fist_damage() -> None:
     ours = cur is not None and cur.Name == FIST_INIT_NAME
     if not _fist_roid_on():
         if ours:        # back to TPS's formula: the skill-damage init and scale our formula multiplied
-            m = cur.ValueFormula.Multiplier
-            md.Damage = _aid(init=m.InitializationDefinition, scale=float(m.BaseValueScaleConstant) or FIST_SCALE)
+            f = cur.ValueFormula
+            md.Damage = _aid(init=f.Level.InitializationDefinition, scale=float(f.Multiplier.BaseValueConstant) or FIST_SCALE)
             _log_once("fist-dmg-off", "Power Fist damage: TPS's formula (roid shields setting off)")
         return
     if ours:
@@ -1622,10 +1901,14 @@ def _keep_fist_damage() -> None:
     init = _find("AttributeInitializationDefinition", f"{md._path_name()}.{FIST_INIT_NAME}")
     if init is None:
         init = unrealsdk.construct_object("AttributeInitializationDefinition", md, FIST_INIT_NAME, 0, None)
+    # BL2's own Init_PlayerMeleeDamage, shape for shape: Multiplier 2.5 (a constant), Level = the base damage's init,
+    # Power 1, Offset = the melee added buff (Startup.upk, 2026-11-01). The first build put the skill damage in the
+    # Multiplier and a constant 1 in Level, and a roid punch did 10.9 million at level 30: the fist's ~3.2k times the
+    # roid's ~3.4k, not their sum (user's test, 2026-11-01)
     f = init.ValueFormula
     f.bEnabled = True
-    f.Multiplier = _aid(init=skill, scale=scale)    # Multiplier x Level ^ Power + Offset
-    f.Level = _aid(const=1.0)
+    f.Multiplier = _aid(const=scale)                # Multiplier x Level ^ Power + Offset
+    f.Level = _aid(init=skill)
     f.Power = _aid(const=1.0)
     f.Offset = _aid(attr=buff)
     init.ValueFormula = f
@@ -1700,6 +1983,9 @@ DFA_PROJECTILE = "GD_Enforcer_Skills.Projectiles.Projectile_OmegaStrike_Child"
 SKILL_DAMAGE = ("AttributeInitializationDefinition",
                 "WilhelmCopy_GD_Balance_HealthAndDamage.HealthAndDamage.Init_PlayerSkillDamage")
 DFA_RADIUS_BASE, DFA_RADIUS_PER_GRADE, DFA_EXPLODE_SCALE = 300.0, 100.0, 1.2
+# its damage grows with the ranks as well (user, 2026-11-01: "increase the damage, it kinda sucks without it"; ranks
+# were radius only): skill damage x this x rank, 1x at rank 1 up to 5x at rank 5 (Power Fist is 10x)
+DFA_DAMAGE_PER_GRADE = 1.0
 MELEE_SOURCES = ("WillowDmgSource_Melee", "WillowDmgSource_MeleeWithBlade")
 # The blast hurt Wilhelm (user, 2026-10-13). The child's Behavior_Explode passes ITSELF as the damage causer
 # (PlayExplosion(..., IDamageCauser(self), bCanDamageFriendlies, ...)), and damage a pawn deals itself is scaled by the
@@ -1734,7 +2020,7 @@ def _dfa_nova(pc) -> None:
         data = unrealsdk.make_struct("AttributeInitializationData", BaseValueConstant=1.0, BaseValueAttribute=None,
                                      InitializationDefinition=init, BaseValueScaleConstant=1.0)
         r = ev.EvaluateInitializationData(InitializationData=data, ContextSource=pawn)
-        damage = float(r[0] if isinstance(r, tuple) else r)
+        damage = float(r[0] if isinstance(r, tuple) else r) * DFA_DAMAGE_PER_GRADE * g
     radius = DFA_RADIUS_BASE + DFA_RADIUS_PER_GRADE * g
     _dfa_no_self_damage()
     _dfa["capture"] = []
@@ -1764,6 +2050,37 @@ def dfa_frame(pc) -> None:
         _log_once("dfa-fail", "Death From Above failed: " + traceback.format_exc().splitlines()[-1])
 
 
+MELEE_LOG_LIMIT = 8
+_melee_log = {"n": 0}
+
+
+def _log_melee_hit(pc, enemy, args) -> None:
+    """His first melee hits of a session, with what landed (roid + Power Fist report, 2026-11-01: "the damage of
+    Power Fist and roid seem to multiply"): the numbers to compare with `enforcer melee`."""
+    if _melee_log["n"] >= MELEE_LOG_LIMIT:
+        return
+    _melee_log["n"] += 1
+    try:
+        causer = args.DamageCauser
+        fist = _fist_melee_def()
+        buff = _attr(MELEE_ADDED_BUFF, pc.Pawn)
+        mod = _attr(MELEE_MODIFIER, pc.Pawn)
+        _log(f"melee hit {_melee_log['n']}: {int(args.Damage)} damage to {enemy.Name} (health now "
+             f"{float(enemy.GetHealth()):.0f} of {float(enemy.GetMaxHealth()):.0f}); {args.DamageType.Name}, causer "
+             f"{causer.Class.Name if causer is not None else None}; Power Fist ready {_fist_ready(pc)}; melee added "
+             f"buff {buff if buff is None else round(buff)}, melee % modifier {mod if mod is None else round(mod, 3)}; "
+             f"fist formula {'ours (+ roid)' if fist is not None and fist.Damage.InitializationDefinition is not None and fist.Damage.InitializationDefinition.Name == FIST_INIT_NAME else 'TPS'}")
+    except Exception:  # noqa: BLE001
+        _log("melee hit: " + traceback.format_exc().splitlines()[-1])
+
+
+def _fist_ready(pc):
+    try:
+        return int(pc.Pawn.IsSkillListeningForMeleeOverrideEvent) if hasattr(pc.Pawn, "IsSkillListeningForMeleeOverrideEvent") else "?"
+    except Exception:  # noqa: BLE001
+        return "?"
+
+
 @hook("WillowGame.WillowAIPawn:TakeDamage", Type.POST, hook_identifier="wilhelm_dfa_melee")
 def _dfa_hit(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> None:
     try:
@@ -1774,10 +2091,11 @@ def _dfa_hit(obj: UObject, args: WrappedStruct, ret, func: BoundFunction) -> Non
         pc = get_pc()
         if inst is None or pc is None or inst != pc or not character.is_wilhelm(pc):
             return
+        _log_melee_hit(pc, obj, args)
         _dfa["due"] = True
     except Exception:  # noqa: BLE001
         pass
 
 
-HOOKS = [_dfa_hit, _standin_built, _menu_mesh, _menu_view, _menu_cam, _menu_skills, _menu_skill_act, _standin_customized,
+HOOKS = [_shield_broke, _native_break, _dfa_hit, _standin_built, _menu_mesh, _menu_view, _menu_cam, _menu_skills, _menu_skill_act, _standin_customized,
          _standin_init, _can_sprint, _keep_sprint, _fire_started, _fire_stopped, _switch_flipped]

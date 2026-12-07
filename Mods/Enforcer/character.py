@@ -1116,12 +1116,29 @@ def _before_default_save(obj: UObject, args: WrappedStruct, ret, func: BoundFunc
     load: BL2's "Unloadable Save Data" popup at every launch while his save was the last played (tester), then he
     registered at the first roster read and "loads fine". The DLC pass's POST (after_dlc_pass) normally registers him
     first; this is the last safe point. The call itself runs untouched (a no-op when he is registered already)."""
-    if _state["registered"]:
-        return
-    safe_register(DEFAULT_SAVE_WHY)
+    if not _state["registered"]:
+        safe_register(DEFAULT_SAVE_WHY)
     if not _state["registered"]:
         _log("the main menu's default save load came before Wilhelm could be registered: a save of his last played "
              "shows BL2's Unloadable Save Data popup this launch")
+        return
+    _customs_before_save_read("the main menu's default save")
+
+
+def _customs_before_save_read(why: str) -> None:
+    """His head / skin definitions (GD_Wilhelm_Customs) resident before a save of his is read: a save's slots are
+    resolved by path as it is read, so a head or skin of his whose definition was not loaded yet came back None, and
+    customs.on_save_load put his default in its place. The main menu showed him in his default look after every restart
+    until another character was picked and he was picked again, or the game started (both read the save again, with
+    the package loaded by then; 0.9.2.1 report, 2026-10-14). Loaded at save load before; now before the read."""
+    try:
+        from . import customs, package
+        if customs.customs_loaded():
+            return
+        if package.ensure_loaded(why):
+            customs.ensure_customs_package(why)
+    except Exception:  # noqa: BLE001
+        _log("loading his head / skin definitions before the save failed: " + traceback.format_exc().splitlines()[-1])
 
 
 HOOKS = [_can_play_as, _is_licensed, _is_installed, _can_consume, _package_licensed, _package_installed,

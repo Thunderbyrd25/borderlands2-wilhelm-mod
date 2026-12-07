@@ -28,6 +28,7 @@ Uninstall (the mod turned off in MODS; release installs only -- a dev install, n
 
     enforcer setup status | path <TPS folder> | build | check | remove   (`where`: the lookup; `check`: the TPS files)
 """
+import os
 import sys
 import threading
 import time
@@ -442,8 +443,12 @@ def activate(why: str) -> tuple:
 
 def _report_failures(res: dict, failed: list) -> None:
     why = dict(res.get("failed", []) + res.get("skipped", []))
-    msg = (f"{len(failed)} of Wilhelm's files could not be built from your Pre-Sequel files ({failed[0].rsplit('/', 1)[-1]}: "
-           f"{why.get(failed[0], '?')}). Console: enforcer setup status.")
+    if res.get("hint"):
+        # another version of the Pre-Sequel (assets.tps_store): which one, and the one step that helps
+        msg = f"Wilhelm could not be built from your Pre-Sequel files. {res['hint']}"
+    else:
+        msg = (f"{len(failed)} of Wilhelm's files could not be built from your Pre-Sequel files "
+               f"({failed[0].rsplit('/', 1)[-1]}: {why.get(failed[0], '?')}). Console: enforcer setup status.")
     _log(msg)
     try:
         from . import saves
@@ -717,10 +722,24 @@ def command(words: list) -> None:
             _log("check failed: " + traceback.format_exc().splitlines()[-1])
         for line in assets.take_lines():
             _log(line)
+    elif what == "fingerprint":
+        # names and hashes of every Pre-Sequel package the release builds from (no content): a player on another
+        # version of the Pre-Sequel sends the file, the developer compares it (fingerprint.py)
+        tps = assets.find_tps()
+        if tps is None:
+            _log("the Pre-Sequel was not found: enforcer setup path <Pre-Sequel folder>")
+            return
+        try:
+            from . import fingerprint, languages
+            out = os.path.join(assets.GAME_ROOT, "sdk_mods", "enforcer_fingerprint.txt.gz")
+            _log(fingerprint.run(tps, out, assets.manifest(), languages.ci_path)
+                 + " - please send this file with your enforcer_diag.log")
+        except Exception:  # noqa: BLE001
+            _log("fingerprint failed: " + traceback.format_exc().splitlines()[-1])
     elif what == "remove":
         _state.update(activation=None, activated=False, ready_at_start=False)
         assets.stop_background(wait=8.0)
         _pump(False)
         _log(assets.remove("manual")["text"])
     else:
-        _log("enforcer setup status | path <Pre-Sequel folder> | build | check | remove | where")
+        _log("enforcer setup status | path <Pre-Sequel folder> | build | check | fingerprint | remove | where")

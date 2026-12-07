@@ -215,7 +215,7 @@ class Copier:
                         ok = False
                         break
                     i, num = struct.unpack_from("<ii", data, q)
-                    if not (0 <= i < nn and 0 <= num < 1000):
+                    if not (0 < i < nn and 0 <= num < 1000):     # index 0 is never a parameter name (lasers 2026-11-21: a zero bOverride parsed as one more entry left the real names raw)
                         ok = False
                         break
                     entries.append(q)
